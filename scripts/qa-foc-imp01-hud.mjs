@@ -276,6 +276,11 @@ try {
   const pick=await page.evaluate(()=>{const b=window.focBattleEngine,sm=b.controller.renderer.selectionManager;const g=[...sm.context().groups.keys()][0];sm.selectGroup(g);return g;});
   await page.locator('#focInfoBtn').click();
   check('IMP-07 selected live group info',await page.locator('#focUtilityBody').textContent().then(t=>t.includes(pick)&&t.includes('Silah:')&&t.includes('Sağlık:')));
+  // A passive refresh of an unchanged paused panel must preserve real DOM identity.
+  await page.mouse.move(5,5);
+  await page.evaluate(()=>{window.__focStableSummary=document.querySelector('#focTypeSelection summary');});
+  await page.waitForTimeout(1100);
+  check('KISS unchanged information preserves interactive DOM',await page.evaluate(()=>window.__focStableSummary===document.querySelector('#focTypeSelection summary')));
   await page.locator('#focTypeSelection summary').click();
   check('KISS type controls available',await page.locator('#focTypeSelection select').isVisible());
   await page.waitForTimeout(650);

@@ -18448,11 +18448,26 @@ function createSoldierPartTemplates() {
                 if(!this.page)return;
                 this.lastRefresh=Date.now();
                 const body=this.el('focUtilityBody');
-                if(!force&&body.contains(document.activeElement)&&['INPUT','SELECT','BUTTON','SUMMARY'].includes(document.activeElement.tagName)&&this.page!=='map')return;
+                const context=this.page==='info'?JSON.stringify([this.e.activeSector?.sectorId,[...(this.e.controller.renderer?.selectionManager?.selectedGroupIds||[])].sort(),this.enemyInspection]):this.page;
+                const contextChanged=this.renderedUtilityContext!==context;
+                if(!force&&!contextChanged&&this.page!=='map'){
+                    if(body.contains(document.activeElement)&&['INPUT','SELECT','BUTTON','SUMMARY'].includes(document.activeElement.tagName))return;
+                    if(body.querySelector('button:hover, summary:hover, select:hover, input:hover'))return;
+                }
                 const oldType=body.querySelector('#focTypeSelection');
                 if(oldType){this.typeSelectionOpen=oldType.open;this.typeSelectionValue=oldType.querySelector('select')?.value||'';}
                 const oldGroups=body.querySelector('#focControlGroups');if(oldGroups)this.controlGroupsOpen=oldGroups.open;
                 const oldTactics=body.querySelector('#focTacticalOptions');if(oldTactics)this.tacticalOptionsOpen=oldTactics.open;
+                this.renderedUtilityContext=context;
+                if(this.page==='info'&&!force&&!contextChanged){
+                    // Keep existing interactive nodes when the visible information has not changed.
+                    const next=document.createElement('div');
+                    this.showInfo(next);
+                    const values=root=>JSON.stringify([...root.querySelectorAll('select')].map(el=>el.value));
+                    if(body.innerHTML===next.innerHTML&&values(body)===values(next))return;
+                    body.replaceChildren(...next.childNodes);
+                    return;
+                }
                 body.replaceChildren();
                 this.el('focUtilityTitle').textContent=({info:'Birlik ve arazi',map:'Taktik harita',strategy:'Genel komuta',events:'Savaş olayları',settings:'Ayarlar ve yardım'})[this.page];
                 this[({info:'showInfo',map:'showMap',strategy:'showStrategy',events:'showEvents',settings:'showSettings'})[this.page]](body);
@@ -18563,7 +18578,7 @@ function createSoldierPartTemplates() {
                     if(this.infoFilter==='foot'&&unit.mountType!=='foot'||this.infoFilter==='mounted'&&unit.mountType==='foot'||this.infoFilter==='ranged'&&!e.getWeaponProperties(unit).isRanged||this.infoFilter==='reserve'&&!g.tacticalReserve||this.infoFilter==='unassigned'&&!e.isUnassignedGroup(g,listed))continue;
                     const active=g.soldiers.filter(u=>u.alive&&u.hp>0&&!u.isReserve);
                     if(!active.length){if(g.tacticalReserve)this.node('p',g.id+' · taktik yedek',body);continue;}
-                    this.button(body,g.id+' · '+active.length,()=>{if(listed!==e.activeSector)e.controller.selectSector(listed.index);e.controller.renderer.selectionManager.selectGroup(g.id);this.focus(e.formationCenter(active));this.refresh(true);});
+                    this.button(body,g.id+' · '+active.length,()=>{if(listed!==e.activeSector)e.controller.selectSector(listed.index);e.controller.renderer.selectionManager.selectGroup(g.id);const current=g.soldiers.filter(u=>u.alive&&u.hp>0&&!u.isReserve);if(current.length)this.focus(e.formationCenter(current));this.refresh(true);});
                 }
                 this.node('h3','Arazi — kamera merkezi',body);
                 const c=e.controller.renderer?.cameraController?.desired;
