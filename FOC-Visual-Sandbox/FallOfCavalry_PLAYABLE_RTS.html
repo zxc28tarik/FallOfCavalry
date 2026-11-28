@@ -18464,7 +18464,7 @@ function createSoldierPartTemplates() {
             showInfo(body){
                 const e=this.e,sector=e.activeSector,selected=e.orderTargets(),groups=e.formationGroups(selected);
                 const shared=(arr)=>[...new Set(arr)].join(' / ')||'Bilinmiyor';
-                this.button(body,'Seçili emirleri haritada göster',()=>{this.open('map');this.mapLayer='orders';this.refresh(true);});
+                if(groups.length)this.button(body,'Seçili emirleri haritada göster',()=>{this.open('map');this.mapLayer='orders';this.refresh(true);});
                 if(!groups.length)this.node('p','Birlik seçilmedi.',body);
                 const types=this.selectedTypeOptions();
                 if(types.length){
@@ -18538,7 +18538,7 @@ function createSoldierPartTemplates() {
                 const e=this.e,b=this.mapBounds(),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
                 const x=v=>(v-b.minX)/(b.maxX-b.minX)*w,z=v=>(v-b.minZ)/(b.maxZ-b.minZ)*h;
                 ctx.clearRect(0,0,w,h);ctx.fillStyle='#30372b';ctx.fillRect(0,0,w,h);ctx.fillStyle='#626653';ctx.fillRect(x(-4.5),0,x(4.5)-x(-4.5),h);
-                if(this.mapLayer==='terrain'){ctx.fillStyle='#555147';ctx.fillRect(0,0,w,z(-45));ctx.fillRect(0,z(45),w,h-z(45));ctx.fillStyle='#626653';ctx.fillRect(x(-4.5),0,x(4.5)-x(-4.5),h);}
+                if(this.mapLayer==='terrain'){const clip=v=>Math.max(0,Math.min(h,v));ctx.fillStyle='#555147';ctx.fillRect(0,0,w,clip(z(-45)));ctx.fillRect(0,clip(z(45)),w,h-clip(z(45)));ctx.fillStyle='#626653';ctx.fillRect(x(-4.5),0,x(4.5)-x(-4.5),h);}
                 const selected=e.formationGroups(e.orderTargets());
                 for(const g of selected){
                     if(this.mapLayer==='orders'){
@@ -18616,8 +18616,8 @@ function createSoldierPartTemplates() {
                 const goal=this.el('focBattleGoal');if(goal)goal.textContent=RTSBattleEngine.battleGoalText();
                 const box=this.el('focDeployment');if(!box)return;
                 box.replaceChildren();
-                this.node('p','Dost gruplar — sektör, başlangıç X/Z, diziliş ve taktik yedek. Mevcut düzen varsayılan.',box);
-                const totals=this.node('p','',box);const updateTotals=()=>{totals.textContent=['Merkez','Batı','Doğu'].map((name,index)=>{const groups=this.draft.filter(g=>g.sector===index),field=groups.filter(g=>!g.reserve).reduce((n,g)=>n+g.count,0),reserve=groups.filter(g=>g.reserve).reduce((n,g)=>n+g.count,0);return name+': '+Math.min(field,150)+'/150 sahada, '+Math.max(0,field-150)+' kapasite yedeği, '+reserve+' taktik yedek';}).join(' · ');};updateTotals();
+                this.node('p','Dost gruplar — 3 sabit sektör, başlangıç X/Z (−55…55), diziliş ve taktik yedek. Mevcut düzen varsayılan.',box);
+                const totals=this.node('p','',box);const updateTotals=()=>{totals.textContent=['Merkez','Batı','Doğu'].map((name,index)=>{const groups=this.draft.filter(g=>g.sector===index),field=groups.filter(g=>!g.reserve).reduce((n,g)=>n+g.count,0),reserve=groups.filter(g=>g.reserve).reduce((n,g)=>n+g.count,0);return name+': '+Math.min(field,RTSBattleEngine.FIELD_CAPACITY)+'/'+RTSBattleEngine.FIELD_CAPACITY+' sahada, '+Math.max(0,field-RTSBattleEngine.FIELD_CAPACITY)+' kapasite yedeği, '+reserve+' taktik yedek';}).join(' · ');};updateTotals();
                 const choices=[['all','Tüm gruplar'],['foot','Piyade'],['mounted','Süvari'],...([...new Set(this.draft.flatMap(g=>g.weapons||[]))].map(w=>['weapon:'+w,w]))];
                 const filter=this.node('label','Birlik/donanım ',box);this.select(filter,choices,this.deployFilter,v=>{this.deployFilter=v;this.renderDeployment();});
                 for(const g of this.draft){
@@ -18673,6 +18673,7 @@ function createSoldierPartTemplates() {
 
         class RTSBattleEngine {
             static OUTCOME_THRESHOLD=10;
+            static FIELD_CAPACITY=150;
             static orderFeedback(reason){return ({no_selection:'Önce bir dost grup seç',invalid_ground:'Saha içinde geçerli zemin seç',invalid_enemy:'Yaşayan düşman grubu seç',selection_changed:'Seçim değişti; emri yeniden seç',formation_no_space:'Daha geniş bir konum veya farklı diziliş seç',unknown_order:'Geçersiz emir',unknown_formation:'Geçersiz diziliş',no_pending_order:'Önce hedef isteyen bir emir seç'})[reason]||'Emir uygulanamadı';}
             static battleGoalText(){const n=this.OUTCOME_THRESHOLD;return 'Zafer: karşı tarafın tüm sektörlerdeki toplam yaşayan askeri (yedekler dahil) '+n+' veya altına iner. İki taraf aynı sonuç kontrolünde bu eşiğe inerse beraberlik.';}
             constructor(previewController) {
@@ -19458,7 +19459,7 @@ function createSoldierPartTemplates() {
                             s.currentOrder=side==='player'?'hold':'attack';s.firePolicy='fire_at_will';
                             s.formation=FormationController.normalize(grp.formation);
                             s.tacticalReserve=side==='player'&&!!grp.tacticalReserve;
-                            s.isReserve=s.tacticalReserve||active>=150;
+                            s.isReserve=s.tacticalReserve||active>=RTSBattleEngine.FIELD_CAPACITY;
                             if(!s.isReserve)active++;
                         }
                     }
