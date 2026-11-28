@@ -114,7 +114,7 @@ try {
   check('order closes menu',!(await page.locator('#focContextMenu').isVisible()));
   await page.mouse.click(battlefield.x,battlefield.y,{button:'right'});
   await page.locator('#focMenuFormations').click();
-  check('six formation choices visible',await page.locator('#rtsFormationBar button[id]:visible').count()===6);
+  check('six formation choices and one facing tool visible',await page.locator('#rtsFormationBar button[id]:visible').count()===7&&await page.locator('#btnFormFace').isVisible());
   await page.locator('#btnFormLine').click();
   const outcome=await page.evaluate(()=>{const b=window.focBattleEngine,v=b.hud.snapshot();b.controller._updateRTSHUD();return {calls:window.__imp01calls,order:v.order,formation:v.formation,text:v.order}});
   check('live buttons do not run preview command handlers',outcome.calls.battle===1&&outcome.calls.formation===1&&outcome.calls.preview===0&&outcome.calls.previewFormation===0);
@@ -183,6 +183,8 @@ try {
     return {distinct,preserved,separate,edge,next};
   });
   for(const [name,passed] of Object.entries(formations))check('IMP-04 '+name,passed);
+  const facing=await page.evaluate(()=>{const b=window.focBattleEngine,sm=b.controller.renderer.selectionManager;const id=[...sm.context().groups.keys()][0];sm.selectGroup(id);b.applyOrderToSelected('hold');const units=b.orderTargets(),center=b.formationCenter(units,true),bound=b.orderBounds();const x=center.x,z=center.z+(center.z+5<=bound.maxZ?5:-5);const old=units.map(u=>u.targetPos);const pending=b.applyOrderToSelected('face').pending;const plan=b.evaluateOrderTarget(x,z);const pure=units.every((u,i)=>u.targetPos===old[i]);const committed=plan.ok&&b.issueGroundOrTargetOrder(x,z).ok;const now=b.formationCenter(units,true);return {pending,pure,committed,center:Math.hypot(center.x-now.x,center.z-now.z)<.001,order:units.every(u=>u.currentOrder==='hold')};});
+  for(const [name,passed] of Object.entries(facing))check('KISS facing '+name,passed);
   await page.mouse.click(battlefield.x,battlefield.y,{button:'right'});
   await page.screenshot({path:resolve(output,'context-root.png')});
   await page.locator('#focMenuOrders').click();
