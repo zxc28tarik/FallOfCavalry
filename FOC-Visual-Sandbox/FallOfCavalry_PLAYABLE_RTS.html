@@ -19357,9 +19357,9 @@ function createSoldierPartTemplates() {
                     if(!target){this.clearOrderMotion(s);s.currentOrder='hold';continue;}
                     const range=this.getWeaponProperties(s).range,mode=s.attackMode||'attack',dx=target.position.x-s.position.x,dz=target.position.z-s.position.z;
                     if(mode==='skirmish'||mode==='fire_retreat'){
-                        s.isCharging=false;const retreat=mode==='fire_retreat'&&dist<=range&&(s.timeSinceLastAttack||0)<this.getWeaponProperties(s).cooldown*.8;
+                        s.isCharging=false;const retreat=mode==='fire_retreat'&&dist<=range&&(s.timeSinceLastAttack||0)<this.getWeaponProperties(s).cooldown*(1+.45*(s.fatigue||0))*.8;
                         const desired=retreat?range*.95:range*.8;
-                        if(dist>range||dist<range*.55||retreat&&dist<desired){const step=dist-desired,n=dist||1;this.setOrderDestination(s,this.clampOrderPoint(s.position.x+(dist>0?dx/n:Math.sin(s.facingYaw||0))*step,s.position.z+(dist>0?dz/n:Math.cos(s.facingYaw||0))*step));}else{s.targetPos=null;s.targetWaypoints=[];}continue;
+                        if(dist>range||dist<range*.55||retreat&&dist<desired||!contact.target&&!retreat){const step=!contact.target&&!retreat&&dist<=range?Math.min(dist,Math.max(1,dist-desired)):dist-desired,n=dist||1;this.setOrderDestination(s,this.clampOrderPoint(s.position.x+(dist>0?dx/n:Math.sin(s.facingYaw||0))*step,s.position.z+(dist>0?dz/n:Math.cos(s.facingYaw||0))*step));}else{s.targetPos=null;s.targetWaypoints=[];}continue;
                     }
                     if(contact.target){s.targetPos=null;s.targetWaypoints=[];s.isCharging=false;continue;}
                     const advance=Math.min(dist,Math.max(1,dist-range*.8));
@@ -20190,6 +20190,7 @@ function createSoldierPartTemplates() {
                             s.isMoving = false;
                             s.walkBlend = 0.0;
                             s.isCharging = false;
+                            if((s.chargeReadyUntil??-Infinity)<this.battleTime){s.chargeDistance=0;s.chargeHeading=null;}
                             if(s.targetPos){
                                 if(s.withdrawing){s.withdrawn=true;s.withdrawing=false;s.routing=false;s.isReserve=true;s.targetPos=null;anyMoved=true;continue;}
                                 if(Number.isFinite(s.formationYaw))s.facingYaw=s.formationYaw;
@@ -20279,6 +20280,7 @@ function createSoldierPartTemplates() {
                         let idx = 0;
                         for (const s of grp.soldiers) {
                             if (!s.alive || s.isReserve) continue;
+                            if(isRanged&&this.combatContact(s,opponents,wepProp).target){s.targetPos=null;s.isCharging=false;s.currentOrder='attack';idx++;continue;}
                             const offset = aiSlots[idx];
                             s.targetPos = points?{x:points[idx].x,z:points[idx].z}:this.clampOrderPoint(targetAnchorX+offset.dx,targetAnchorZ+offset.dz);
                             s.isCharging=isCavalry&&!isRanged&&dist<18;
