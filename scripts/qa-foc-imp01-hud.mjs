@@ -189,6 +189,8 @@ try {
   for(const [name,passed] of Object.entries(coordination))check('KISS coordinated movement '+name,passed);
   const tactics=await page.evaluate(()=>{const b=window.focBattleEngine,sm=b.controller.renderer.selectionManager;const id=[...sm.context().groups.keys()][0];sm.selectGroup(id);const g=b.activeSector.playerGroups.find(g=>g.id===id);b.applyOrderToSelected('hold');const units=b.orderTargets();const pace=b.setMovementTempo('walk')&&units.every(u=>u.movementTempo==='walk');const stance=b.setHoldPolicy('limited')&&units.every(u=>u.holdPolicy==='limited'&&u.holdAnchor);const stop=b.setHoldPolicy('balanced')&&units.every(u=>u.holdPolicy==='balanced'&&!u.targetPos);const bounds=b.orderBounds(),x=(bounds.minX+bounds.maxX)/2,z=(bounds.minZ+bounds.maxZ)/2;const pending=b.applyOrderToSelected('queue_move').pending;const append=pending&&b.issueGroundOrTargetOrder(x,z).ok&&g.orderQueue.length===1&&units.every(u=>!u.targetPos);const remove=b.removeQueuedMove(id,0)&&g.orderQueue.length===0;b.applyOrderToSelected('queue_move');b.issueGroundOrTargetOrder(x,z);b.dispatchQueuedMoves(b.activeSector);const dispatch=g.orderQueue.length===0&&units.every(u=>u.targetPos&&u.currentOrder==='move');b.applyOrderToSelected('hold');b.setMovementTempo('normal');return {pace,stance,stop,append,remove,dispatch};});
   for(const [name,passed] of Object.entries(tactics))check('KISS tactical options '+name,passed);
+  const special=await page.evaluate(()=>{const b=window.focBattleEngine,sm=b.controller.renderer.selectionManager;const id=[...sm.context().groups.keys()][0];sm.selectGroup(id);b.applyOrderToSelected('hold');const units=b.orderTargets(),g=b.activeSector.playerGroups.find(g=>g.id===id);const assigned=!b.isUnassignedGroup(g,b.activeSector);const manual=b.takeManualControl()&&b.activeSector.manualGroups.has(id);const pike=units.every(u=>b.canBracePike(u))?b.setSpecialDefense('pike').ok&&units.every(u=>u.isBraced):!b.setSpecialDefense('pike').ok;const reveal=b.revealSelectedLayout()&&b.selectionReveal.ids.has(id);const ranged=units.every(u=>b.getWeaponProperties(u).isRanged);const eligibility=b.attackModeEligible(units,'skirmish')===ranged;const cooldown=b.reloadProgress(units[0]);b.selectionReveal=null;return {assigned,manual,pike,reveal,eligibility,cooldown:cooldown>=0&&cooldown<=1};});
+  for(const [name,passed] of Object.entries(special))check('KISS special tactics '+name,passed);
   await page.mouse.click(battlefield.x,battlefield.y,{button:'right'});
   await page.screenshot({path:resolve(output,'context-root.png')});
   await page.locator('#focMenuOrders').click();
@@ -323,6 +325,10 @@ try {
   check('KISS group totals equal sector totals',await page.evaluate(()=>window.focBattleEngine.result.sectors.every(s=>s.groups.reduce((n,g)=>n+g.alive,0)===s.player&&s.groups.reduce((n,g)=>n+g.total,0)===s.playerTotal)));
   await page.locator('#btnReturnToMenu').click();
   check('IMP-11 deployment available',await page.locator('#focDeployment .foc-deploy-row').count()===6);
+  await page.locator('#focPrepareMap').click();
+  check('KISS preparation map visible without starting',await page.locator('#focTacticalMap').isVisible()&&await page.evaluate(()=>window.focBattleEngine.gameState==='PRE_BATTLE'));
+  await page.locator('#focUtilityClose').click();
+  check('KISS preparation returns to setup',await page.locator('#rtsPreBattleOverlay').isVisible());
   await page.locator('#focDeployment > label select').selectOption('foot');
   check('KISS deployment filter preserves draft',await page.evaluate(()=>{const u=window.focBattleEngine.utilities;return u.draft.length===6&&document.querySelectorAll('#focDeployment .foc-deploy-row').length===u.draft.filter(g=>g.mount==='foot').length;}));
   await page.locator('#focDeployment > label select').selectOption('all');
