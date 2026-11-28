@@ -57,7 +57,7 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 06.06 | Çember — K/M/E | Koru | Kod karşılığı (kısmi/QA açık): 04: çember |
 | 06.07 | Grubun yüzünü çevirme — Ö/E | Birleştir | Kod karşılığı (kısmi/QA açık): 04/06: yön belirleme, ortak hedef önizlemesi; grup merkezleri veya mevcut hedef merkezleri korunur |
 | 06.08 | Cephe genişliği ve aralık — Ö/A | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
-| 06.09 | Dizilişi hareket boyunca koruma — E | Otomatik | Açık / koşullu; tamamlanmış sayılmaz |
+| 06.09 | Dizilişi hareket boyunca koruma — E | Otomatik | Kod karşılığı (kısmi/QA açık): 04: düz hareket/toplanmada ortak varış temposu; savaş temasında tam düzen garantisi yok |
 | 06.10 | Karma grup/çoklu grup düzeni — K/Ö/E | Otomatik | Kod karşılığı (kısmi/QA açık): 04: ayrı bloklar |
 | 07.01 | Sağ tık bağlamsal kontrol — kullanıcı kararı/E | Koru | Kod karşılığı (kısmi/QA açık): 05: iki kategori |
 | 07.02 | Zemin hedefi ve rota — Ö/M/E | Birleştir | Kod karşılığı (kısmi/QA açık): 06: zemin hedefi, rota eksik |
@@ -77,13 +77,13 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 08.07 | Mühimmat ve doldurma — K/A/E | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
 | 08.08 | Zırh ve karşılaşma uyumu — K/M/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): 07: zırh listesi |
 | 08.09 | Hız, yorgunluk ve hücum hazırlığı — M/Ö/A | Bağlamsal | Kod karşılığı (kısmi/QA açık): 07: anlık hareket/hücum durumu ve motorla aynı hız hesabı; yorgunluk açık |
-| 08.10 | Sıkışma, diziliş bozulması ve yeniden oluşma — M/E | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
+| 08.10 | Sıkışma, diziliş bozulması ve yeniden oluşma — M/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): 04: gerçek konuma göre yumuşak ayrışma, çakışan nokta ve sınır koruması; düzen bozulma raporu açık |
 | 09.01 | Yükseklik — M/E | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
 | 09.02 | Yol, açık alan, engebe — M/E | Birleştir | Kod karşılığı (kısmi/QA açık): 07: hareket çarpanı |
 | 09.03 | Orman ve görüş — Ö/A | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
 | 09.04 | Nehir, köprü, geçit — Ö/A | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
 | 09.05 | Harita sınırı ve güvenli çıkış — Ö/E | Otomatik | Kod karşılığı (kısmi/QA açık): 06: sınır |
-| 09.06 | Birlikler arası fiziksel engel — M/E | Otomatik | Açık / koşullu; tamamlanmış sayılmaz |
+| 09.06 | Birlikler arası fiziksel engel — M/E | Otomatik | Kod karşılığı (kısmi/QA açık): 04: uzamsal komşu ayrışması ve sektör sınırı; sert çarpışma/engel rotası açık |
 | 09.07 | Kuşatma ve özel savaş hedefleri — Ö/A | Ertele | Ertelendi — Özel savaş türü; kapsamı onaylanmadan yeni arayüz yok. |
 | 10.01 | Aktif sektör seçme/değiştirme — K/M/E | Koru | Kod karşılığı (kısmi/QA açık): 09: sektör geçişi |
 | 10.02 | Diğer sektörlerin simülasyonu — K/E | Otomatik | Kod karşılığı (kısmi/QA açık): 09: ortak zaman |
@@ -139,8 +139,8 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 14.12 | Bölgeye ateş | Ertele | Ertelendi — Bölgeye ateş; gerçek alan atışı ve ekipman kararı bekler. |
 | 14.13 | Birliği savaştan çıkar | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
 | 14.14 | At in/bin | Ertele | Ertelendi — Attan in/bin; gerçek at ve kimlik yönetimi bekler. |
-| 15.01 | Çoklu grup dizilişini kilitle | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
-| 15.02 | Geçici komuta grubu oluştur/çöz | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
+| 15.01 | Çoklu grup dizilişini kilitle | Bağlamsal | Kod karşılığı (kısmi/QA açık): 04/07: seçili çoklu grup düzenini kilitle/çöz, göreli hedef konumları korunur ve düz hareket ortak tempo |
+| 15.02 | Geçici komuta grubu oluştur/çöz | Birleştir | Kod karşılığı (kısmi/QA açık): 02/07: mevcut kontrol grubu sistemi içinde kaydet/seç/çöz, asker ve grup kimliği korunur |
 | 15.03 | Fareyle cephe çiz | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
 | 15.04 | Saf sayısını ayarla | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
 | 15.05 | Kısa ileri/geri adım | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
