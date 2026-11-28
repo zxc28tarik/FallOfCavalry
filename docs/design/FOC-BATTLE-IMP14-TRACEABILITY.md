@@ -17,8 +17,8 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 02.03 | Başlangıç mevzisi — K/Ö | Koru | Kod karşılığı (kısmi/QA açık): 11: X/Z yerleşimi |
 | 02.04 | Başlangıç yönü ve dizilişi — K/Ö | Birleştir | Kod karşılığı (kısmi/QA açık): 11: yön/diziliş |
 | 02.05 | Yedek atama — K/M/E | Koru | Kod karşılığı (kısmi/QA açık): 11: taktik yedek ayrımı |
-| 02.06 | Ordu komutanı — K/E | Birleştir | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: Gerçek saha askeri kimliğiyle savaş içi ordu taşıyıcısı; hazırlık/CharacterId açık |
-| 02.07 | Sektör komutanı — K/E | Birleştir | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: Gerçek saha askeriyle savaş içi sektör ataması; hazırlık/CharacterId açık |
+| 02.06 | Ordu komutanı — K/E | Birleştir | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: Gerçek saha askeri kimliğiyle hazırlık ve savaş içi ordu taşıyıcısı; kampanya CharacterId açık |
+| 02.07 | Sektör komutanı — K/E | Birleştir | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: Gerçek saha askeriyle hazırlık ve savaş içi sektör ataması; kampanya CharacterId açık |
 | 02.08 | Birlik lideri, keşif/rapor ve moral taşıyıcı — K/A | Ertele | Ertelendi — Özel rol atamaları; gerçek rol ve yetki kararı bekler. |
 | 02.09 | Konuşlanmayı değiştirme/geri alma — Ö | Birleştir | Kod karşılığı (kısmi/QA açık): 11: sıfırlama |
 | 03.01 | Kamera hareketi — M | Koru | Kod karşılığı (kısmi/QA açık): mevcut kamera |
@@ -199,7 +199,7 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 20.04 | Hareket yolu ile doğrudan hedef çizgisi ayrımı | Otomatik | Kod karşılığı (kısmi/QA açık): 06/08: kesikli doğrudan hedef doğrultusu, rota olmadığı açıklanır |
 | 20.05 | Yön ve cephe oku | Otomatik | Kod karşılığı (kısmi/QA açık): 06: gerçek grupYaw ile geçici cephe oku |
 | 20.06 | Ateş yayı ve menzil katmanı | Bağlamsal | Kod karşılığı (kısmi/QA açık): 08: temel silah menzili; gerçek ateş yayı/görüş açık |
-| 20.07 | Komutan etki alanı | Bağlamsal | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: 18 m komuta desteği moral toparlanmasına etki eder; görsel alan katmanı açık |
+| 20.07 | Komutan etki alanı | Bağlamsal | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: 18 m komuta desteği moral toparlanmasına etki eder; isteğe bağlı harita etki alanı |
 | 20.08 | Engel arkasında seçili birliği görme | Bağlamsal | Kod karşılığı (kısmi/QA açık): 06/07: isteğe bağlı 4 sn seçili dost grup zemin sınırı ekran üstünde, gerçek model silueti/örtülme testi açık |
 | 20.09 | Bitki örtüsünü geçici gizleme | Ertele | Ertelendi — Bitki gizleme; kamera/görüş ayrımı doğrulanana kadar. |
 | 20.10 | Sinematik görünüm | Birleştir | Kod karşılığı (kısmi/QA açık): 13: HUD gizleme ve Esc dönüş |

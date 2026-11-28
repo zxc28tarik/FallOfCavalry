@@ -329,7 +329,10 @@ try {
   check('IMP-12 result shown',await page.locator('#rtsPostBattleOverlay').isVisible());
   check('IMP-12 three real sector rows',await page.locator('#focResultSectors p').count()===3);
   check('KISS report details collapsed by default',!(await page.locator('#focResultSectors p').first().isVisible()));
-  await page.locator('#focResultSectors summary').click();
+  await page.getByText('Sektör ve dost birlik ayrıntıları',{exact:true}).click();
+  check('new battle result detail collapsed',!(await page.getByRole('button',{name:'Savaş sonucunu JSON indir',exact:true}).isVisible()));
+  await page.getByText('Komuta, çekilme ve savaş katkısı',{exact:true}).click();
+  check('new battle result export visible',await page.getByRole('button',{name:'Savaş sonucunu JSON indir',exact:true}).isVisible());
   check('KISS group reports shown on demand',await page.locator('#focResultSectors li').first().isVisible());
   check('KISS group totals equal sector totals',await page.evaluate(()=>window.focBattleEngine.result.sectors.every(s=>s.groups.reduce((n,g)=>n+g.alive,0)===s.player&&s.groups.reduce((n,g)=>n+g.total,0)===s.playerTotal)));
   await page.locator('#btnReturnToMenu').click();
@@ -368,6 +371,24 @@ try {
   await page.keyboard.press('Escape');
   await page.evaluate(()=>{const u=window.focBattleEngine.utilities;u.settings=u.defaultSettings();u.applySettings()});
   await page.screenshot({path:resolve(output,'imp07-14-live.png')});
+  await page.evaluate(()=>window.focBattleEngine.returnToMenu());
+  await page.getByText('Savaş seçenekleri',{exact:true}).click();
+  await page.getByLabel('Saha senaryosu',{exact:true}).selectOption('landscape');
+  await page.getByLabel('Deneme savaş hedefi',{exact:true}).selectOption('hold');
+  await page.getByLabel('Ordu komuta taşıyıcısı',{exact:true}).selectOption('grp_p_pikemen_center_s1');
+  await page.getByLabel('Sektör 1 komuta taşıyıcısı',{exact:true}).selectOption('grp_p_pikemen_center_s2');
+  await page.locator('#btnStartBattleMain').click();
+  check('landscape starts with actual commander assignments',await page.evaluate(()=>{const b=window.focBattleEngine;return b.gameState==='IN_BATTLE'&&b.armyCommanderId==='grp_p_pikemen_center_s1'&&b.activeSector.commanderId==='grp_p_pikemen_center_s2'&&b.battleObjective.limit===180;}));
+  await page.locator('#btnPauseBattle').click();
+  await page.evaluate(()=>window.focBattleEngine.controller.selectSector(1));
+  check('landscape forest actual scene geometry',await page.evaluate(()=>{const r=window.focBattleEngine.controller.renderer.scene.focTerrainDecor.get('1:forest');return r.visible&&r.children.length===30;}));
+  await page.screenshot({path:resolve(output,'landscape-forest.png')});
+  await page.evaluate(()=>window.focBattleEngine.controller.selectSector(2));
+  check('landscape river actual scene geometry',await page.evaluate(()=>{const scene=window.focBattleEngine.controller.renderer.scene;return !scene.focTerrainDecor.get('1:forest').visible&&scene.focTerrainDecor.get('2:river').visible;}));
+  await page.screenshot({path:resolve(output,'landscape-river.png')});
+  const landscape=await page.evaluate(()=>{const b=window.focBattleEngine,s=b.activeSector,units=s.getAllSoldiers(),u=s.playerGroups[0].soldiers[0];for(const v of units){b.clearOrderMotion(v);v.currentOrder='hold';if(v!==u)v.isReserve=true;}u.position={x:30,y:0,z:20};u.currentOrder='move';u.targetPos={x:-25,z:20};const sync=b.syncLivingSoldiersToRenderer;b.syncLivingSoldiersToRenderer=()=>{};let valid=true;try{for(let i=0;i<550&&u.targetPos;i++){b.updateMovement(.1);valid=valid&&b.constructor.passable(s.terrainSpec,u.position.x,u.position.z);}}finally{b.syncLivingSoldiersToRenderer=sync;}return {valid,arrived:Math.hypot(u.position.x+25,u.position.z-20)<.2};});
+  for(const [name,passed] of Object.entries(landscape))check('landscape actual movement '+name,passed);
+  check('landscape single result save',await page.evaluate(()=>{const b=window.focBattleEngine;b.finishBattle('withdraw','QA landscape');const first=b.saveBattleRecord(),second=b.saveBattleRecord();return first.ok&&second.ok&&second.duplicate;}));
   assert.deepEqual(report.errors,[]);
   report.pass=true;
 }catch(e){report.pass=false;report.errors.push(String(e.stack||e));process.exitCode=1}
