@@ -24,3 +24,7 @@ Mevcut scripts/qa-foc-imp01-hud.mjs iyi bir davranış regresyonu, fakat çoğu 
 5. Tuşları değiştirip yeniden yükle, kamera odağı, ayar paneli ve tuş çakışması; KISS kurallarını ve görünür bilgiyi doğrula. Gerekli yerel düzeltmelerden sonra yeniden ölç.
 ## Durum
 İlk statik denetim tamamlandı. Güncel gerçek tarayıcı ve uzun maç/perf testleri bu oturumda çalıştırılamadı (yerel ağ/klon yok; GitHub bağlantısı yalnız kaynak ve önceki işlere erişim verdi). IMP-15 AÇIK. Bu commit yalnız denetim kaydıdır; oyun kodunda değişiklik yapılmadı.
+## IMP-15 devamı — KISS açık kararları / ilk uygulama
+- Kod commit `1962ca66f1a6623ceb0980d006c3924226e85440`: 13.06 Shift ile kamera hareketi 1,75 kat (yalnız canlı savaş); 13.07 ayarlarda kamera yön/eğim sıfırlama, konum ve zoom korunur. QA15-04 emir planı kabul edilmeden manuel durum/bekleyen emir değişmez; QA15-05 birleşen olay zaman sırasının sonuna taşınır. Dondurulmuş model, malzeme, animasyon, main ve Unity değiştirilmedi.
+- Bağımsız 7 davranış kontrolü ve tüm inline JS sözdizimi derleme kontrolü başarılı; gerçek Chrome/WebGL oynanışı bu turda çalıştırılmadı. Kamera yönü ve olay sırası için tarayıcı regresyon senaryoları `ce5c7a15b4a5a1f01598d43fab785fe2d67805ba` commitinde güncellendi; yeni test sonucu doğrulanmadı.
+- Matris `c27eb9931eb00f36efcc662226842d4c7bc3d58e`: 107 kod karşılığı (QA açık dahil), 114 açık/koşullu, 26 ertelenmiş. 114 maddenin tamamı zorunlu yeni mekanik değildir. QA15-01/02/03/06 ve diğer eksikler açık. IMP-15 kapatılmadı.
