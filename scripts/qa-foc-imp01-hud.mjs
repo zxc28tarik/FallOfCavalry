@@ -307,6 +307,20 @@ try {
   check('IMP-13 settings and help',await page.locator('#focUtilityBody').textContent().then(t=>t.includes('Oyun sesi')&&t.includes('WASD')));
   await page.keyboard.press('Escape');
   check('IMP-13 Escape closes utility',!(await page.locator('#focUtility').isVisible()));
+  const rebind=await page.evaluate(()=>{
+    const b=window.focBattleEngine,u=b.utilities;
+    const blocked=!!u.setBinding('move','KeyA')&&!!u.setBinding('move',u.settings.bindings.hold);
+    const changed=!u.setBinding('move','KeyY')&&u.bindingAction('KeyY')==='move'&&!u.bindingAction('KeyM');
+    const label=document.querySelector('#btnCmdMove kbd').textContent==='Y';
+    const sm=b.controller.renderer.selectionManager;
+    u.groupAction('selectAll');const all=sm.selectedGroupIds.size===sm.context().groups.size;
+    return {blocked,changed,label,all};
+  });
+  for(const [name,passed] of Object.entries(rebind))check('IMP-13 '+name,passed);
+  await page.keyboard.press('KeyY');
+  check('IMP-13 changed key drives actual engine',await page.evaluate(()=>window.focBattleEngine.pendingOrder?.type==='move'));
+  await page.keyboard.press('Escape');
+  await page.evaluate(()=>{const u=window.focBattleEngine.utilities;u.settings=u.defaultSettings();u.applySettings()});
   await page.screenshot({path:resolve(output,'imp07-14-live.png')});
   assert.deepEqual(report.errors,[]);
   report.pass=true;
