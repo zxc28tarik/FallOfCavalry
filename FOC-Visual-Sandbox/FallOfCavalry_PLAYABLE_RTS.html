@@ -1544,6 +1544,7 @@
         <canvas id="rtsMinimapCanvas" width="180" height="180"></canvas>
     </div>
 
+    <canvas id="focContextOverlay" aria-hidden="true" hidden style="position:fixed;pointer-events:none;z-index:999"></canvas>
     <canvas id="focTargetPreview" aria-hidden="true" hidden style="position:fixed;pointer-events:none;z-index:1000"></canvas>
     <div id="focContextMenu" role="group" aria-label="Birlik komutları" hidden>
         <div id="focMenuRoot">
@@ -12743,7 +12744,7 @@ function createSoldierPartTemplates() {
                 if (this.renderer && this.scene && this.cameraController) {
                     this.renderer.render(this.scene, this.cameraController.camera);
                 }
-                if(window.focBattleEngine?.controller?.renderer===this){window.focBattleEngine.renderTargetPreview(now);window.focBattleEngine.utilities?.tick();}
+                if(window.focBattleEngine?.controller?.renderer===this){window.focBattleEngine.renderTargetPreview(now);window.focBattleEngine.renderContextOverlay(now);window.focBattleEngine.utilities?.tick();}
                 return activeCount;
             }
 
@@ -12901,7 +12902,7 @@ function createSoldierPartTemplates() {
 
                 const battle=this.selectionManager?.liveEngine();
                 if(battle?.hud.hiddenByPlayer&&e.button!==1&&!(e.button===0&&e.altKey))return;
-                if(battle?.pendingOrder&&e.button===2){e.preventDefault();battle.confirmScreenTarget(clientX,clientY);return;}
+                if(battle?.pendingOrder&&e.button===2){e.preventDefault();if(battle.pendingOrder.type==='frontage'){battle.beginFrontage(clientX,clientY);return;}battle.confirmScreenTarget(clientX,clientY);return;}
                 if(battle?.pendingOrder&&e.button===0&&!e.altKey){battle.cancelOrderTarget();return;}
                 if (e.button === 0) {
                     // Left click: Selection start
@@ -12990,6 +12991,7 @@ function createSoldierPartTemplates() {
             }
 
             _onMouseUp(e) {
+                const live=this.selectionManager?.liveEngine();if(e.button===2&&live?.pendingOrder?.type==='frontage'&&live.frontageStart){const r=this.mount.getBoundingClientRect();live.confirmScreenTarget(e.clientX-r.left,e.clientY-r.top);live.frontageStart=null;return;}
                 if (this.dragSelect.active) {
                     const rect = this.mount ? this.mount.getBoundingClientRect() : { left: 0, top: 0, width: 800, height: 600 };
                     const marquee = document.getElementById('selectionMarquee');
@@ -18321,7 +18323,7 @@ function createSoldierPartTemplates() {
                 if(hint){
                     const result=this.engine.lastOrderResult;
                     const feedback=result&&!result.ok&&result.reason!=='awaiting_target'&&Date.now()<this.engine.targetFeedbackUntil?RTSBattleEngine.orderFeedback(result.reason):'';
-                    hint.textContent=pending?[feedback,(['attack','skirmish','fire_retreat','charge','ordered_attack'].includes(pending.type)?'Düşman birliğine sağ tıkla':pending.type==='face'?'Yeni cephe yönüne sağ tıkla':pending.type==='queue_move'?'Sıraya eklenecek zemine sağ tıkla':'Hedef zemine sağ tıkla')+' · Esc: iptal'].filter(Boolean).join(' · '):feedback;
+                    hint.textContent=pending?[feedback,(['attack','skirmish','fire_retreat','charge','ordered_attack'].includes(pending.type)?'Düşman birliğine sağ tıkla':pending.type==='face'?'Yeni cephe yönüne sağ tıkla':pending.type==='queue_move'?'Sıraya eklenecek zemine sağ tıkla':pending.type==='frontage'?'Sağ tuşla cephe çiz, bırakınca onayla':'Hedef zemine sağ tıkla')+' · Esc: iptal'].filter(Boolean).join(' · '):feedback;
                     hint.hidden=!hint.textContent;
                 }
                 if (!this.menuOpen) return;
@@ -18493,6 +18495,7 @@ function createSoldierPartTemplates() {
                 this.button(box,'Takibi kes / konumu koru',()=>{e.setHoldPolicy('balanced');this.refresh(true);});
                 const config=groups[0].group?.layout||{},sl=this.node('label','Aralık ',box),rl=this.node('label','Hat saf sayısı ',box);
                 const spacing=this.select(sl,[[1,'Normal'],[1.25,'Geniş'],[1.5,'Çok geniş']],config.spacing||1,()=>{}),ranks=this.select(rl,[[1,'1'],[2,'2'],[3,'3'],[4,'4']],config.ranks||2,()=>{});
+                if(groups.length===1&&groups[0].form==='line')this.button(box,'Fareyle cephe çiz',()=>{if(e.applyOrderToSelected('frontage').pending)this.close();});
                 this.button(box,'Düzeni uygula',()=>{const result=e.setFormationLayout(Number(spacing.value),Number(ranks.value));if(result.ok)this.refresh(true);else status.textContent=RTSBattleEngine.orderFeedback(result.reason);});
                 const status=this.node('p','Saf sayısı yalnız hat dizilişini etkiler.',box);status.setAttribute('role','status');
                 this.button(box,'2 m ileri',()=>{e.shortStep(2);this.refresh(true);});this.button(box,'2 m kontrollü geri',()=>{e.shortStep(-2,true);this.refresh(true);});
@@ -18502,6 +18505,7 @@ function createSoldierPartTemplates() {
                 if(units.every(u=>e.canBracePike(u)))this.button(special,'Süvariye karşı mızrak hazırla',()=>{e.setSpecialDefense('pike');this.refresh(true);});
                 if(units.every(u=>e.hasShield(u)))this.button(special,'Kalkanla korun / kalkan düzeni',()=>{e.setSpecialDefense('shield');this.refresh(true);});
                 this.button(special,'Hücumdan ayrıl / toplan',()=>{e.applyOrderToSelected('regroup');this.refresh(true);});
+                this.button(special,'Safları yeniden tamamla',()=>{e.refillSelectedRanks();this.refresh(true);});
                 if(groups.length===1){const g=groups[0].group;this.node('h3','Hareket emri sırası',box);this.button(box,'Sıraya hedef ekle',()=>{const r=e.applyOrderToSelected('queue_move');if(r.pending)this.close();});
                     for(const [i,q] of (g?.orderQueue||[]).entries()){const row=this.node('p',(i+1)+'. İlerle — '+q.x.toFixed(1)+', '+q.z.toFixed(1)+' ',box);this.button(row,'Sil',()=>{e.removeQueuedMove(g.id,i);this.refresh(true);});}
                     this.node('p','Sıra yalnız hareket hedefleri içindir. Yeni doğrudan hareket/saldırı emri sırayı temizler.',box);
@@ -18517,7 +18521,8 @@ function createSoldierPartTemplates() {
                 const sm=e.controller.renderer?.selectionManager;
                 if(sm){const controls=this.node('details',null,body);controls.id='focControlGroups';controls.open=this.controlGroupsOpen;this.node('summary','Geçici kontrol grupları',controls);for(let n=1;n<=9;n++){const row=this.node('p',n+' · '+(sm.controlGroups.get(n)?.size||0)+' grup ',controls);if(selected.length)this.button(row,'Kaydet',()=>{sm.assignControlGroup(n);this.refresh(true);});if(sm.controlGroups.has(n)){this.button(row,'Seç',()=>{sm.recallControlGroup(n);this.refresh(true);});this.button(row,'Çöz',()=>{sm.removeControlGroup(n);this.refresh(true);});}}}
                 if(!groups.length)this.node('p','Birlik seçilmedi.',body);
-                if(groups.length)this.showTacticalOptions(body,groups);
+                if(groups.length){this.showTacticalOptions(body,groups);this.button(body,'Seçili düzeni kısa süre vurgula',()=>{e.revealSelectedLayout();this.close();});}
+                if(groups.length)this.button(body,'Seçili grupları manuel devral',()=>{e.takeManualControl();this.refresh(true);});
                 const types=this.selectedTypeOptions();
                 if(types.length){
                     const controls=this.node('details',null,body);controls.id='focTypeSelection';controls.open=this.typeSelectionOpen;this.node('summary','Seçimi türe göre düzenle',controls);
@@ -18539,21 +18544,22 @@ function createSoldierPartTemplates() {
                     if(!this.settings.contextDetails)continue;
                     this.node('p','Zırh: '+shared(g.members.flatMap(u=>u.armorLoadout||[])),body);
                     this.node('p','Temel hasar: '+shared(props.map(p=>p.baseDmgMin+'–'+p.baseDmgMax))+' · saldırı aralığı: '+shared(props.map(p=>p.cooldown+' sn')),body);
+                    this.node('p','Etkinlik nedenleri: '+shared(g.members.map(u=>e.effectDescription(u))),body);
                     const ranged=g.members.filter(u=>e.getWeaponProperties(u).isRanged);
-                    if(ranged.length){const ready=ranged.filter(u=>(u.timeSinceLastAttack||0)>=e.getWeaponProperties(u).cooldown).length;this.node('p','Saldırı bekleme süresi dolan: '+ready+'/'+ranged.length+' (mühimmat sayısı değil)',body);
+                    if(ranged.length){const ready=ranged.filter(u=>(u.timeSinceLastAttack||0)>=e.getWeaponProperties(u).cooldown).length;const progress=ranged.map(u=>e.reloadProgress(u));this.node('p','Saldırı bekleme süresi dolan: '+ready+'/'+ranged.length+' · hazırlık '+Math.round(Math.min(...progress)*100)+'–'+Math.round(Math.max(...progress)*100)+'% (gerçek mühimmat stoku yok)',body);
                         const reasons=new Map();for(const u of ranged){const reason=e.fireReadiness(u);reasons.set(reason,(reasons.get(reason)||0)+1);}this.node('p','Ateş durumu: '+[...reasons].map(([k,v])=>k+' '+v).join(' · '),body);}
                     this.node('p','Anlık hareket arazisi: '+shared(g.members.map(u=>e.getTerrainSpeedModifier(u.position.x,u.position.z).toFixed(2)+'×')),body);
                     this.node('p','Hareket: '+g.members.filter(u=>u.isMoving).length+'/'+g.members.length+' · hücum: '+g.members.filter(u=>u.isCharging).length+' · hareket hızı: '+shared(g.members.map(u=>(u.isMoving?(u.actualMovementSpeed??e.movementSpeed(u)).toFixed(1):'0')+' m/sn')),body);
                 }
                 this.node('h3','Saha birlikleri',body);
                 const filter=this.node('label','Tür ',body);
-                this.select(filter,[['all','Tümü'],['foot','Piyade'],['mounted','Süvari'],['ranged','Menzilli'],['reserve','Taktik yedek']],this.infoFilter,v=>{this.infoFilter=v;this.refresh(true);});
+                this.select(filter,[['all','Tümü'],['foot','Piyade'],['mounted','Süvari'],['ranged','Menzilli'],['reserve','Taktik yedek'],['unassigned','Henüz hareket/savunma emri verilmemiş']],this.infoFilter,v=>{this.infoFilter=v;this.refresh(true);});
                 const sectorFilter=this.node('label','Sektör ',body);
                 this.select(sectorFilter,[['active','Aktif sektör'],...e.controller.sectorManager.sectors.map(s=>[String(s.index),s.label])],this.infoSector,v=>{this.infoSector=v;this.refresh(true);});
                 const listed=this.infoSector==='active'?sector:e.controller.sectorManager.sectors[Number(this.infoSector)];
                 for(const g of listed?.playerGroups||[]){
                     const unit=g.soldiers[0];if(!unit)continue;
-                    if(this.infoFilter==='foot'&&unit.mountType!=='foot'||this.infoFilter==='mounted'&&unit.mountType==='foot'||this.infoFilter==='ranged'&&!e.getWeaponProperties(unit).isRanged||this.infoFilter==='reserve'&&!g.tacticalReserve)continue;
+                    if(this.infoFilter==='foot'&&unit.mountType!=='foot'||this.infoFilter==='mounted'&&unit.mountType==='foot'||this.infoFilter==='ranged'&&!e.getWeaponProperties(unit).isRanged||this.infoFilter==='reserve'&&!g.tacticalReserve||this.infoFilter==='unassigned'&&!e.isUnassignedGroup(g,listed))continue;
                     const active=g.soldiers.filter(u=>u.alive&&u.hp>0&&!u.isReserve);
                     if(!active.length){if(g.tacticalReserve)this.node('p',g.id+' · taktik yedek',body);continue;}
                     this.button(body,g.id+' · '+active.length,()=>{if(listed!==e.activeSector)e.controller.selectSector(listed.index);e.controller.renderer.selectionManager.selectGroup(g.id);this.focus(e.formationCenter(active));this.refresh(true);});
@@ -18618,6 +18624,7 @@ function createSoldierPartTemplates() {
                     this.node('h3',s.label+(s===e.activeSector?' — aktif':''),body);
                     this.node('p',s.report?'Dost raporu: '+s.report.alive+' asker · '+Math.floor(e.battleTime-s.report.at)+' sn önce':'Rapor yok',body);
                     this.node('p','Plan: '+(s.plan||'manual')+' · manuel devralınan '+(s.manualGroups?.size||0)+' grup',body);
+                    this.node('p','Yetki: oyuncu dost gruplara doğrudan emir verir; sektör planı yalnız devralınmamış grupları yönetir. Kişisel komutan/rütbe sistemi yok.',body);
                     this.button(body,'Sektöre git',()=>{e.controller.selectSector(s.index);this.close();});
                     const select=this.select(body,[['manual','Manuel'],['defend','Savunma'],['advance','İlerleme']],s.plan||'manual',()=>{});
                     this.node('p','Savunma: konumu koru. İlerleme: yakındaki rakibe yönel. Manuel: otomasyonu kapat. Manuel devralınmış gruplar etkilenmez.',body);
@@ -18757,7 +18764,7 @@ function createSoldierPartTemplates() {
                 this.targetPointer=null;
                 this.targetPreview=null;
                 this.targetPreviewAt=0;
-                this.targetFeedbackUntil=0;
+                this.targetFeedbackUntil=0;this.frontageStart=null;this.contextOverlayAt=0;this.selectionReveal=null;this.criticalFlash=null;
                 this.utilities=new FOCBattleUtilities(this);
                 this.simulationSector=null;
                 this.events=[];this.result=null;this.reportClock=0;this.passiveClock=0;
@@ -19012,7 +19019,8 @@ function createSoldierPartTemplates() {
             applyOrderToSelected(cmdKey, cmdName) {
                 const targets=this.orderTargets();
                 if(!targets.length)return this.orderResult(false,'no_selection');
-                if(['move','attack','attack_move','face','queue_move','skirmish','fire_retreat','charge','ordered_attack'].includes(cmdKey)) {
+                if(['move','attack','attack_move','face','queue_move','skirmish','fire_retreat','charge','ordered_attack','frontage'].includes(cmdKey)) {
+                    if(cmdKey==='frontage'&&(new Set(targets.map(u=>u.groupId)).size!==1||this.formationGroups(targets)[0]?.form!=='line'))return this.orderResult(false,'frontage_invalid');
                     if(!this.attackModeEligible(targets,cmdKey))return this.orderResult(false,'equipment_required');
                     if(cmdKey==='queue_move'&&(new Set(targets.map(u=>u.groupId)).size!==1||this.formationGroups(targets)[0].group?.orderQueue?.length>=8))return this.orderResult(false,'queue_unavailable');
                     if(cmdKey==='face'&&targets.some(u=>['attack','retreat'].includes(u.currentOrder)))return this.orderResult(false,'face_busy');
@@ -19028,7 +19036,7 @@ function createSoldierPartTemplates() {
                         if(cmdKey==='hold_fire'&&this.getWeaponProperties(s).isRanged)s.isCombatActing=false;
                     }
                 } else if(cmdKey==='hold') {
-                    this.markManual(targets);this.clearQueuedMoves(targets);this.pendingOrder=null;
+                    this.markManual(targets);this.assignExplicitOrder(targets);this.clearQueuedMoves(targets);this.pendingOrder=null;
                     for(const g of this.formationGroups(targets))if(g.group)g.group.holdPolicy='balanced';
                     for(const s of targets) {
                         this.clearOrderMotion(s);s.holdPolicy='balanced';s.holdAnchor={x:s.position.x,z:s.position.z};
@@ -19056,7 +19064,7 @@ function createSoldierPartTemplates() {
                         if(!fitted)return this.orderResult(false,'formation_no_space');
                         plans.push(...fitted);
                     }
-                    this.markManual(targets);this.clearQueuedMoves(targets);this.pendingOrder=null;
+                    this.markManual(targets);this.assignExplicitOrder(targets);this.clearQueuedMoves(targets);this.pendingOrder=null;
                     for(const p of plans)this.applyFormationPoint(p,cmdKey);
                 }
                 this.audio.playOrderHorn();
@@ -19070,7 +19078,7 @@ function createSoldierPartTemplates() {
                 if(!targets.length)return this.orderResult(false,'no_selection');
                 if(!this.enemyGroupMembers(groupId).length)return this.orderResult(false,'invalid_enemy');
                 if(!this.attackModeEligible(targets,mode))return this.orderResult(false,'equipment_required');
-                this.markManual(targets);this.clearQueuedMoves(targets);
+                this.markManual(targets);this.assignExplicitOrder(targets);this.clearQueuedMoves(targets);
                 for(const s of targets) {
                     this.clearOrderMotion(s);
                     s.currentOrder='attack';s.attackGroupId=groupId;s.attackMode=mode;
@@ -19122,7 +19130,7 @@ function createSoldierPartTemplates() {
                 return this.orderResult(true,'accepted',plan.points.length);
             }
             removeQueuedMove(id,index){const g=this.activeSector?.playerGroups.find(g=>g.id===id);if(!g||!Number.isInteger(index)||index<0||index>=g.orderQueue?.length)return false;g.orderQueue.splice(index,1);return true;}
-            commitQueuedMove(plan){const targets=this.orderTargets(),groups=this.formationGroups(targets),g=groups[0]?.group;if(!plan.ok||groups.length!==1||!g||(g.orderQueue?.length||0)>=8)return this.orderResult(false,'queue_unavailable');g.orderQueue??=[];g.orderQueue.push({x:plan.requested.x,z:plan.requested.z});this.markManual(targets);this.pendingOrder=null;this.audio.playMoveConfirm();return this.orderResult(true,'accepted',targets.length);}
+            commitQueuedMove(plan){const targets=this.orderTargets(),groups=this.formationGroups(targets),g=groups[0]?.group;if(!plan.ok||groups.length!==1||!g||(g.orderQueue?.length||0)>=8)return this.orderResult(false,'queue_unavailable');g.orderQueue??=[];g.orderQueue.push({x:plan.requested.x,z:plan.requested.z});this.markManual(targets);g.hasAssignedOrder=true;this.pendingOrder=null;this.audio.playMoveConfirm();return this.orderResult(true,'accepted',targets.length);}
             dispatchQueuedMoves(sector){for(const g of sector.playerGroups){if(!g.orderQueue?.length)continue;const members=g.soldiers.filter(u=>u.alive&&u.hp>0&&!u.isReserve);if(!members.length||members.some(u=>u.currentOrder!=='hold'||(u.targetPos&&!u.holdAnchor)))continue;const q=g.orderQueue[0],group=this.formationGroups(members)[0],center=this.formationCenter(members),yaw=Math.hypot(q.x-center.x,q.z-center.z)>.01?Math.atan2(q.x-center.x,q.z-center.z):group.yaw;const points=this.fitFormation(this.makeFormation(group,q,group.form,yaw));g.orderQueue.shift();if(!points){this.addEvent('reject',g.id+': sıradaki hareket için alan yok',sector.sectorId,'important');continue;}g.holdPolicy='balanced';for(const p of points)this.applyFormationPoint(p,'move');}}
             evaluateOrderTarget(x,z,enemyId=null) {
                 const p=this.pendingOrder,targets=this.orderTargets();
@@ -19137,6 +19145,7 @@ function createSoldierPartTemplates() {
                     const members=this.enemyGroupMembers(id);
                     return members.length?{ok:true,reason:'accepted',enemyId:id,members}:{ok:false,reason:'invalid_enemy'};
                 }
+                if(p.type==='frontage')return this.planFrontage(this.frontageStart,{x,z},targets);
                 if(p.type==='face')return this.planFacing(x,z,targets);
                 const plan=this.planGroundOrder(x,z,targets);if(p.type==='queue_move'&&plan.ok)plan.requested={x,z};return plan;
             }
@@ -19151,11 +19160,12 @@ function createSoldierPartTemplates() {
                 if(['attack','skirmish','fire_retreat','charge','ordered_attack'].includes(p.type))return this.issueAttackOrder(result.enemyId,p.type);
                 if(p.type==='face')return this.commitFacing(result);
                 if(p.type==='queue_move')return this.commitQueuedMove(result);
+                if(p.type==='frontage')return this.commitFrontage(result);
                 return this.commitGroundPlan(result,p.type);
             }
 
             clearTargetPreview() {
-                this.targetPointer=null;this.targetPreview=null;this.targetPreviewAt=0;
+                this.targetPointer=null;this.targetPreview=null;this.targetPreviewAt=0;this.frontageStart=null;
                 const dom=this.controller?.renderer?.renderer?.domElement;if(dom)dom.style.cursor='';
                 const canvas=document.getElementById('focTargetPreview');
                 if(canvas)canvas.hidden=true;
@@ -19167,6 +19177,16 @@ function createSoldierPartTemplates() {
                 const dom=this.controller?.renderer?.renderer?.domElement;if(dom)dom.style.cursor='crosshair';
             }
 
+            beginFrontage(x,y){const r=this.controller.renderer,hit=screenToGroundPlane(x,y,r.mount.clientWidth,r.mount.clientHeight,r.cameraController);if(!hit||!this.validOrderPoint(hit.x,hit.z))return false;this.frontageStart={x:hit.x,z:hit.z};this.setTargetPointer(x,y);return true;}
+            planFrontage(a,b,targets=this.orderTargets()){
+                const groups=this.formationGroups(targets);if(groups.length!==1||groups[0].form!=='line'||!a||!b||!this.validOrderPoint(a.x,a.z)||!this.validOrderPoint(b.x,b.z))return {ok:false,reason:'frontage_invalid'};
+                const g=groups[0],dx=b.x-a.x,dz=b.z-a.z,length=Math.hypot(dx,dz);if(length<2)return {ok:false,reason:'frontage_invalid'};
+                const center={x:(a.x+b.x)/2,z:(a.z+b.z)/2};let yaw=Math.atan2(-dz,dx);if(Math.cos(yaw-g.yaw)<0)yaw+=Math.PI;
+                const gap=g.cavalry?2.8:1.6,cols=Math.max(1,Math.floor(length/gap)+1),ranks=Math.ceil(g.members.length/cols);if(ranks>4)return {ok:false,reason:'frontage_invalid'};
+                const config={spacing:1,ranks},points=this.makeFormation({...g,layout:config},center,'line',yaw);if(points.some(p=>!this.validOrderPoint(p.x,p.z)))return {ok:false,reason:'formation_no_space'};
+                return {ok:true,reason:'accepted',points,center,frontage:true,config};
+            }
+            commitFrontage(plan){const r=this.commitGroundPlan(plan,'move');if(r.ok)for(const p of plan.points)if(p.group.group)p.group.group.layout=plan.config;return r;}
             pickEnemyScreen(x,y){const r=this.controller?.renderer,w=r?.mount?.clientWidth,h=r?.mount?.clientHeight,cam=r?.cameraController?.current;if(!w||!h||!cam||x<0||y<0||x>w||y>h)return null;let best=null;for(const enemy of this.enemySoldiers){if(!enemy.alive||enemy.hp<=0||enemy.isReserve)continue;const p=enemy.position,m=enemy.mountType!=='foot',q=projectWorldToScreen(p.x,(p.y||0)+(m?1.7:.95),p.z,cam,w/h,w,h);if(!q||q.x<0||q.x>w||q.y<0||q.y>h)continue;const radius=Math.max(8,Math.min(38,h*(m?1.4:.85)/(2*q.depth*Math.tan(21*Math.PI/180)))),d=Math.hypot(q.x-x,q.y-y)/radius;if(d<=1&&(!best||d<best.d||d===best.d&&q.depth<best.depth))best={d,depth:q.depth,id:enemy.groupId};}return best?.id||null;}
             evaluateScreenTarget(x,y) {
                 const r=this.controller?.renderer;
@@ -19177,6 +19197,7 @@ function createSoldierPartTemplates() {
                     const id=this.pickEnemyScreen(x,y);return id?this.evaluateOrderTarget(null,null,id):{ok:false,reason:'invalid_enemy'};
                 }
                 const hit=screenToGroundPlane(x,y,w,h,cam);
+                if(this.pendingOrder?.type==='frontage'){if(!this.frontageStart)return {ok:false,reason:'frontage_invalid'};return this.planFrontage(this.frontageStart,hit);}
                 return hit?this.evaluateOrderTarget(hit.x,hit.z):{ok:false,reason:'invalid_ground'};
             }
 
@@ -19187,9 +19208,14 @@ function createSoldierPartTemplates() {
                     if(result.reason==='selection_changed')this.pendingOrder=null;
                     return this.orderResult(false,result.reason,0,!!this.pendingOrder);
                 }
-                return ['attack','skirmish','fire_retreat','charge','ordered_attack'].includes(p.type)?this.issueAttackOrder(result.enemyId,p.type):p.type==='face'?this.commitFacing(result):p.type==='queue_move'?this.commitQueuedMove(result):this.commitGroundPlan(result,p.type);
+                return ['attack','skirmish','fire_retreat','charge','ordered_attack'].includes(p.type)?this.issueAttackOrder(result.enemyId,p.type):p.type==='face'?this.commitFacing(result):p.type==='queue_move'?this.commitQueuedMove(result):p.type==='frontage'?this.commitFrontage(result):this.commitGroundPlan(result,p.type);
             }
 
+            revealSelectedLayout(){const units=this.orderTargets();if(!units.length)return false;this.selectionReveal={sectorId:this.activeSector.sectorId,ids:new Set(units.map(u=>u.groupId)),until:Date.now()+4000};return true;}
+            renderContextOverlay(now){const canvas=document.getElementById('focContextOverlay');if(!canvas)return;const t=Date.now(),sector=this.activeSector,flash=this.criticalFlash,selected=this.selectionReveal;const showFlash=flash&&flash.until>t&&flash.sectorId===sector?.sectorId,showSelected=selected&&selected.until>t&&selected.sectorId===sector?.sectorId;if(this.gameState!=='IN_BATTLE'||this.hud.hiddenByPlayer||this.pendingOrder||this.controller?.showcaseController?.isOpen||!showFlash&&!showSelected){canvas.hidden=true;return;}if(now-this.contextOverlayAt<65&&!canvas.hidden)return;this.contextOverlayAt=now;const r=this.controller.renderer,w=r.mount.clientWidth,h=r.mount.clientHeight,rect=r.mount.getBoundingClientRect();if(!w||!h)return;canvas.width=w;canvas.height=h;Object.assign(canvas.style,{left:rect.left+'px',top:rect.top+'px',width:w+'px',height:h+'px'});const ctx=canvas.getContext('2d'),project=(x,z)=>projectWorldToScreen(x,.08,z,r.cameraController.current,w/h,w,h);ctx.clearRect(0,0,w,h);canvas.hidden=false;
+                if(showSelected){ctx.strokeStyle='#f1df9b';ctx.lineWidth=2;ctx.setLineDash([5,3]);for(const g of sector.playerGroups){if(!selected.ids.has(g.id))continue;const pts=g.soldiers.filter(u=>u.alive&&u.hp>0&&!u.isReserve).map(u=>u.position);if(!pts.length)continue;const b=this.formationExtent(pts),p=[[b.minX-1,b.minZ-1],[b.maxX+1,b.minZ-1],[b.maxX+1,b.maxZ+1],[b.minX-1,b.maxZ+1]].map(([x,z])=>project(x,z));if(p.every(Boolean)){ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);for(const q of p.slice(1))ctx.lineTo(q.x,q.y);ctx.closePath();ctx.stroke();}}ctx.setLineDash([]);}
+                if(showFlash){const p=project(flash.position.x,flash.position.z);if(p){ctx.strokeStyle='#f6aa87';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,14+(2600-flash.until+t)/120,0,Math.PI*2);ctx.stroke();}}
+            }
             renderTargetPreview(now) {
                 const canvas=document.getElementById('focTargetPreview');
                 if(!canvas)return;
@@ -19246,7 +19272,7 @@ function createSoldierPartTemplates() {
                     }
                 }
                 ring(pointer.x,pointer.y,7);
-                if(result.ok){const message=result.faceOnly?'Yeni cephe yönü':result.points?'Hedef uygun · doğrultu': 'Düşman grubu seçildi';ctx.font='12px sans-serif';const width=ctx.measureText(message).width+14;const tx=Math.max(3,Math.min(pointer.x+13,w-width-3)),ty=Math.max(3,Math.min(pointer.y+13,h-25));ctx.fillStyle='#252820';ctx.fillRect(tx,ty,width,22);ctx.fillStyle='#f1dfce';ctx.fillText(message,tx+7,ty+15);}
+                if(result.ok){const message=result.frontage?'Çizilen cephe · '+result.config.ranks+' saf':result.faceOnly?'Yeni cephe yönü':result.points?'Hedef uygun · doğrultu': 'Düşman grubu seçildi';ctx.font='12px sans-serif';const width=ctx.measureText(message).width+14;const tx=Math.max(3,Math.min(pointer.x+13,w-width-3)),ty=Math.max(3,Math.min(pointer.y+13,h-25));ctx.fillStyle='#252820';ctx.fillRect(tx,ty,width,22);ctx.fillStyle='#f1dfce';ctx.fillText(message,tx+7,ty+15);}
                 if(!result.ok){
                     ctx.beginPath();ctx.moveTo(pointer.x-5,pointer.y-5);ctx.lineTo(pointer.x+5,pointer.y+5);ctx.moveTo(pointer.x+5,pointer.y-5);ctx.lineTo(pointer.x-5,pointer.y+5);ctx.stroke();
                     const message=RTSBattleEngine.orderFeedback(result.reason);
@@ -19403,7 +19429,7 @@ function createSoldierPartTemplates() {
             }
 
             commitGroundPlan(plan,orderType) {
-                this.markManual(plan.points.map(p=>p.soldier));this.clearQueuedMoves(plan.points.map(p=>p.soldier));
+                this.markManual(plan.points.map(p=>p.soldier));this.assignExplicitOrder(plan.points.map(p=>p.soldier));this.clearQueuedMoves(plan.points.map(p=>p.soldier));
                 const cohort=plan.locked?{}:null;
                 for(const p of plan.points){this.applyFormationPoint(p,orderType);p.soldier.moveCohort=cohort;}
                 this.controller?.renderer?.movementManager?.triggerMovePing(plan.center.x,plan.center.z);
@@ -19541,7 +19567,7 @@ function createSoldierPartTemplates() {
                 if(this.gameState==='IN_BATTLE')return false;
                 const draft=this.utilities.validateDeployment();
                 if(!draft.ok){this.utilities.deployStatus(draft.reason);return false;}
-                this.events=[];this.result=null;this.reportClock=0;this.passiveClock=0;this.aiCooldown=0;
+                this.events=[];this.result=null;this.reportClock=0;this.passiveClock=0;this.aiCooldown=0;this.criticalFlash=null;this.selectionReveal=null;
                 this.activeTracers=[];this.utilities.close();
                 this.pendingOrder=null;this.lastOrderResult=null;this.clearTargetPreview();
                 this.stats.duration=0;
@@ -19597,7 +19623,7 @@ function createSoldierPartTemplates() {
                             s.timeSinceLastAttack=Math.random()*2;s.targetPos=null;s.targetWaypoints=[];s.moveCohort=null;
                             s.isCharging=false;s.isBraced=false;s.shieldGuard=false;s.controlledBackstep=false;s.attackMode=null;s.attackGroupId=null;s.formationYaw=null;
                             s.currentOrder=side==='player'?'hold':'attack';s.firePolicy='fire_at_will';s.movementTempo='normal';s.holdPolicy='balanced';s.holdAnchor=null;
-                            grp.tempo='normal';grp.holdPolicy='balanced';grp.orderQueue=[];
+                            grp.tempo='normal';grp.holdPolicy='balanced';grp.orderQueue=[];grp.hasAssignedOrder=false;grp.lastFlankAlert=-Infinity;
                             s.formation=FormationController.normalize(grp.formation);
                             s.tacticalReserve=side==='player'&&!!grp.tacticalReserve;
                             s.isReserve=s.tacticalReserve||active>=RTSBattleEngine.FIELD_CAPACITY;
@@ -19630,6 +19656,9 @@ function createSoldierPartTemplates() {
                 if(!s?.manualGroups)return;
                 for(const u of targets)s.manualGroups.add(u.groupId);
             }
+            assignExplicitOrder(targets){for(const g of this.formationGroups(targets))if(g.group)g.group.hasAssignedOrder=true;}
+            takeManualControl(){const targets=this.orderTargets();if(!targets.length||!this.activeSector?.manualGroups)return false;this.markManual(targets);this.addEvent('strategy','Seçili dost gruplar manuel devralındı',this.activeSector.sectorId,'important');return true;}
+            isUnassignedGroup(g,sector){const live=g.soldiers.filter(u=>u.alive&&u.hp>0&&!u.isReserve);return sector.plan==='manual'&&!g.hasAssignedOrder&&!g.orderQueue?.length&&!g.tacticalReserve&&live.length>0&&live.every(u=>u.currentOrder==='hold'&&!u.targetPos);}
 
             setSectorPlan(index,plan) {
                 const s=this.controller.sectorManager?.sectors[index];
@@ -19638,6 +19667,7 @@ function createSoldierPartTemplates() {
                 s.plan=plan;
                 for(const g of s.playerGroups){
                     if(manual.has(g.id))continue;
+                    g.hasAssignedOrder=plan!=='manual';
                     for(const u of g.soldiers){
                         if(!u.alive||u.isReserve)continue;
                         this.clearOrderMotion(u);u.currentOrder='hold';
@@ -19663,6 +19693,7 @@ function createSoldierPartTemplates() {
                 }
             }
 
+            refillSelectedRanks(){const units=this.orderTargets();if(!units.length)return this.orderResult(false,'no_selection');const groups=this.formationGroups(units);const result=this.applyOrderToSelected('regroup');if(!result.ok)return result;for(const g of groups){const waiting=g.group?.soldiers.filter(u=>u.alive&&u.hp>0&&u.isReserve&&!u.tacticalReserve).length||0;if(waiting)this.addEvent('reserve',g.id+': '+waiting+' kapasite yedeği boşalan yerleri bekliyor',this.activeSector.sectorId,'normal');}return result;}
             releaseTacticalReserve(index,id) {
                 const s=this.controller.sectorManager?.sectors[index],g=s?.playerGroups.find(g=>g.id===id);
                 if(this.gameState!=='IN_BATTLE'||!g?.tacticalReserve)return false;
@@ -19687,9 +19718,12 @@ function createSoldierPartTemplates() {
                     this.events.push({type,text,sectorId,importance,position,at:this.battleTime,count:1});
                     if(this.events.length>120)this.events.shift();
                 }
+                if(importance==='critical'&&position&&sectorId===this.activeSector?.sectorId)this.criticalFlash={sectorId,position:{...position},until:Date.now()+2600};
                 this.utilities?.notify(importance,text);
             }
 
+            reloadProgress(u){return Math.max(0,Math.min(1,(u.timeSinceLastAttack||0)/this.getWeaponProperties(u).cooldown));}
+            effectDescription(u){const terrain=this.getTerrainSpeedModifier(u.position.x,u.position.z),labels=[];if(terrain!==1)labels.push(terrain===1.2?'Yol: +%20 hareket':'Engebe: −%15 hareket');if(u.movementTempo==='walk')labels.push('Yürüyüş');if(u.movementTempo==='run')labels.push('Koşu');if(u.isCharging)labels.push('Hücum');if(u.isBraced)labels.push('Mızrak hazır');if(u.shieldGuard)labels.push('Kalkan koruması');if(u.controlledBackstep)labels.push('Kontrollü geri adım');return labels.join(', ')||'Normal';}
             fireReadiness(u){
                 if(u.firePolicy==='hold_fire'||u.currentOrder==='hold_fire')return 'Ateş kesik';
                 if((['move','regroup'].includes(u.currentOrder)&&u.targetPos)||u.currentOrder==='retreat')return 'İntikal';
@@ -19960,6 +19994,7 @@ function createSoldierPartTemplates() {
                 }
             }
 
+            recordFlankThreat(sector,target,attacker){const g=sector.playerGroups.find(g=>g.id===target.groupId);if(!g||this.battleTime-(g.lastFlankAlert??-Infinity)<8)return false;const yaw=Number.isFinite(g.formationYaw)?g.formationYaw:target.facingYaw||0,dx=attacker.position.x-target.position.x,dz=attacker.position.z-target.position.z,d=Math.hypot(dx,dz);if(d<.001)return false;const dot=(dx*Math.sin(yaw)+dz*Math.cos(yaw))/d;if(dot>.25)return false;g.lastFlankAlert=this.battleTime;this.addEvent('flank',g.id+(dot<-.5?' arkadan':' kanattan')+' darbe aldı',sector.sectorId,'important',{x:target.position.x,z:target.position.z});return true;}
             updateCombat(dt) {
                 const sm = this.controller.sectorManager;
                 if (!sm) return;
@@ -20105,6 +20140,7 @@ function createSoldierPartTemplates() {
                                 }
 
                                 dmg=Math.max(1,Math.round(dmg*this.shieldDamageMultiplier(target,isRanged,att)));
+                                if(target.side==='player')this.recordFlankThreat(activeSector,target,att);
                                 target.hp -= dmg;
                                 if (target.hp <= 0) {
                                     onSoldierKilled(target);
