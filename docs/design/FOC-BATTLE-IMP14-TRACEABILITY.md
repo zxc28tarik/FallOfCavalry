@@ -117,8 +117,8 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 12.09 | Kampanyaya dönüş ve kayıt — K/Ö/E | Koru | Açık / koşullu; tamamlanmış sayılmaz |
 | 13.01 | Tüm orduyu seç | Bağlamsal | Kod karşılığı (kısmi/QA açık): 13: aktif yetkili sektör tüm seçim |
 | 13.02 | Önceki/sonraki grup | Bağlamsal | Kod karşılığı (kısmi/QA açık): 13: önceki/sonraki grup |
-| 13.03 | Karma seçimde türler arası geçiş | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
-| 13.04 | Görünür aynı tür grupları seç | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
+| 13.03 | Karma seçimde türler arası geçiş | Bağlamsal | Kod karşılığı (kısmi/QA açık): 07: karma seçimde tür filtresi, bütün grup korunur |
+| 13.04 | Görünür aynı tür grupları seç | Bağlamsal | Kod karşılığı (kısmi/QA açık): 07: aktif sektör, ekran izdüşümü içindeki aynı tür dost gruplar; örtülme testi yok |
 | 13.05 | Emirsiz birlikleri bul | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
 | 13.06 | Hızlı kamera kaydırma | Birleştir | Kod karşılığı (kısmi/QA açık): 13: Shift + kamera hareketi 1,75 kat |
 | 13.07 | Kamera yönünü sıfırla | Bağlamsal | Kod karşılığı (kısmi/QA açık): 13: ayarlarda yön/eğim sıfırlama, konum ve zoom korunur |
@@ -212,7 +212,7 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 21.03 | Taktik haritaya geçiş ve geri dönüş | Birleştir | Kod karşılığı (kısmi/QA açık): 08: genişlet/kapat |
 | 21.04 | Haritada arazi türlerini ayırt etme | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
 | 21.05 | Hedef noktası durumları | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
-| 21.06 | Zafer/beraberlik koşullarını inceleme | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
+| 21.06 | Zafer/beraberlik koşullarını inceleme | Birleştir | Kod karşılığı (kısmi/QA açık): 08/12: hazırlık ve haritada aynı gerçek sonuç eşiği metni |
 | 21.07 | Hedefin kalan süresi | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
 | 21.08 | Hedef konumuna odaklanma | Birleştir | Kod karşılığı (kısmi/QA açık): 08: kamera odak |
 | 21.09 | Takviye giriş alanı ve geliş durumu | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
@@ -237,8 +237,8 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 23.04 | Dağıtım oranı ve mevcut kapasite | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
 | 23.05 | Komutan atamasının uygunluk gerekçesi | Otomatik | Açık / koşullu; tamamlanmış sayılmaz |
 | 23.06 | Hazırlık ekipmanı yerleştirme | Ertele | Ertelendi — Savunma ekipmanı; onaylı özel mekanik yoksa ekleme. |
-| 23.07 | Sonuç özeti ve ayrıntı ayrımı | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
-| 23.08 | Birlik bazında savaş raporu | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
+| 23.07 | Sonuç özeti ve ayrıntı ayrımı | Birleştir | Kod karşılığı (kısmi/QA açık): 12: özette isteğe bağlı açılır sektör/birlik ayrıntısı |
+| 23.08 | Birlik bazında savaş raporu | Bağlamsal | Kod karşılığı (kısmi/QA açık): 12: dost grup bazında son mevcut/kayıp; diğer rapor ölçüleri açık |
 | 23.09 | Savaş hedeflerinin sonuç dökümü | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
 | 23.10 | Savaş başlangıç ve bitiş kaydı | Bağlamsal | Kod karşılığı (kısmi/QA açık): 12: süre |
 | 23.11 | Kampanyaya geçiş öncesi sonuç doğrulama | Otomatik | Kod karşılığı (kısmi/QA açık): 12: tek sonuç; kampanya bağlantısı yok |
