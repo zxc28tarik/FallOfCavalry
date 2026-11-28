@@ -15,8 +15,8 @@ function setup(lib,mode,reserve=false){
 function seeded(seed,fn){let x=seed,old=Math.random;Math.random=()=>((x=(Math.imul(1664525,x)+1013904223)>>>0)/4294967296);try{return fn()}finally{Math.random=old}}
 function run(lib,seed,mode,plan,reserve){return seeded(seed,()=>{
  const {e,sm,E}=setup(lib,mode,reserve);
- if(plan==="advance")for(const s of sm.sectors)e.setSectorPlan(s.index,"advance");
- if(plan==="mixed"){for(const s of sm.sectors)e.setSectorPlan(s.index,s.index===0?"defend":"advance");for(const g of sm.sectors[0].playerGroups)for(const u of g.soldiers)u.isBraced=e.canBracePike(u);}
+ if(plan==="advance"||plan==="defend")for(const s of sm.sectors)e.setSectorPlan(s.index,plan);
+ if(plan==="mixed"){for(const s of sm.sectors)e.setSectorPlan(s.index,s.index===0?"defend":"advance");}
  if(plan==="hold")e.battleObjective={x:0,z:0,radius:12,limit:180,state:"neutral",player:0,enemy:0};
  const initial=sm.sectors.flatMap(s=>s.getAllSoldiers()),ids=new Set(initial.map(u=>u.id));let violations=0;
  for(let i=0;i<3000&&e.gameState==="IN_BATTLE";i++){e.update(.1);if(i%100===0)for(const s of sm.sectors)for(const u of s.getAllSoldiers())if(u.alive&&!u.isReserve&&(!Number.isFinite(u.position.x)||!E.passable(s.terrainSpec,u.position.x,u.position.z)))violations++;}
@@ -31,7 +31,7 @@ function duel(lib){return seeded(55,()=>{
 })}
 
 function tacticalChecks(lib){
- const {e,sm,E}=setup(lib,"plain");const s=sm.sectors[0],a=s.playerGroups[3].soldiers[0],b=s.enemyGroups[0].soldiers[0];e.battleTime=10;a.position={x:0,y:0,z:0};b.position={x:2,y:0,z:0};a.currentOrder='attack';a.chargeReadyUntil=12;a.chargeHeading={x:1,z:0};b.isBraced=true;const braced=e.calculateChargeDamage(a,b);const repeat=e.calculateChargeDamage(a,b);a.currentOrder='attack';a.chargeReadyUntil=12;a.chargeHeading={x:1,z:0};b.isBraced=false;const open=e.calculateChargeDamage(a,b);a.currentOrder='move';a.chargeReadyUntil=12;a.chargeHeading={x:1,z:0};const move=e.calculateChargeDamage(a,b);
+ const {e,sm,E}=setup(lib,"plain");const s=sm.sectors[0],a=s.playerGroups[3].soldiers[0],b=s.enemyGroups[0].soldiers[0];e.battleTime=10;a.position={x:0,y:0,z:0};b.position={x:2,y:0,z:0};a.currentOrder='attack';a.chargeReadyUntil=12;a.chargeHeading={x:1,z:0};b.currentOrder='hold';e.bracePike(b,-Math.PI/2);const braced=e.calculateChargeDamage(a,b);const repeat=e.calculateChargeDamage(a,b);a.currentOrder='attack';a.chargeReadyUntil=12;a.chargeHeading={x:1,z:0};b.isBraced=false;const open=e.calculateChargeDamage(a,b);a.currentOrder='move';a.chargeReadyUntil=12;a.chargeHeading={x:1,z:0};const move=e.calculateChargeDamage(a,b);
  sm.activeSectorIndex=1;s.terrainSpec=E.terrainSpec(1,true);sm.activeSectorIndex=0;const shooter=s.playerGroups[1].soldiers[0];shooter.position={x:-16,y:0,z:-8};const hidden={alive:true,hp:100,position:{x:-10,z:-8}},seen={alive:true,hp:100,position:{x:-15,z:-2}};const target=e.combatContact(shooter,[hidden,seen]).target;
  return {braced:braced.chargeBroken&&braced.cavCounterDamage>open.cavCounterDamage,oneShock:repeat.cavCounterDamage===0,ordinaryMove:move.cavCounterDamage===0,visibleAlternative:target===seen};
 }
@@ -49,13 +49,29 @@ function terrainBattle(lib,seed,index){return seeded(seed,()=>{
 })}
 function rangedStops(lib){const {e,sm}=setup(lib,"plain"),s=sm.sectors[0],pg=s.playerGroups[0],eg=s.enemyGroups[1];s.playerGroups=[pg];s.enemyGroups=[eg];const p1=pg.soldiers[0],p2=pg.soldiers[1],n1=eg.soldiers[0],n2=eg.soldiers[1];pg.soldiers=[p1,p2];eg.soldiers=[n1,n2];p1.position={x:0,y:0,z:0};p2.position={x:-50,y:0,z:0};n1.position={x:12,y:0,z:0};n2.position={x:50,y:0,z:0};for(const u of [p1,p2,n1,n2]){u.isReserve=false;u.alive=true;u.hp=100;}e.updateEnemyAI();return n1.targetPos===null&&n2.targetPos!==null;}
 
+
+function defenseChecks(lib){return seeded(91,()=>{
+ const {e,sm}=setup(lib,"plain"),s=sm.sectors[0],g=s.playerGroups[0],u=g.soldiers[0],c=s.enemyGroups[3].soldiers[0];
+ e.setSectorPlan(0,'defend');const guard=u.isBraced&&u.currentOrder==='hold'&&u.defensePlanReady&&u.holdPolicy==='balanced';
+ const cavalry=s.playerGroups[3].soldiers.find(v=>!v.isReserve);const bounded=cavalry.holdPolicy==='limited'&&!cavalry.isBraced&&!!cavalry.holdAnchor;
+ const gun=s.playerGroups[1].soldiers[0],gunHold=gun.holdPolicy==='balanced'&&!gun.isBraced&&!gun.targetPos;
+ s.manualGroups.add(g.id);u.currentOrder='move';e.setSectorPlan(0,'advance');const manual=u.currentOrder==='move';
+ u.currentOrder='hold';u.targetPos=null;u.isMoving=false;u.position={x:0,y:0,z:0};e.bracePike(u,Math.PI/2);c.position={x:2,y:0,z:0};const front=e.pikeReadyAgainst(u,c);c.position.x=-2;const rear=!e.pikeReadyAgainst(u,c);c.position.x=2;u.isMoving=true;const moving=!e.pikeReadyAgainst(u,c);u.isMoving=false;
+ g.formation='line';g.formationYaw=Math.PI/2;g.soldiers=g.soldiers.slice(0,3);for(const [i,v] of g.soldiers.entries()){v.alive=true;v.hp=100;v.isReserve=false;v.position={x:0,y:0,z:i*1.7};}const line=e.formationProtection(u,c,false,s)<1;c.position.x=-2;const flank=e.formationProtection(u,c,false,s)===1;c.position.x=2;g.soldiers[1].position.z=10;g.soldiers[2].position.z=20;const broken=e.formationProtection(u,c,false,s)===1;g.formation='skirmish';const sparse=e.formationProtection(u,c,true,s)<1;g.soldiers[1].position.z=1;const crowded=e.formationProtection(u,c,true,s)===1;g.soldiers[1].isReserve=true;g.soldiers[2].isReserve=true;const alone=e.formationProtection(u,c,true,s)===1;
+ const armor=e.armorProtection(gun,false)<e.armorProtection(gun,true)&&e.armorProtection(u,false)===1;
+ const eg=s.enemyGroups[0],enemy=eg.soldiers[0];for(const v of eg.soldiers){v.position={x:10,y:0,z:0};v.isReserve=false;}s.playerGroups=[s.playerGroups[3]];for(const v of s.playerGroups[0].soldiers){v.position={x:40,y:0,z:0};v.isReserve=true;}cavalry.position={x:20,y:0,z:0};cavalry.isReserve=false;cavalry.isCharging=true;cavalry.currentOrder='attack';e.updateEnemyAI();const enemyBrace=enemy.isBraced&&enemy.currentOrder==='hold';cavalry.isCharging=false;e.updateEnemyAI();const enemyRelease=!enemy.isBraced&&enemy.currentOrder==='attack';
+ return {guard,bounded,gunHold,manual,front,rear,moving,line,flank,broken,sparse,crowded,alone,armor,enemyBrace,enemyRelease};
+})}
+
 const html=await readFile('FOC-Visual-Sandbox/FallOfCavalry_PLAYABLE_RTS.html','utf8');
-const engine=loadEngine(html),scenarios=[[11,"plain","manual",false],[12,"plain","manual",false],[13,"plain","manual",false],[11,"plain","advance",false],[12,"plain","advance",false],[13,"plain","advance",false],[11,"landscape","manual",false],[12,"landscape","manual",false],[13,"landscape","manual",false],[11,"landscape","advance",false],[12,"landscape","advance",false],[13,"landscape","advance",false],[1,"plain","manual",true],[3,"landscape","hold",false],[6,"plain","manual",true],[4,"plain","advance",false],[5,"landscape","manual",false],[21,"plain","mixed",false],[22,"plain","mixed",false],[23,"plain","mixed",false]];
+const engine=loadEngine(html),scenarios=[[11,"plain","manual",false],[12,"plain","manual",false],[13,"plain","manual",false],[11,"plain","advance",false],[12,"plain","advance",false],[13,"plain","advance",false],[11,"landscape","manual",false],[12,"landscape","manual",false],[13,"landscape","manual",false],[11,"landscape","advance",false],[12,"landscape","advance",false],[13,"landscape","advance",false],[1,"plain","manual",true],[3,"landscape","hold",false],[6,"plain","manual",true],[4,"plain","advance",false],[5,"landscape","manual",false],[21,"plain","mixed",false],[22,"plain","mixed",false],[23,"plain","mixed",false],[11,"plain","defend",false],[12,"plain","defend",false],[13,"plain","defend",false],[11,"landscape","defend",false],[12,"landscape","defend",false],[13,"landscape","defend",false]];
 const results=scenarios.map(x=>run(engine,...x));const strike=duel(engine);const tactical=tacticalChecks(engine),camera=cameraInvariant(engine),rangedContact=rangedStops(engine),terrain=[31,32,33].flatMap(seed=>[1,2].map(index=>terrainBattle(engine,seed,index)));
-const report={scope:'actual battle engine, deterministic .1s simulation, rendering and audio omitted; not FPS',results,strike,tactical,camera,rangedContact,terrain};
+const report={scope:'actual battle engine, deterministic .1s simulation, rendering and audio omitted; not FPS',results,strike,tactical,camera,rangedContact,terrain,defense:defenseChecks(engine)};
 await mkdir('output/foc-natural-battle',{recursive:true});await writeFile('output/foc-natural-battle/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
 assert.ok(results.every(v=>v.winner!=='unfinished'&&v.integrity&&v.violations===0));assert.deepEqual(strike,{playerAlive:false,enemyAlive:false,playerKills:1,enemyKills:1});
 
 assert.ok(Object.values(tactical).every(Boolean));assert.ok(camera,'camera selection must not change simulated outcome');
 
 assert.ok(rangedContact,'ranged AI stops in contact while out-of-range soldier moves');assert.ok(terrain.every(v=>v.initial===0&&v.bad===0&&v.cross>0&&v.winner!=='unfinished'),'forced terrain crossings');
+
+assert.ok(Object.values(report.defense).every(Boolean),'directional guard, local formation support, armor, defense and manual priority');
