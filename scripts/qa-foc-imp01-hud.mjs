@@ -268,10 +268,15 @@ try {
   const pick=await page.evaluate(()=>{const b=window.focBattleEngine,sm=b.controller.renderer.selectionManager;const g=[...sm.context().groups.keys()][0];sm.selectGroup(g);return g;});
   await page.locator('#focInfoBtn').click();
   check('IMP-07 selected live group info',await page.locator('#focUtilityBody').textContent().then(t=>t.includes(pick)&&t.includes('Silah:')&&t.includes('Sağlık:')));
+  await page.locator('#focTypeSelection summary').click();
+  check('KISS type controls available',await page.locator('#focTypeSelection select').isVisible());
+  await page.waitForTimeout(650);
+  check('KISS type controls persist',await page.locator('#focTypeSelection select').isVisible());
   await page.locator('#focUtilityClose').click();
   await page.locator('#focMapBtn').click();
   const map=page.locator('#focTacticalMap');
   check('IMP-08 map visible on demand',await map.isVisible());
+  check('KISS battle goal uses actual threshold',await page.locator('#focUtilityBody').textContent().then(t=>t.includes('yedekler dahil')&&t.includes('10 veya altına')));
   const beforeMap=await page.evaluate(()=>JSON.stringify(window.focBattleEngine.orderTargets().map(s=>[s.currentOrder,s.targetPos])));
   await map.click({position:{x:30,y:30}});
   await map.click({button:'right',position:{x:40,y:40}});
@@ -301,6 +306,10 @@ try {
   for(const [name,passed] of Object.entries(mechanics))check('IMP-09–12 '+name,passed);
   check('IMP-12 result shown',await page.locator('#rtsPostBattleOverlay').isVisible());
   check('IMP-12 three real sector rows',await page.locator('#focResultSectors p').count()===3);
+  check('KISS report details collapsed by default',!(await page.locator('#focResultSectors p').first().isVisible()));
+  await page.locator('#focResultSectors summary').click();
+  check('KISS group reports shown on demand',await page.locator('#focResultSectors li').first().isVisible());
+  check('KISS group totals equal sector totals',await page.evaluate(()=>window.focBattleEngine.result.sectors.every(s=>s.groups.reduce((n,g)=>n+g.alive,0)===s.player&&s.groups.reduce((n,g)=>n+g.total,0)===s.playerTotal)));
   await page.locator('#btnReturnToMenu').click();
   check('IMP-11 deployment available',await page.locator('#focDeployment .foc-deploy-row').count()===6);
   await page.locator('#btnStartBattleMain').click();
