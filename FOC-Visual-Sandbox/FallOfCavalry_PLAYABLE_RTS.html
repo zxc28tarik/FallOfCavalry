@@ -18324,7 +18324,7 @@ function createSoldierPartTemplates() {
             constructor(engine){
                 this.e=engine;this.page=null;this.draft=null;this.toastUntil=0;this.lastToastAt=0;this.lastRefresh=0;
                 this.settings=this.defaultSettings();
-                this.captureBinding=null;this.infoFilter='all';this.infoSector='active';
+                this.captureBinding=null;this.infoFilter='all';this.infoSector='active';this.typeSelectionOpen=false;this.typeSelectionValue='';
                 try{const saved=JSON.parse(localStorage.getItem('foc.settings.v1')||'null');if(saved){this.settings.sound=saved.sound!==false;this.settings.notices=saved.notices!==false;this.settings.textScale=[1,1.15,1.3].includes(saved.textScale)?saved.textScale:1;this.settings.cameraScale=[.7,1,1.4].includes(saved.cameraScale)?saved.cameraScale:1;this.settings.bindings=this.sanitizeBindings(saved.bindings);}}catch{}
             }
             static bindingDefinitions(){
@@ -18422,7 +18422,9 @@ function createSoldierPartTemplates() {
                 if(!this.page)return;
                 this.lastRefresh=Date.now();
                 const body=this.el('focUtilityBody');
-                if(!force&&body.contains(document.activeElement)&&['INPUT','SELECT','BUTTON'].includes(document.activeElement.tagName)&&this.page!=='map')return;
+                if(!force&&body.contains(document.activeElement)&&['INPUT','SELECT','BUTTON','SUMMARY'].includes(document.activeElement.tagName)&&this.page!=='map')return;
+                const oldType=body.querySelector('#focTypeSelection');
+                if(oldType){this.typeSelectionOpen=oldType.open;this.typeSelectionValue=oldType.querySelector('select')?.value||'';}
                 body.replaceChildren();
                 this.el('focUtilityTitle').textContent=({info:'Birlik ve arazi',map:'Taktik harita',strategy:'Genel komuta',events:'Savaş olayları',settings:'Ayarlar ve yardım'})[this.page];
                 this[({info:'showInfo',map:'showMap',strategy:'showStrategy',events:'showEvents',settings:'showSettings'})[this.page]](body);
@@ -18464,8 +18466,8 @@ function createSoldierPartTemplates() {
                 if(!groups.length)this.node('p','Birlik seçilmedi.',body);
                 const types=this.selectedTypeOptions();
                 if(types.length){
-                    const controls=this.node('details',null,body);this.node('summary','Seçimi türe göre düzenle',controls);
-                    const type=this.select(controls,types.map(t=>[t,t]),types[0],()=>{});type.setAttribute('aria-label','Seçim birlik türü');
+                    const controls=this.node('details',null,body);controls.id='focTypeSelection';controls.open=this.typeSelectionOpen;this.node('summary','Seçimi türe göre düzenle',controls);
+                    const type=this.select(controls,types.map(t=>[t,t]),types.includes(this.typeSelectionValue)?this.typeSelectionValue:types[0],v=>{this.typeSelectionValue=v;});type.setAttribute('aria-label','Seçim birlik türü');
                     const status=this.node('span','',controls);status.setAttribute('role','status');
                     const choose=visible=>{if(this.selectByType(type.value,visible))this.refresh(true);else status.textContent=' Uygun grup yok; seçim korundu.';};
                     if(types.length>1)this.button(controls,'Seçimde yalnız bu tür',()=>choose(false));
