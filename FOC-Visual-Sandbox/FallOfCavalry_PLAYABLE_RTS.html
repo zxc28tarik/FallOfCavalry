@@ -12895,6 +12895,7 @@ function createSoldierPartTemplates() {
                 }
 
                 const battle=this.selectionManager?.liveEngine();
+                if(battle?.hud.hiddenByPlayer&&e.button!==1&&!(e.button===0&&e.altKey))return;
                 if(battle?.pendingOrder&&e.button===2){e.preventDefault();battle.confirmScreenTarget(clientX,clientY);return;}
                 if(battle?.pendingOrder&&e.button===0&&!e.altKey){battle.cancelOrderTarget();return;}
                 if (e.button === 0) {
@@ -18154,7 +18155,7 @@ function createSoldierPartTemplates() {
                     osc2.stop(now + 0.38);
                 } catch(e) {}
             }
-            playMoveConfirm() {
+            playMoveConfirm(rejected=false) {
                 if (!this.enabled) return;
                 this.init();
                 if (!this.ctx) return;
@@ -18163,8 +18164,8 @@ function createSoldierPartTemplates() {
                     const osc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(587.33, now);
-                    osc.frequency.exponentialRampToValueAtTime(880.00, now + 0.12);
+                    osc.frequency.setValueAtTime(rejected?330:587.33, now);
+                    osc.frequency.exponentialRampToValueAtTime(rejected?165:880.00, now + 0.12);
                     gain.gain.setValueAtTime(0.15, now);
                     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
                     osc.connect(gain);
@@ -18204,6 +18205,7 @@ function createSoldierPartTemplates() {
                 this.menuSignature = null;
                 this.menuAnchor = null;
                 this.menuPage = "root";
+                this.hiddenByPlayer=false;
                 this.orderButtons = {move:'btnCmdMove',hold:'btnCmdHold',attack:'btnCmdAttack',attack_move:'btnCmdAttackMove',retreat:'btnCmdRetreat',fire_at_will:'btnCmdFireAtWill',hold_fire:'btnCmdHoldFire',regroup:'btnCmdRegroup'};
                 this.formationButtons = {line:'btnFormLine',column:'btnFormColumn',wedge:'btnFormWedge',loose:'btnFormLoose',skirmish:'btnFormSkirmish',circle:'btnFormCircle'};
                 this.orderNames = {move:'İlerle',hold:'Konumu koru',attack:'Saldır',attack_move:'Saldırarak ilerle',retreat:'Geri çekil',fire_at_will:'Serbest ateş',hold_fire:'Ateşi kes',regroup:'Toplan'};
@@ -18223,7 +18225,7 @@ function createSoldierPartTemplates() {
                 return {count:selected.length, groups:new Set(selected.map(s=>s.groupId)).size, archetype:shared('archetype'), order:shared('currentOrder'), firePolicy:shared('firePolicy'), formation:shared('formation'), paused:engine.isPaused, phase:engine.gameState};
             }
             canUseMenu() {
-                return this.engine.gameState==='IN_BATTLE'&&!this.engine.controller?.showcaseController?.isOpen&&this.engine.orderTargets().length>0;
+                return this.engine.gameState==='IN_BATTLE'&&!this.hiddenByPlayer&&!this.engine.controller?.showcaseController?.isOpen&&this.engine.orderTargets().length>0;
             }
             openMenu(x,y) {
                 if(!this.canUseMenu()||this.engine.pendingOrder)return false;
@@ -18289,7 +18291,13 @@ function createSoldierPartTemplates() {
                     e.preventDefault();e.stopPropagation();buttons[next]?.focus();
                 });
             }
+            setCinematic(hidden){
+                if(this.engine.gameState!=='IN_BATTLE')return false;
+                this.hiddenByPlayer=!!hidden;this.closeMenu();this.engine.utilities?.close();if(this.engine.pendingOrder)this.engine.cancelOrderTarget();
+                const hud=document.getElementById('rtsBattleHUD');if(hud)hud.style.display=hidden?'none':'flex';return true;
+            }
             setLive(live) {
+                this.hiddenByPlayer=false;
                 document.body.classList.toggle('foc-live-battle', Boolean(live));
                 this.closeMenu();
                 const hud = document.getElementById('rtsBattleHUD');
@@ -18372,6 +18380,11 @@ function createSoldierPartTemplates() {
                     const error=e.code==='Escape'?'Atama iptal edildi.':e.ctrlKey||e.altKey||e.metaKey||e.shiftKey?'Tek bir tuş seç.':this.setBinding(action,e.code);
                     this.bindingMessage=error||'Tuş ataması kaydedildi.';this.refresh(true);return true;
                 }
+                if(this.e.hud.hiddenByPlayer){
+                    if(e.code==='Escape'){e.preventDefault();this.e.hud.setCinematic(false);return true;}
+                    if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','Space'].includes(e.code))return false;
+                    e.preventDefault();return true;
+                }
                 if(e.code==='Escape'&&this.page){e.preventDefault();this.close();return true;}
                 if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||['INPUT','TEXTAREA','SELECT','BUTTON'].includes(document.activeElement?.tagName))return false;
                 const action=this.bindingAction(e.code);
@@ -18408,7 +18421,7 @@ function createSoldierPartTemplates() {
                 const toast=this.el('focEventToast');if(toast)toast.hidden=true;
             }
             notify(importance,text){
-                if(!this.settings.notices||importance==='normal'||Date.now()-this.lastToastAt<1500)return;
+                if(this.e.hud.hiddenByPlayer||!this.settings.notices||importance==='normal'||Date.now()-this.lastToastAt<1500)return;
                 this.lastToastAt=Date.now();this.toastUntil=this.lastToastAt+2400;
                 const el=this.el('focEventToast');el.textContent=text;el.hidden=false;
             }
@@ -18593,6 +18606,7 @@ function createSoldierPartTemplates() {
                 const l=this.node('label','Metin boyutu ',body);this.select(l,[[1,'Normal'],[1.15,'Büyük'],[1.3,'Çok büyük']],this.settings.textScale,v=>{this.settings.textScale=Number(v);this.applySettings();});
                 const cam=this.node('label','Kamera hassasiyeti ',body);this.select(cam,[[.7,'Yavaş'],[1,'Normal'],[1.4,'Hızlı']],this.settings.cameraScale,v=>{this.settings.cameraScale=Number(v);this.applySettings();});
                 this.button(body,'Kamera yönünü sıfırla',()=>this.resetCameraOrientation());
+                this.button(body,'Sinematik görünüm (Esc ile geri dön)',()=>this.e.hud.setCinematic(true));
                 this.button(body,'Ayarları sıfırla',()=>{this.settings=this.defaultSettings();this.applySettings();this.refresh(true);});
                 this.node('p','Sol tık: seç · Shift: çoklu seçim · Sağ tık: emir menüsü / hedef onayı · Esc: iptal. WASD: kamera · Shift+WASD: hızlı kamera · Q/E: dönüş · Ctrl+1–9 kaydet, 1–9 çağır.',body);
                 const tutorial=this.node('details',null,body);this.node('summary','Kısa savaş rehberi',tutorial);this.node('p','1. Dost grubu seç. 2. Sağ tıkla Emirler veya Dizilişler aç. 3. İlerle ya da Saldır seçersen hedefi sağ tıkla; Esc ile vazgeç. 4. Harita yalnız kamera ve bilgi içindir. 5. Komuta ile diğer sektörleri yönet.',tutorial);
@@ -18863,6 +18877,7 @@ function createSoldierPartTemplates() {
                 this.lastOrderResult = {ok, reason, count, pending};
                 if(reason!=='awaiting_target'&&reason!=='cancelled'&&this.gameState==='IN_BATTLE')this.addEvent(ok?'order':'reject',ok?'Emir kabul edildi':RTSBattleEngine.orderFeedback(reason),this.activeSector?.sectorId,ok?'normal':'important');
                 this.targetFeedbackUntil=Date.now()+1800;
+                if(!ok&&reason!=='awaiting_target'&&reason!=='cancelled'&&this.gameState==='IN_BATTLE')this.audio?.playMoveConfirm(true);
                 if(!this.pendingOrder)this.clearTargetPreview();
                 this.hud?.render();
                 return this.lastOrderResult;
@@ -19529,7 +19544,7 @@ function createSoldierPartTemplates() {
                 let active=s.playerGroups.flatMap(g=>g.soldiers).filter(u=>u.alive&&!u.isReserve).length;
                 for(const u of g.soldiers){
                     u.tacticalReserve=false;
-                    if(u.alive&&active<150){u.isReserve=false;active++;} 
+                    if(u.alive&&active<RTSBattleEngine.FIELD_CAPACITY){u.isReserve=false;active++;} 
                 }
                 this.addEvent('reserve',g.id+' yedekten çıkarıldı',s.sectorId,'important');
                 this.syncLivingSoldiersToRenderer();return true;
