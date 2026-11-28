@@ -18788,6 +18788,7 @@ function createSoldierPartTemplates() {
         class RTSBattleEngine {
             static OUTCOME_THRESHOLD=10;
             static SEPARATED_FRONT_GRACE=45;
+            static COMBAT_PACING=Object.freeze({damage:.42,cooldown:1.35,chargeRun:3,chargeWindow:2});
             static FIELD_CAPACITY=150;
             static orderFeedback(reason){return ({no_selection:'Önce bir dost grup seç',invalid_ground:'Saha içinde geçerli zemin seç',invalid_enemy:'Yaşayan düşman grubu seç',selection_changed:'Seçim değişti; emri yeniden seç',formation_no_space:'Daha geniş bir konum veya farklı diziliş seç',unknown_order:'Geçersiz emir',unknown_formation:'Geçersiz diziliş',no_pending_order:'Önce hedef isteyen bir emir seç',face_busy:'Saldırı veya çekilme sürüyor; önce konumu koru',face_same_point:'Yön için merkezden farklı bir nokta seç',queue_unavailable:'Sıra için tek grup seç; en fazla 8 hareket hedefi',equipment_required:'Seçili bütün askerler uygun donanıma sahip olmalı',frontage_invalid:'Tek hat grubu seç ve geçerli bir cephe çiz'})[reason]||'Emir uygulanamadı';}
             static battleGoalText(){const n=this.OUTCOME_THRESHOLD;return 'Zafer: karşı tarafın tüm sektörlerdeki toplam savaşabilir askeri (yedekler dahil; çekilenler ve esirler hariç) '+n+' veya altına iner. İki taraf aynı sonuç kontrolünde bu eşiğe inerse beraberlik. Ortak savaş alanı 45 sn boyunca kalmazsa kontrol edilen cepheler değerlendirilir; iki taraf ayrı cephelerde kalırsa beraberlik. Süreli hedefte hedef kuralı geçerlidir.';}
@@ -19034,6 +19035,16 @@ function createSoldierPartTemplates() {
                 return {target,dist};
             }
 
+            combatContact(u,candidates,w=this.getWeaponProperties(u)){
+                let target=null,dist=Infinity;
+                const t=this.terrainFor();
+                for(const v of candidates){if(!v.alive||v.hp<=0||v.isReserve)continue;const dx=v.position.x-u.position.x,dz=v.position.z-u.position.z,d2=dx*dx+dz*dz;if(d2>=dist*dist||d2>(w.range*1.12)**2)continue;
+                    const range=w.range*(w.isRanged?this.getElevationAdvantage(u.position.x,u.position.z,v.position.x,v.position.z).rangeBonus:1);if(d2>range*range)continue;
+                    if(!this.fieldLine(u.position,v.position))continue;
+                    if(!w.isRanged&&t.kind==='river'&&u.position.x*v.position.x<0&&Math.abs(u.position.x)>t.half&&Math.abs(v.position.x)>t.half&&Math.abs((u.position.z+v.position.z)*.5)>t.bridge-.45)continue;
+                    target=v;dist=Math.sqrt(d2);
+                }return {target,dist};
+            }
             clearOrderMotion(s) {
                 s.targetPos=null;
                 s.targetWaypoints=[];
@@ -19042,7 +19053,7 @@ function createSoldierPartTemplates() {
                 s.attackGroupId=null;s.attackMode=null;s.controlledBackstep=false;s.shieldGuard=false;
                 s.isMoving=false;
                 s.walkBlend=0;
-                s.isCharging=false;
+                s.isCharging=false;s.chargeDistance=0;s.chargeReadyUntil=-Infinity;s.chargeHeading=null;
                 s.isCombatActing=false;
                 s.isBraced=false;s.resting=false;s.meleeReady=false;
             }
@@ -19334,15 +19345,15 @@ function createSoldierPartTemplates() {
                     const a=u.holdAnchor,w=this.getWeaponProperties(u),hit=this.nearestLiving(u,enemies),returnHome=()=>{if(Math.hypot(u.position.x-a.x,u.position.z-a.z)>.12)this.setOrderDestination(u,a);else{u.targetPos=null;u.targetWaypoints=[];}};
                     if(!hit.target||(w.isRanged&&u.firePolicy==='hold_fire')){returnHome();continue;}
                     const t=hit.target.position,distAnchor=Math.hypot(t.x-a.x,t.z-a.z);
-                    if(distAnchor>radius+w.range){returnHome();continue;}if(hit.dist<=w.range){u.targetPos=null;u.targetWaypoints=[];continue;}
-                    const step=Math.max(0,hit.dist-w.range*.8),x=u.position.x+(t.x-u.position.x)/hit.dist*step,z=u.position.z+(t.z-u.position.z)/hit.dist*step,d=Math.hypot(x-a.x,z-a.z),scale=d>radius?radius/d:1;
+                    if(distAnchor>radius+w.range){returnHome();continue;}if(this.combatContact(u,enemies,w).target){u.targetPos=null;u.targetWaypoints=[];continue;}
+                    const step=Math.min(hit.dist,Math.max(1,hit.dist-w.range*.8)),x=u.position.x+(t.x-u.position.x)/hit.dist*step,z=u.position.z+(t.z-u.position.z)/hit.dist*step,d=Math.hypot(x-a.x,z-a.z),scale=d>radius?radius/d:1;
                     this.setOrderDestination(u,this.clampOrderPoint(a.x+(x-a.x)*scale,a.z+(z-a.z)*scale));
                 }
             }
             updatePlayerOrderTargets() {
                 for(const s of this.playerSoldiers) {
                     if(!s.alive||s.isReserve||s.withdrawing||s.currentOrder!=='attack'||!s.attackGroupId)continue;
-                    const {target,dist}=this.nearestLiving(s,this.enemyGroupMembers(s.attackGroupId));
+                    const candidates=this.enemyGroupMembers(s.attackGroupId),{target,dist}=this.nearestLiving(s,candidates),contact=this.combatContact(s,candidates);
                     if(!target){this.clearOrderMotion(s);s.currentOrder='hold';continue;}
                     const range=this.getWeaponProperties(s).range,mode=s.attackMode||'attack',dx=target.position.x-s.position.x,dz=target.position.z-s.position.z;
                     if(mode==='skirmish'||mode==='fire_retreat'){
@@ -19350,8 +19361,8 @@ function createSoldierPartTemplates() {
                         const desired=retreat?range*.95:range*.8;
                         if(dist>range||dist<range*.55||retreat&&dist<desired){const step=dist-desired,n=dist||1;this.setOrderDestination(s,this.clampOrderPoint(s.position.x+(dist>0?dx/n:Math.sin(s.facingYaw||0))*step,s.position.z+(dist>0?dz/n:Math.cos(s.facingYaw||0))*step));}else{s.targetPos=null;s.targetWaypoints=[];}continue;
                     }
-                    if(dist<=range){s.targetPos=null;s.targetWaypoints=[];if(mode==='ordered_attack')s.isCharging=false;continue;}
-                    const advance=Math.max(0,dist-range*.8);
+                    if(contact.target){s.targetPos=null;s.targetWaypoints=[];s.isCharging=false;continue;}
+                    const advance=Math.min(dist,Math.max(1,dist-range*.8));
                     this.setOrderDestination(s,this.clampOrderPoint(s.position.x+dx/dist*advance,s.position.z+dz/dist*advance));
                     s.isCharging=s.mountType!=='foot'&&mode!=='ordered_attack'&&(mode==='charge'||dist<18);
                 }
@@ -19373,8 +19384,10 @@ function createSoldierPartTemplates() {
 
             // AJAN 04: Süvari Hücumu ve Karşı Hasar Hesaplama
             calculateChargeDamage(attacker, defender) {
-                const isFastMoving = attacker.isMoving && (attacker.walkBlend === undefined || attacker.walkBlend > 0.35);
-                const isCharging = attacker.attackMode!=='ordered_attack'&&(attacker.isCharging || isFastMoving);
+                const dx=defender.position.x-attacker.position.x,dz=defender.position.z-attacker.position.z,len=Math.hypot(dx,dz)||1,heading=attacker.chargeHeading;
+                const isCharging=attacker.attackMode!=='ordered_attack'&&attacker.currentOrder==='attack'&&(attacker.chargeReadyUntil??-Infinity)>=this.battleTime&&heading&&((heading.x*dx+heading.z*dz)/len)>=.35;
+                // A shock is consumed once; ordinary running or remaining in melee is not another charge.
+                attacker.chargeReadyUntil=-Infinity;attacker.chargeDistance=0;attacker.chargeHeading=null;
 
                 if (!isCharging) {
                     // Duran süvari şok hücumu yapamaz, standart yakın dövüş hasarı verir
@@ -19903,7 +19916,7 @@ function createSoldierPartTemplates() {
                             s.hp=s.maxHp||100;s.alive=true;s.state='ready';s.isCombatActing=false;s.fatigue=0;s.moraleFactor=1;s.battleXP=0;s.battleKills=0;s.routing=false;s.withdrawing=false;s.withdrawn=false;s.resting=false;s.meleeReady=false;s.capturedBy=null;
                             grp.morale=1;grp.moraleTrend=0;grp.lastLiving=grp.soldiers.length;grp.routing=false;grp.withdrawing=false;grp.withdrawn=false;grp.homeAnchor={...grp.anchor};
                             s.timeSinceLastAttack=Math.random()*2;s.targetPos=null;s.targetWaypoints=[];s.moveCohort=null;
-                            s.isCharging=false;s.isBraced=false;s.shieldGuard=false;s.controlledBackstep=false;s.attackMode=null;s.attackGroupId=null;s.formationYaw=null;
+                            s.isCharging=false;s.chargeDistance=0;s.chargeReadyUntil=-Infinity;s.chargeHeading=null;s.isBraced=false;s.shieldGuard=false;s.controlledBackstep=false;s.attackMode=null;s.attackGroupId=null;s.formationYaw=null;
                             s.currentOrder=side==='player'?'hold':'attack';s.firePolicy='fire_at_will';s.movementTempo='normal';s.holdPolicy='balanced';s.holdAnchor=null;
                             grp.tempo='normal';grp.holdPolicy='balanced';grp.orderQueue=[];grp.hasAssignedOrder=false;grp.lastFlankAlert=-Infinity;
                             s.formation=FormationController.normalize(grp.formation);
@@ -20005,12 +20018,12 @@ function createSoldierPartTemplates() {
             }
 
             reloadProgress(u){return Math.max(0,Math.min(1,(u.timeSinceLastAttack||0)/(this.getWeaponProperties(u).cooldown*(1+.45*(u.fatigue||0)))));}
-            effectDescription(u){const terrain=this.getTerrainSpeedModifier(u.position.x,u.position.z),labels=[];if(terrain!==1)labels.push(terrain===1.2?'Yol: +%20 hareket':'Engebe: −%15 hareket');if(u.movementTempo==='walk')labels.push('Yürüyüş');if(u.movementTempo==='run')labels.push('Koşu');if(u.isCharging)labels.push('Hücum');if(u.isBraced)labels.push('Mızrak hazır');if(u.shieldGuard)labels.push('Kalkan koruması');if(u.controlledBackstep)labels.push('Kontrollü geri adım');if(u.fatigue>.1)labels.push('Yorgunluk');if((u.moraleFactor??1)<1)labels.push('Moral sarsılması');if(u.meleeReady)labels.push('Yakın savaşa hazır');if(u.resting)labels.push('Dinlenme');return labels.join(', ')||'Normal';}
+            effectDescription(u){const terrain=this.getTerrainSpeedModifier(u.position.x,u.position.z),labels=[];if(terrain!==1)labels.push((this.terrainAt(u.position.x,u.position.z)||(terrain===1.2?'Yol':'Engebe'))+': hareket %'+Math.round(terrain*100));if(u.movementTempo==='walk')labels.push('Yürüyüş');if(u.movementTempo==='run')labels.push('Koşu');if(u.isCharging)labels.push('Hücum');if(u.isBraced)labels.push('Mızrak hazır');if(u.shieldGuard)labels.push('Kalkan koruması');if(u.controlledBackstep)labels.push('Kontrollü geri adım');if(u.fatigue>.1)labels.push('Yorgunluk');if((u.moraleFactor??1)<1)labels.push('Moral sarsılması');if(u.meleeReady)labels.push('Yakın savaşa hazır');if(u.resting)labels.push('Dinlenme');return labels.join(', ')||'Normal';}
             fireReadiness(u){
                 if(u.firePolicy==='hold_fire'||u.currentOrder==='hold_fire')return 'Ateş kesik';
                 if((['move','regroup'].includes(u.currentOrder)&&u.targetPos)||u.currentOrder==='retreat')return 'İntikal';
                 const w=this.getWeaponProperties(u),candidates=u.currentOrder==='attack'&&u.attackGroupId?this.enemyGroupMembers(u.attackGroupId):this.enemySoldiers;
-                const hit=this.nearestLiving(u,candidates);if(!hit.target)return 'Hedef yok';if(hit.dist>w.range)return 'Menzil dışında';if(!this.fieldLine(u.position,hit.target.position))return 'Arazi görüşü kapalı';
+                const hit=this.nearestLiving(u,candidates);if(!hit.target)return 'Hedef yok';const contact=this.combatContact(u,candidates,w);if(!contact.target)return hit.dist>w.range*(w.isRanged?1.12:1)?'Menzil dışında':'Menzil veya arazi görüşü engeli';
                 if((u.timeSinceLastAttack||0)<w.cooldown*(1+.45*(u.fatigue||0)))return 'Bekleme süresi';return 'Menzilde ve hazır';
             }
             getWeaponProperties(soldier) {
@@ -20068,7 +20081,7 @@ function createSoldierPartTemplates() {
                         baseDmgMin = 16; baseDmgMax = 28;
                     }
                 }
-                return { isRanged, range, cooldown, baseDmgMin, baseDmgMax };
+                return { isRanged, range, cooldown:cooldown*RTSBattleEngine.COMBAT_PACING.cooldown, baseDmgMin, baseDmgMax };
             }
 
             triggerSoldierVisualAction(soldier, actionType = 'attack') {
@@ -20150,7 +20163,7 @@ function createSoldierPartTemplates() {
                         let contact=false;
                         if(s.side==='player'&&s.currentOrder==='attack_move'&&s.targetPos){
                             const weapon=this.getWeaponProperties(s);
-                            contact=(!weapon.isRanged||s.firePolicy!=='hold_fire')&&this.nearestLiving(s,liveEnemies).dist<=weapon.range;
+                            contact=(!weapon.isRanged||s.firePolicy!=='hold_fire')&&!!this.combatContact(s,liveEnemies,weapon).target;
                         }
                         if (contact) {
                             if(s.isMoving)anyMoved=true;
@@ -20165,6 +20178,8 @@ function createSoldierPartTemplates() {
 
                             const nx=s.position.x+(dx/dist)*step,nz=s.position.z+(dz/dist)*step;if(RTSBattleEngine.passable(terrain,nx,nz)){s.position.x=nx;s.position.z=nz;}else{s.isMoving=false;s.walkBlend=0;s.actualMovementSpeed=0;continue;}
                             s.position.y=RTSBattleEngine.groundHeight(s.position.x,s.position.z);
+                            if(s.mountType!=='foot'&&s.isCharging&&s.currentOrder==='attack'&&s.attackMode!=='ordered_attack'&&!s.withdrawing){s.chargeDistance=Math.min(12,(s.chargeDistance||0)+step);if(s.chargeDistance>=RTSBattleEngine.COMBAT_PACING.chargeRun){s.chargeHeading={x:dx/dist,z:dz/dist};s.chargeReadyUntil=this.battleTime+RTSBattleEngine.COMBAT_PACING.chargeWindow;}}
+                            else if((s.chargeReadyUntil??-Infinity)<this.battleTime){s.chargeDistance=0;s.chargeHeading=null;}
                             if(s.withdrawing&&Math.hypot(s.position.x-final.x,s.position.z-final.z)<=.08){s.withdrawn=true;s.withdrawing=false;s.routing=false;s.isReserve=true;s.targetPos=null;s.isMoving=false;s.walkBlend=0;anyMoved=true;continue;}
                             if(!s.controlledBackstep)s.facingYaw = Math.atan2(dx, dz);
                             s.isMoving = true;
@@ -20222,6 +20237,8 @@ function createSoldierPartTemplates() {
                 if (pCount === 0) return;
                 px /= pCount;
                 pz /= pCount;
+                const enemyTargets=activeSector.playerGroups.map(g=>{const a=g.soldiers.filter(u=>u.alive&&u.hp>0&&!u.isReserve&&!u.withdrawing);return a.length?{x:a.reduce((n,u)=>n+u.position.x,0)/a.length,z:a.reduce((n,u)=>n+u.position.z,0)/a.length}:null;}).filter(Boolean);
+                const opponents=activeSector.playerGroups.flatMap(g=>g.soldiers).filter(u=>u.alive&&u.hp>0&&!u.isReserve);
 
                 // AJAN 06: 3 Kol Düzeni (Merkez, Sol Kanat, Sağ Kanat)
                 for (const grp of activeSector.enemyGroups) {
@@ -20234,7 +20251,8 @@ function createSoldierPartTemplates() {
                     gx /= gCount;
                     gz /= gCount;
 
-                    const dist = Math.hypot(px - gx, pz - gz);
+                    const goal=enemyTargets.reduce((best,p)=>!best||Math.hypot(p.x-gx,p.z-gz)<Math.hypot(best.x-gx,best.z-gz)?p:best,null)||{x:px,z:pz};
+                    const dist = Math.hypot(goal.x-gx,goal.z-gz);
                     const leadSoldier = grp.soldiers.find(u=>u.alive&&u.hp>0&&!u.isReserve) || {};
                     const wepProp = this.getWeaponProperties(leadSoldier);
                     const isRanged = wepProp.isRanged;
@@ -20244,8 +20262,8 @@ function createSoldierPartTemplates() {
                     const haltDist = isRanged ? wepProp.range*.8 : (isCavalry ? 3.5 : 2.8);
 
                     if (dist > haltDist) {
-                        const dirX = (px - gx) / dist;
-                        const dirZ = (pz - gz) / dist;
+                        const dirX = (goal.x-gx) / dist;
+                        const dirZ = (goal.z-gz) / dist;
                         const advanceStep = Math.min(dist - haltDist, 7.5);
                         let targetAnchorX = gx + dirX * advanceStep;
                         let targetAnchorZ = gz + dirZ * advanceStep;
@@ -20263,17 +20281,14 @@ function createSoldierPartTemplates() {
                             if (!s.alive || s.isReserve) continue;
                             const offset = aiSlots[idx];
                             s.targetPos = points?{x:points[idx].x,z:points[idx].z}:this.clampOrderPoint(targetAnchorX+offset.dx,targetAnchorZ+offset.dz);
-                            if (isCavalry && dist < 18.0) {
-                                s.isCharging = true;
-                            }
+                            s.isCharging=isCavalry&&!isRanged&&dist<18;
                             idx++;
                         }
                     } else {
                         for (const s of grp.soldiers) {
                             if (!s.alive || s.isReserve) continue;
-                            const opponents=activeSector.playerGroups.flatMap(g=>g.soldiers).filter(u=>u.alive&&u.hp>0&&!u.isReserve);
                             const hit=this.nearestLiving(s,opponents),w=this.getWeaponProperties(s);
-                            if(hit.target&&(hit.dist>w.range||!this.fieldLine(s.position,hit.target.position))){const t=hit.target.position,dx=t.x-s.position.x,dz=t.z-s.position.z,step=Math.min(hit.dist,Math.max(1,hit.dist-w.range*.8));s.targetPos=this.clampOrderPoint(s.position.x+dx/(hit.dist||1)*step,s.position.z+dz/(hit.dist||1)*step);}else{s.targetPos=null;s.isCharging=false;}
+                            if(hit.target&&!this.combatContact(s,opponents,w).target){const t=hit.target.position,dx=t.x-s.position.x,dz=t.z-s.position.z,step=Math.min(hit.dist,Math.max(1,hit.dist-w.range*.8));s.targetPos=this.clampOrderPoint(s.position.x+dx/(hit.dist||1)*step,s.position.z+dz/(hit.dist||1)*step);s.isCharging=isCavalry&&!isRanged&&hit.dist<18;}else{s.targetPos=null;s.isCharging=false;}
                             s.currentOrder = 'attack';
                         }
                     }
@@ -20364,19 +20379,9 @@ function createSoldierPartTemplates() {
 
                         att.timeSinceLastAttack = (att.timeSinceLastAttack || 0) + dt;
 
-                        let target = null;
-                        let minDist = Infinity;
-
-                        for (const def of defenders) {
-                            if (!def.alive || def.isReserve || (isPlayerSide&&att.currentOrder==='attack'&&att.attackGroupId&&def.groupId!==att.attackGroupId)) continue;
-                            const d = Math.hypot(def.position.x - att.position.x, def.position.z - att.position.z);
-                            if (d < minDist) {
-                                minDist = d;
-                                target = def;
-                            }
-                        }
-
-                        if (target && minDist <= range && this.fieldLine(att.position,target.position)&& (isRanged||this.terrainFor(activeSector).kind!=='river'||!(Math.abs(att.position.x)>2.6&&Math.abs(target.position.x)>2.6&&att.position.x*target.position.x<0&&Math.abs((att.position.z+target.position.z)*.5)>5.55))) {
+                        const candidates=isPlayerSide&&att.currentOrder==='attack'&&att.attackGroupId?defenders.filter(v=>v.groupId===att.attackGroupId):defenders;
+                        const {target}=this.combatContact(att,candidates,wepProp);
+                        if (target) {
                             const dx = target.position.x - att.position.x;
                             const dz = target.position.z - att.position.z;
                             att.facingYaw = Math.atan2(dx, dz);
@@ -20392,7 +20397,7 @@ function createSoldierPartTemplates() {
                                 let dmg = 18;
                                 if (isRanged) {
                                     dmg = Math.floor(wepProp.baseDmgMin + Math.random() * (wepProp.baseDmgMax - wepProp.baseDmgMin));
-                                    if (visibleCombat&&Math.random() < 0.35) this.audio.playVolleyFire();
+                                    if (Math.random() < 0.35&&visibleCombat) this.audio.playVolleyFire();
 
                                     // AJAN 03: Mermi İzi ve Namlu Dumanı
                                     this.spawnTracer(
@@ -20414,18 +20419,18 @@ function createSoldierPartTemplates() {
                                     const chargeCalc = this.calculateChargeDamage(att, target);
                                     dmg = chargeCalc.targetDamage;
                                     if (chargeCalc.cavCounterDamage > 0) {
-                                        queueDamage(target,att,chargeCalc.cavCounterDamage);
+                                        queueDamage(target,att,Math.max(1,Math.round(chargeCalc.cavCounterDamage*RTSBattleEngine.COMBAT_PACING.damage)));
                                         if(visibleCombat)this.audio.playPikeClash();
                                     } else {
                                         if(visibleCombat)this.audio.playClash();
                                     }
                                 } else {
                                     dmg = Math.floor(wepProp.baseDmgMin + Math.random() * (wepProp.baseDmgMax - wepProp.baseDmgMin));
-                                    if (visibleCombat&&Math.random() < 0.25) this.audio.playClash();
+                                    if (Math.random() < 0.25&&visibleCombat) this.audio.playClash();
                                 }
 
                                 const elevation=this.getElevationAdvantage(att.position.x,att.position.z,target.position.x,target.position.z);
-                                dmg=Math.max(1,Math.round(dmg*this.shieldDamageMultiplier(target,isRanged,att)*(1-.25*(att.fatigue||0))*(att.moraleFactor??1)*elevation.damageBonus*(isRanged?this.coverDamage(att.position,target.position,activeSector):1)*(!isRanged&&att.meleeReady?1.1:1)));
+                                dmg=Math.max(1,Math.round(dmg*RTSBattleEngine.COMBAT_PACING.damage*this.shieldDamageMultiplier(target,isRanged,att)*(1-.25*(att.fatigue||0))*(att.moraleFactor??1)*elevation.damageBonus*(isRanged?this.coverDamage(att.position,target.position,activeSector):1)*(!isRanged&&att.meleeReady?1.1:1)));
                                 att.meleeReady=false;att.resting=false;att.battleXP=(att.battleXP||0)+1;
                                 if(target.side==='player')this.recordFlankThreat(activeSector,target,att);
                                 queueDamage(att,target,dmg);

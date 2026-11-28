@@ -29,9 +29,18 @@ function duel(lib){return seeded(55,()=>{
  e.updateCombat(.1);return {playerAlive:p.alive,enemyAlive:n.alive,playerKills:p.battleKills,enemyKills:n.battleKills};
 })}
 
+function tacticalChecks(lib){
+ const {e,sm,E}=setup(lib,"plain");const s=sm.sectors[0],a=s.playerGroups[3].soldiers[0],b=s.enemyGroups[0].soldiers[0];e.battleTime=10;a.position={x:0,y:0,z:0};b.position={x:2,y:0,z:0};a.currentOrder='attack';a.chargeReadyUntil=12;a.chargeHeading={x:1,z:0};b.isBraced=true;const braced=e.calculateChargeDamage(a,b);const repeat=e.calculateChargeDamage(a,b);a.currentOrder='attack';a.chargeReadyUntil=12;a.chargeHeading={x:1,z:0};b.isBraced=false;const open=e.calculateChargeDamage(a,b);a.currentOrder='move';a.chargeReadyUntil=12;a.chargeHeading={x:1,z:0};const move=e.calculateChargeDamage(a,b);
+ sm.activeSectorIndex=1;s.terrainSpec=E.terrainSpec(1,true);sm.activeSectorIndex=0;const shooter=s.playerGroups[1].soldiers[0];shooter.position={x:-16,y:0,z:-8};const hidden={alive:true,hp:100,position:{x:-10,z:-8}},seen={alive:true,hp:100,position:{x:-15,z:-2}};const target=e.combatContact(shooter,[hidden,seen]).target;
+ return {braced:braced.chargeBroken&&braced.cavCounterDamage>open.cavCounterDamage,oneShock:repeat.cavCounterDamage===0,ordinaryMove:move.cavCounterDamage===0,visibleAlternative:target===seen};
+}
+function cameraInvariant(lib){function one(index){return seeded(78,()=>{const {e,sm}=setup(lib,"plain");sm.activeSectorIndex=index;for(let i=0;i<800&&e.gameState==='IN_BATTLE';i++)e.update(.1);return JSON.stringify({winner:e.result?.winner,time:e.battleTime,units:sm.sectors.flatMap(s=>s.getAllSoldiers().map(u=>[u.id,u.hp,u.position.x,u.position.z,u.withdrawn,u.capturedBy]))});});}return one(0)===one(2);}
+
 const html=await readFile('FOC-Visual-Sandbox/FallOfCavalry_PLAYABLE_RTS.html','utf8');
-const engine=loadEngine(html),scenarios=[[1,"plain","manual",false],[1,"plain","manual",true],[2,"landscape","advance",false],[3,"landscape","hold",false],[4,"plain","advance",false],[5,"landscape","manual",false],[6,"plain","manual",true],[7,"landscape","advance",false]];
-const results=scenarios.map(x=>run(engine,...x));const strike=duel(engine);
-const report={scope:'actual battle engine, deterministic .1s simulation, rendering and audio omitted; not FPS',results,strike};
+const engine=loadEngine(html),scenarios=[[11,"plain","manual",false],[12,"plain","manual",false],[13,"plain","manual",false],[11,"plain","advance",false],[12,"plain","advance",false],[13,"plain","advance",false],[11,"landscape","manual",false],[12,"landscape","manual",false],[13,"landscape","manual",false],[11,"landscape","advance",false],[12,"landscape","advance",false],[13,"landscape","advance",false],[1,"plain","manual",true],[3,"landscape","hold",false],[6,"plain","manual",true],[4,"plain","advance",false],[5,"landscape","manual",false]];
+const results=scenarios.map(x=>run(engine,...x));const strike=duel(engine);const tactical=tacticalChecks(engine),camera=cameraInvariant(engine);
+const report={scope:'actual battle engine, deterministic .1s simulation, rendering and audio omitted; not FPS',results,strike,tactical,camera};
 await mkdir('output/foc-natural-battle',{recursive:true});await writeFile('output/foc-natural-battle/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
 assert.ok(results.every(v=>v.winner!=='unfinished'&&v.integrity&&v.violations===0));assert.deepEqual(strike,{playerAlive:false,enemyAlive:false,playerKills:1,enemyKills:1});
+
+assert.ok(Object.values(tactical).every(Boolean));assert.ok(camera,'camera selection must not change simulated outcome');
