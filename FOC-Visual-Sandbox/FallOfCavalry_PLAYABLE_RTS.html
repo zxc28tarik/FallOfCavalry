@@ -19012,8 +19012,10 @@ function createSoldierPartTemplates() {
   }
   function state(e){
     const sec=e.activeSector;
-    if(!e._imp15d||e._imp15d.sector!==sec)e._imp15d={sector:sec,plans:[]};
-    return e._imp15d;
+    if(!e._imp15d)e._imp15d=new WeakMap();
+    if(!sec)return {sector:null,plans:[]};
+    if(!e._imp15d.has(sec))e._imp15d.set(sec,{sector:sec,plans:[]});
+    return e._imp15d.get(sec);
   }
   function selected(e,ids){
     if(!ids?.length)ids=e.selectedSoldierIds?.length?e.selectedSoldierIds:e.controller?.renderer?.selectionManager?.getSelectedList()?.map(s=>s.viewId||s.id);
@@ -19023,8 +19025,12 @@ function createSoldierPartTemplates() {
   function detach(e,ss){
     const set=new Set(ss);
     const st=state(e);
-    for(const p of st.plans)p.members=p.members.filter(s=>!set.has(s));
+    for(const p of st.plans){
+      if(p.members.some(s=>set.has(s)))p.fullGroup=false;
+      p.members=p.members.filter(s=>!set.has(s));
+    }
     st.plans=st.plans.filter(p=>p.members.length);
+    for(const s of ss){s.targetPos=null;s.targetWaypoints=[];s.isCharging=false;}
   }
   function parts(ss){
     const m=new Map();
@@ -19050,12 +19056,17 @@ function createSoldierPartTemplates() {
       const mounted=members.some(s=>s.mountType!=='foot');
       const sl=slots(members.length,f,mounted);
       const width=Math.max(...sl.map(s=>s.x))-Math.min(...sl.map(s=>s.x))+(mounted?3:2);
-      return {members,form:f,mounted,anchor:center(members),heading,mode,target,width,point:goal,offset:0};
+      const fullGroup=!!group&&group.soldiers.filter(live).every(s=>members.includes(s));
+      return {members,group,fullGroup,form:f,mounted,anchor:center(members),heading,mode,target,width,point:goal,offset:0,axis:heading,approachYaw:heading,contact:null};
     });
+    const lateral=p=>p.anchor.x*Math.cos(heading)-p.anchor.z*Math.sin(heading);
+    plans.sort((a,b)=>lateral(a)-lateral(b));
     const total=plans.reduce((v,p)=>v+p.width+2,0)-2;
     let cursor=-total/2;
-    for(const p of plans){
+    for(let j=0;j<plans.length;j++){
+      const p=plans[j];
       p.offset=cursor+p.width/2;cursor+=p.width+2;
+      p.approachYaw=heading+(plans.length===1?0:((j/(plans.length-1))-.5)*1.2);
       if(mode==='form'){p.heading=p.members[0].facingYaw||0;p.point=p.anchor;}
       for(const s of p.members){
         s.formation=p.form;
@@ -19071,6 +19082,14 @@ function createSoldierPartTemplates() {
     const keep=[];
     for(const p of st.plans){
       p.members=p.members.filter(live);
+      if(p.fullGroup&&p.group){
+        for(const s of p.group.soldiers.filter(live)){
+          if(!p.members.includes(s)&&!st.plans.some(q=>q!==p&&q.members.includes(s))){
+            p.members.push(s);s.formation=p.form;
+            if(p.mode!=='form')s.currentOrder=p.mode;
+          }
+        }
+      }
       if(!p.members.length)continue;
       const ss=p.members;
       const sl=slots(ss.length,p.form,p.mounted);
@@ -19081,13 +19100,18 @@ function createSoldierPartTemplates() {
         if(!defenders.length){p.target=targetGroup(e,c);defenders=p.target?.soldiers?.filter(live)||[];}
         if(!defenders.length){for(const s of ss){s.targetPos=null;s.isCharging=false;}continue;}
         const tc=center(defenders);
-        const direction=dist(p.anchor,tc)>0.01?yaw(p.anchor,tc):p.heading;
-        // Keep a shared objective and distinct group destinations; use existing weapon range.
+        // Select a real, living contact in the shared game target group, not an
+        // empty point outside its footprint. Keep the contact stable until lost.
+        if(!defenders.includes(p.contact)){
+          const lane=rotate({x:p.offset,z:0},p.axis);
+          const desired={x:tc.x+lane.x,z:tc.z+lane.z};
+          p.contact=defenders.reduce((best,s)=>!best||dist(s.position,desired)<dist(best.position,desired)?s:best,null);
+        }
         const range=Math.min(...ss.map(s=>e.getWeaponProperties(s).range));
         const front=Math.max(...sl.map(s=>s.z));
-        const off=rotate({x:p.offset,z:-(front+Math.max(0.5,range*.7))},heading);
-        goal={x:tc.x+off.x,z:tc.z+off.z};
-        if(dist(p.anchor,goal)>Math.max(2,range))heading=direction;
+        heading=p.approachYaw;
+        const off=rotate({x:0,z:-(front+Math.max(0.5,range*.6))},heading);
+        goal={x:p.contact.position.x+off.x,z:p.contact.position.z+off.z};
       }else if(p.mode!=='form'){
         const off=rotate({x:p.offset,z:0},heading);goal={x:goal.x+off.x,z:goal.z+off.z};
       }
@@ -19095,7 +19119,8 @@ function createSoldierPartTemplates() {
       const err=Math.max(...ss.map((s,i)=>{const r=rotate(sl[i],p.heading);return dist(s.position,{x:p.anchor.x+r.x,z:p.anchor.z+r.z});}));
       const d=dist(p.anchor,goal);
       const maxSpeed=Math.min(...ss.map(s=>(s.mountType==='foot'?3.5:6.5)*e.getTerrainSpeedModifier(s.position.x,s.position.z)));
-      const advance=err>(p.mounted?4.5:3.0)?0:Math.min(d,maxSpeed*dt*.8);
+      const engaged=p.mode==='attack_move'&&ss.some(s=>s.isCombatActing);
+      const advance=engaged||err>(p.mounted?4.5:3.0)?0:Math.min(d,maxSpeed*dt*.8);
       if(d>0.001&&advance>0){p.anchor.x+=(goal.x-p.anchor.x)*advance/d;p.anchor.z+=(goal.z-p.anchor.z)*advance/d;}
       // Turn gradually to avoid swapping slot destinations every frame.
       const delta=Math.atan2(Math.sin(heading-p.heading),Math.cos(heading-p.heading));
@@ -19106,14 +19131,27 @@ function createSoldierPartTemplates() {
         const dd=dist(s.position,dest);
         if(dd>.12){s.targetPos=dest;settled=false;}else{s.targetPos=null;if(p.mode==='move')s.currentOrder='move';}
       }
-      if(!(settled&&(p.mode==='move'||p.mode==='form')))keep.push(p);
+      if(!(settled&&(p.mode==='move'||p.mode==='form'||p.mode==='attack_move')))keep.push(p);
     }
     st.plans=keep;
   }
   proto.applyFormationToSelected=function(form,name){
     const ss=selected(this);
     if(!ss.length)return;
-    create(this,ss,'form',null,form);
+    const current=state(this).plans;
+    const remaining=new Set(ss);
+    for(const p of [...current]){
+      const chosen=p.members.filter(s=>remaining.has(s));
+      if(!chosen.length||p.mode==='form')continue;
+      for(const s of chosen)remaining.delete(s);
+      const oldTarget=p.target,oldContact=p.contact;
+      create(this,chosen,p.mode,p.mode==='attack'?null:p.point,form);
+      if(p.mode==='attack'){
+        const next=state(this).plans.find(q=>q.members.includes(chosen[0]));
+        next.target=oldTarget;next.contact=oldContact;next.axis=p.axis;next.approachYaw=p.approachYaw;next.offset=p.offset;
+      }
+    }
+    if(remaining.size)create(this,[...remaining],'form',null,form);
     const el=typeof document!=='undefined'?document.getElementById('rtsUnitFormation'):null;
     if(el)el.textContent='Formasyon: '+name;
     this.audio.playOrderHorn();
