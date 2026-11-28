@@ -147,6 +147,36 @@ try {
     return {pending,bad,cancelled,move,cease,resume,hold,invalid,attack,pursuit,retreat,regroup,isolated,attackMove,stale};
   });
   for(const [name,passed] of Object.entries(orders))check('IMP-03 '+name,passed);
+  const formations=await page.evaluate(()=>{
+    const b=window.focBattleEngine,sm=b.controller.renderer.selectionManager;
+    const groups=[...sm.context().groups.keys()];
+    const first=groups[0],second=groups[1];
+    sm.selectGroup(first);
+    const members=sm.getSelectedBattleSoldiers();
+    const layouts={};
+    for(const form of ['line','column','wedge','loose','skirmish','circle']){
+      const ok=b.applyFormationToSelected(form).ok;
+      const slots=members.map(s=>[s.targetPos.x,s.targetPos.z]);
+      layouts[form]={ok:ok&&members.every(s=>s.formation===form),slots};
+    }
+    const distinct=Object.values(layouts).every(x=>x.ok)&&new Set(Object.values(layouts).map(x=>JSON.stringify(x.slots))).size===6;
+    b.applyFormationToSelected('column');
+    sm.selectGroup(second);
+    b.applyFormationToSelected('wedge');
+    sm.selectGroup(first,true);
+    const bounds=b.orderBounds(),x=(bounds.minX+bounds.maxX)/2,z=(bounds.minZ+bounds.maxZ)/2;
+    const accepted=b.issueMoveOrder(x,z).ok;
+    const all=sm.getSelectedBattleSoldiers();
+    const firstMembers=all.filter(s=>s.groupId===first),secondMembers=all.filter(s=>s.groupId===second);
+    const preserved=accepted&&firstMembers.every(s=>s.formation==='column')&&secondMembers.every(s=>s.formation==='wedge');
+    const gap=Math.min(...firstMembers.flatMap(a=>secondMembers.map(d=>Math.hypot(a.targetPos.x-d.targetPos.x,a.targetPos.z-d.targetPos.z))));
+    const separate=gap>=4.99;
+    const edge=b.issueMoveOrder(bounds.maxX,bounds.maxZ).ok&&all.every(s=>b.validOrderPoint(s.targetPos.x,s.targetPos.z))&&new Set(all.map(s=>JSON.stringify(s.targetPos))).size===all.length;
+    const next=b.applyFormationToSelected('loose').ok&&all.every(s=>s.currentOrder==='move'&&s.formation==='loose');
+    b.applyOrderToSelected('hold');sm.selectGroup(first);
+    return {distinct,preserved,separate,edge,next};
+  });
+  for(const [name,passed] of Object.entries(formations))check('IMP-04 '+name,passed);
   await page.screenshot({path:resolve(output,'legacy-opt-in.png')});
   await page.locator('#btnToggleLegacyControls').click();
   check('console can close',!(await page.locator('#rtsBottomConsole').isVisible()));

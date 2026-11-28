@@ -3482,6 +3482,49 @@
         }
 
         class FormationController {
+            // Runtime slot geometry is shared by live and preview systems. Deployment retains authored positions.
+            static normalize(form) {
+                return ({hat:'line',kol:'column',kama:'wedge',gevsek:'loose',daginik:'skirmish',cember:'circle',spread:'loose'})[form]||form||'line';
+            }
+            static slots(count, form='line', cavalry=false, yaw=0, spacing=null) {
+                form=this.normalize(form);
+                if(!['line','column','wedge','loose','skirmish','circle','box'].includes(form))return [];
+                if(!Number.isInteger(count)||count<1)return [];
+                const sx=spacing??(cavalry?2.8:1.6), sz=spacing!=null?spacing*1.2:(cavalry?3.4:1.9);
+                const local=[];
+                const push=(x,z,extra=0)=>local.push({x,z,extra});
+                const rows=(cols,gapX,gapZ,stagger=0)=>{
+                    for(let i=0;i<count;i++){
+                        const row=Math.floor(i/cols),col=i%cols,actual=Math.min(cols,count-row*cols);
+                        push((col-(actual-1)/2)*gapX+(row%2)*stagger,-row*gapZ);
+                    }
+                };
+                if(form==='line')rows(Math.ceil(count/2),sx,sz);
+                else if(form==='column')rows(Math.min(count,3),sx,sz);
+                else if(form==='box')rows(Math.ceil(Math.sqrt(count)),sx,sz);
+                else if(form==='loose')rows(Math.ceil(Math.sqrt(count*1.5)),sx*1.8,sz*1.8,sx*.4);
+                else if(form==='wedge'){
+                    // Solid triangular ranks, rather than two arms or a generic rectangular grid.
+                    let i=0;
+                    for(let row=0;i<count;row++){
+                        const actual=Math.min(row+1,count-i);
+                        for(let col=0;col<actual;col++,i++)push((col-(actual-1)/2)*sx,-row*sz);
+                    }
+                } else if(form==='skirmish'){
+                    // Open staggered screen with a broad frontage and clear gaps.
+                    rows(Math.ceil(Math.sqrt(count*3)),sx*2.5,sz*2.3,sx*.8);
+                } else {
+                    const radius=count===1?0:Math.max(sx,Math.max(sx,sz)/(2*Math.sin(Math.PI/count)));
+                    for(let i=0;i<count;i++){
+                        const a=i*2*Math.PI/count;
+                        push(Math.sin(a)*radius,Math.cos(a)*radius,a);
+                    }
+                }
+                const cx=local.reduce((a,s)=>a+s.x,0)/count,cz=local.reduce((a,s)=>a+s.z,0)/count;
+                const c=Math.cos(yaw),s=Math.sin(yaw);
+                return local.map(p=>({dx:(p.x-cx)*c+(p.z-cz)*s,dz:-(p.x-cx)*s+(p.z-cz)*c,yaw:yaw+p.extra}));
+            }
+
             static computeSlotOffset(index, totalCount, formationType = 'line', spacing = 2.0) {
                 const cols = formationType === 'box'
                     ? Math.max(2, Math.ceil(Math.sqrt(totalCount)))
@@ -3537,6 +3580,7 @@
                             z: Math.round((this.anchor.z + offset.dx) * 100) / 100
                         }
                     }));
+                    this.soldiers[this.soldiers.length-1].formation=FormationController.normalize(this.formation);
                 }
             }
         }
@@ -11482,81 +11526,7 @@ function createSoldierPartTemplates() {
             }
 
             computeSlots(count, isCavalry = false, facingYaw = 0.0, formationOverride = null) {
-                const form = formationOverride || this.currentFormation;
-                const spX = isCavalry ? 2.2 : 1.1;
-                const spZ = isCavalry ? 2.5 : 1.3;
-                const localSlots = [];
-
-                if (form === 'line') {
-                    const files = Math.ceil(count / 2);
-                    for (let i = 0; i < count; i++) {
-                        const rank = i % 2;
-                        const col = Math.floor(i / 2);
-                        const lx = (col - (files - 1) * 0.5) * spX;
-                        const lz = -rank * spZ;
-                        localSlots.push({ x: lx, z: lz, extraYaw: 0 });
-                    }
-                } else if (form === 'column') {
-                    const numCols = count <= 4 ? 2 : 3;
-                    for (let i = 0; i < count; i++) {
-                        const col = i % numCols;
-                        const row = Math.floor(i / numCols);
-                        const lx = (col - (numCols - 1) * 0.5) * spX;
-                        const lz = -row * spZ;
-                        localSlots.push({ x: lx, z: lz, extraYaw: 0 });
-                    }
-                } else if (form === 'wedge') {
-                    for (let i = 0; i < count; i++) {
-                        if (i === 0) {
-                            localSlots.push({ x: 0, z: 0, extraYaw: 0 });
-                        } else {
-                            const tier = Math.floor((i + 1) / 2);
-                            const side = (i % 2 === 1) ? -1 : 1;
-                            const lx = side * tier * spX * 0.9;
-                            const lz = -tier * spZ * 1.1;
-                            localSlots.push({ x: lx, z: lz, extraYaw: 0 });
-                        }
-                    }
-                } else if (form === 'loose') {
-                    const cols = Math.ceil(Math.sqrt(count * 1.5));
-                    for (let i = 0; i < count; i++) {
-                        const row = Math.floor(i / cols);
-                        const col = i % cols;
-                        const stagger = (row % 2) * 0.5 * spX;
-                        const lx = (col - (cols - 1) * 0.5) * (spX * 2.0) + stagger;
-                        const lz = -row * (spZ * 1.8);
-                        localSlots.push({ x: lx, z: lz, extraYaw: 0 });
-                    }
-                } else if (form === 'skirmish') {
-                    const maxR = Math.sqrt(count) * spX * 1.2;
-                    for (let i = 0; i < count; i++) {
-                        const r = Math.sqrt((i + 0.5) / count) * maxR;
-                        const ang = i * 2.3999632;
-                        localSlots.push({
-                            x: r * Math.cos(ang),
-                            z: r * Math.sin(ang),
-                            extraYaw: 0
-                        });
-                    }
-                } else if (form === 'circle') {
-                    const r = Math.max(3.0, (count * spX) / (2.0 * Math.PI));
-                    for (let i = 0; i < count; i++) {
-                        const ang = (i / count) * 2.0 * Math.PI;
-                        localSlots.push({
-                            x: r * Math.sin(ang),
-                            z: r * Math.cos(ang),
-                            extraYaw: ang
-                        });
-                    }
-                }
-
-                const cosY = Math.cos(facingYaw);
-                const sinY = Math.sin(facingYaw);
-                return localSlots.map(s => ({
-                    dx: s.x * cosY - s.z * sinY,
-                    dz: s.x * sinY + s.z * cosY,
-                    yaw: facingYaw + s.extraYaw
-                }));
+                return FormationController.slots(count,formationOverride||this.currentFormation,isCavalry,facingYaw);
             }
         }
 
@@ -12893,14 +12863,12 @@ function createSoldierPartTemplates() {
                     this.commandManager?.executeCommand(command);
                 }
 
-                // Formation hotkeys F1-F6
-                if (this.formationManager) {
-                    if (e.code === 'F1') { e.preventDefault(); this.formationManager.setFormation('line'); }
-                    else if (e.code === 'F2') { e.preventDefault(); this.formationManager.setFormation('column'); }
-                    else if (e.code === 'F3') { e.preventDefault(); this.formationManager.setFormation('wedge'); }
-                    else if (e.code === 'F4') { e.preventDefault(); this.formationManager.setFormation('loose'); }
-                    else if (e.code === 'F5') { e.preventDefault(); this.formationManager.setFormation('skirmish'); }
-                    else if (e.code === 'F6') { e.preventDefault(); this.formationManager.setFormation('circle'); }
+                // F1-F6 use the live engine when a battle is active.
+                const formation={F1:'line',F2:'column',F3:'wedge',F4:'loose',F5:'skirmish',F6:'circle'}[e.code];
+                if(formation&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+                    e.preventDefault();
+                    if(live)live.applyFormationToSelected(formation);
+                    else this.formationManager?.setFormation(formation);
                 }
 
                 if (e.code === 'Space') {
@@ -18227,7 +18195,7 @@ function createSoldierPartTemplates() {
                 this.orderButtons = {move:'btnCmdMove',hold:'btnCmdHold',attack:'btnCmdAttack',attack_move:'btnCmdAttackMove',retreat:'btnCmdRetreat',fire_at_will:'btnCmdFireAtWill',hold_fire:'btnCmdHoldFire',regroup:'btnCmdRegroup'};
                 this.formationButtons = {line:'btnFormLine',column:'btnFormColumn',wedge:'btnFormWedge',loose:'btnFormLoose',skirmish:'btnFormSkirmish',circle:'btnFormCircle'};
                 this.orderNames = {move:'İlerle',hold:'Konumu koru',attack:'Saldır',attack_move:'Saldırarak ilerle',retreat:'Geri çekil',fire_at_will:'Serbest ateş',hold_fire:'Ateşi kes',regroup:'Toplan'};
-                this.formationNames = {line:'Hat',column:'Kol',wedge:'Kama',loose:'Seyrek',skirmish:'Avcı',circle:'Çember'};
+                this.formationNames = {line:'Hat',column:'Kol',wedge:'Kama',loose:'Gevşek',skirmish:'Dağınık',circle:'Çember',box:'Kare'};
             }
             setText(id, value) {
                 const el = document.getElementById(id);
@@ -18263,7 +18231,7 @@ function createSoldierPartTemplates() {
                 const hint=document.getElementById('focOrderTargetHint');
                 if(hint){
                     const result=this.engine.lastOrderResult;
-                    hint.textContent=pending?(pending.type==='attack'?'Düşman birliğine sağ tıkla':'Hedef zemine sağ tıkla')+' · Esc: iptal':result&&!result.ok?({no_selection:'Birlik seç',invalid_ground:'Geçersiz zemin',invalid_enemy:'Geçersiz düşman',selection_changed:'Seçim değişti'}[result.reason]||''):'';
+                    hint.textContent=pending?(pending.type==='attack'?'Düşman birliğine sağ tıkla':'Hedef zemine sağ tıkla')+' · Esc: iptal':result&&!result.ok?({no_selection:'Birlik seç',invalid_ground:'Geçersiz zemin',invalid_enemy:'Geçersiz düşman',selection_changed:'Seçim değişti',formation_no_space:'Diziliş için yeterli alan yok'}[result.reason]||''):'';
                     hint.hidden=!hint.textContent;
                 }
                 if (!this.legacyOpen) return;
@@ -18362,68 +18330,98 @@ function createSoldierPartTemplates() {
             }
 
             // AJAN 02: Dinamik Formasyon Motoru Slot Hesaplama
-            computeSlotOffset(idx, count, formKey, spacing = 2.0) {
-                if (formKey === 'line' || formKey === 'hat') {
-                    const cols = Math.max(4, Math.ceil(count / 2));
-                    const row = Math.floor(idx / cols);
-                    const col = idx % cols;
-                    return { dx: (col - (cols - 1) * 0.5) * spacing, dz: row * spacing * 1.2 };
-                } else if (formKey === 'column' || formKey === 'kol') {
-                    const cols = 3;
-                    const row = Math.floor(idx / cols);
-                    const col = idx % cols;
-                    return { dx: (col - 1.0) * spacing * 0.9, dz: row * spacing * 1.1 };
-                } else if (formKey === 'wedge' || formKey === 'kama') {
-                    let row = 0, cur = 0;
-                    while (cur + (row + 1) <= idx) {
-                        cur += (row + 1);
-                        row++;
+            computeSlotOffset(idx,count,formKey,spacing=2.0) {
+                return FormationController.slots(count,formKey,false,0,spacing)[idx]||{dx:0,dz:0,yaw:0};
+            }
+
+            formationGroups(targets) {
+                const groups=new Map();
+                for(const s of targets){if(!groups.has(s.groupId))groups.set(s.groupId,[]);groups.get(s.groupId).push(s);}
+                return [...groups].map(([id,members])=>{
+                    const group=this.activeSector?.playerGroups.find(g=>g.id===id);
+                    const center=this.formationCenter(members);
+                    const cavalry=members.some(s=>s.mountType&&s.mountType!=='foot');
+                    return {id,group,members,center,cavalry,form:FormationController.normalize(group?.formation||members[0].formation),yaw:Number.isFinite(group?.formationYaw)?group.formationYaw:(members[0].facingYaw||0)};
+                });
+            }
+
+            formationCenter(members,destination=false) {
+                return {x:members.reduce((v,s)=>v+(destination&&s.targetPos?s.targetPos.x:s.position.x),0)/members.length,z:members.reduce((v,s)=>v+(destination&&s.targetPos?s.targetPos.z:s.position.z),0)/members.length};
+            }
+
+            formationExtent(points) {
+                return {minX:Math.min(...points.map(p=>p.x)),maxX:Math.max(...points.map(p=>p.x)),minZ:Math.min(...points.map(p=>p.z)),maxZ:Math.max(...points.map(p=>p.z))};
+            }
+
+            fitFormation(points) {
+                if(!points.length)return null;
+                const e=this.formationExtent(points),b=this.orderBounds();
+                if(e.maxX-e.minX>b.maxX-b.minX||e.maxZ-e.minZ>b.maxZ-b.minZ)return null;
+                const dx=Math.max(b.minX-e.minX,Math.min(0,b.maxX-e.maxX));
+                const dz=Math.max(b.minZ-e.minZ,Math.min(0,b.maxZ-e.maxZ));
+                return points.map(p=>({...p,x:p.x+dx,z:p.z+dz}));
+            }
+
+            makeFormation(group,anchor,form=group.form,yaw=group.yaw) {
+                const slots=FormationController.slots(group.members.length,form,group.cavalry,yaw);
+                return slots.map((s,i)=>({soldier:group.members[i],group,form,x:anchor.x+s.dx,z:anchor.z+s.dz,yaw:s.yaw,groupYaw:yaw}));
+            }
+
+            // Pack whole formations, never clamp individual slots or collapse separate groups.
+            packFormations(groups,anchor,yaw) {
+                const layouts=groups.map(g=>this.makeFormation(g,{x:0,z:0},g.form,yaw));
+                const pack=axis=>{
+                    let cursor=0;
+                    const out=[];
+                    for(const points of layouts){
+                        const e=this.formationExtent(points);
+                        const lo=axis==='x'?e.minX:e.minZ,hi=axis==='x'?e.maxX:e.maxZ;
+                        const shift=cursor-lo;
+                        for(const p of points)out.push({...p,x:p.x+(axis==='x'?shift:0),z:p.z+(axis==='z'?shift:0)});
+                        cursor+=hi-lo+5;
                     }
-                    const col = idx - cur;
-                    const countInRow = row + 1;
-                    return { dx: (col - (countInRow - 1) * 0.5) * spacing * 1.1, dz: row * spacing * 1.3 };
-                } else if (formKey === 'loose' || formKey === 'gevsek' || formKey === 'skirmish' || formKey === 'daginik') {
-                    const cols = Math.ceil(Math.sqrt(count * 1.5));
-                    const row = Math.floor(idx / cols);
-                    const col = idx % cols;
-                    const jitter = (idx % 2 === 0 ? 0.4 : -0.4);
-                    return { dx: (col - (cols - 1) * 0.5) * spacing * 1.6 + jitter, dz: row * spacing * 1.6 };
-                } else if (formKey === 'circle' || formKey === 'cember') {
-                    const angle = (idx / count) * Math.PI * 2;
-                    const radius = Math.max(3.5, Math.sqrt(count) * 1.2);
-                    return { dx: Math.cos(angle) * radius, dz: Math.sin(angle) * radius };
-                }
-                const cols = Math.ceil(Math.sqrt(count));
-                return { dx: (idx % cols - (cols - 1) * 0.5) * spacing, dz: Math.floor(idx / cols) * spacing };
+                    const e=this.formationExtent(out),dx=anchor.x-(e.minX+e.maxX)/2,dz=anchor.z-(e.minZ+e.maxZ)/2;
+                    return this.fitFormation(out.map(p=>({...p,x:p.x+dx,z:p.z+dz})));
+                };
+                if(groups.length===1)return this.fitFormation(this.makeFormation(groups[0],anchor,groups[0].form,yaw));
+                return (Math.abs(Math.cos(yaw))>=Math.abs(Math.sin(yaw))?pack('x')||pack('z'):pack('z')||pack('x'));
+            }
+
+            applyFormationPoint(p,order=null) {
+                const s=p.soldier;
+                if(order){this.clearOrderMotion(s);s.currentOrder=order;}
+                this.setOrderDestination(s,{x:p.x,z:p.z});
+                s.formation=p.form;
+                s.formationYaw=p.yaw;
+                s.isBraced=false;
+                if(p.group.group){p.group.group.formation=p.form;p.group.group.formationYaw=p.groupYaw;}
             }
 
             applyFormationToSelected(formKey, formName) {
-                const targets = this.controller?.renderer?.selectionManager?.getSelectedBattleSoldiers() || [];
-
-                if (targets.length === 0) return;
-
-                let cx = 0, cz = 0;
-                for (const s of targets) { cx += s.position.x; cz += s.position.z; }
-                cx /= targets.length;
-                cz /= targets.length;
-
-                const count = targets.length;
-                const facingYaw = targets[0]?.facingYaw || 0;
-
-                targets.forEach((s, idx) => {
-                    const offset = this.computeSlotOffset(idx, count, formKey, 2.1);
-                    const cosY = Math.cos(facingYaw);
-                    const sinY = Math.sin(facingYaw);
-                    const rx = offset.dx * cosY - offset.dz * sinY;
-                    const rz = offset.dx * sinY + offset.dz * cosY;
-
-                    s.targetPos = { x: cx + rx, z: cz + rz };
-                    s.targetWaypoints = [{ x: s.targetPos.x, z: s.targetPos.z }];
-                    s.formation = formKey;
-                });
-
+                formKey=FormationController.normalize(formKey);
+                const targets=this.orderTargets();
+                if(!targets.length)return this.orderResult(false,'no_selection');
+                if(!['line','column','wedge','loose','skirmish','circle'].includes(formKey))return this.orderResult(false,'unknown_formation');
+                const groups=this.formationGroups(targets),plans=[];
+                for(const g of groups){
+                    // Do not replace a chosen enemy or interrupt a retreat. Apply the new shape on the next relocation.
+                    if(g.members.some(s=>s.currentOrder==='attack'||s.currentOrder==='retreat')){
+                        plans.push({g,deferred:true});continue;
+                    }
+                    const moving=g.members.some(s=>s.targetPos&&['move','attack_move','regroup'].includes(s.currentOrder));
+                    const anchor=moving?this.formationCenter(g.members,true):g.center;
+                    const points=this.fitFormation(this.makeFormation(g,anchor,formKey,g.yaw));
+                    if(!points)return this.orderResult(false,'formation_no_space');
+                    plans.push({g,points});
+                }
+                for(const plan of plans){
+                    if(plan.g.group)plan.g.group.formation=formKey;
+                    if(plan.deferred){for(const s of plan.g.members)s.formation=formKey;continue;}
+                    for(const p of plan.points)this.applyFormationPoint(p);
+                }
                 this.audio.playOrderHorn();
                 this.syncLivingSoldiersToRenderer();
+                return this.orderResult(true,plans.some(p=>p.deferred)?'formation_deferred':'accepted',targets.length);
             }
 
             // IMP-03: authoritative live orders; pending targeting never mutates soldiers.
@@ -18479,6 +18477,7 @@ function createSoldierPartTemplates() {
             clearOrderMotion(s) {
                 s.targetPos=null;
                 s.targetWaypoints=[];
+                s.formationYaw=null;
                 s.attackGroupId=null;
                 s.isMoving=false;
                 s.walkBlend=0;
@@ -18513,10 +18512,11 @@ function createSoldierPartTemplates() {
                         s.isBraced=s.unitClass==='pikeman'||s.unitClass==='azap';
                     }
                 } else {
-                    const groups=new Map();
-                    for(const s of targets){if(!groups.has(s.groupId))groups.set(s.groupId,[]);groups.get(s.groupId).push(s);}
+                    const groups=this.formationGroups(targets);
                     const enemies=this.enemySoldiers.filter(s=>s.alive&&s.hp>0&&!s.isReserve);
-                    for(const members of groups.values()) {
+                    const plans=[];
+                    for(const g of groups) {
+                        const members=g.members;
                         const cx=members.reduce((v,s)=>v+s.position.x,0)/members.length;
                         const cz=members.reduce((v,s)=>v+s.position.z,0)/members.length;
                         let ax=cx,az=cz;
@@ -18527,15 +18527,12 @@ function createSoldierPartTemplates() {
                             const len=Math.hypot(dx,dz)||1;
                             ax+=14*(len===1&&dx===0&&dz===0?-1:dx/len);az+=14*dz/len;
                         }
-                        members.forEach((s,i)=>{
-                            const p=cmdKey==='retreat'?{x:s.position.x+ax-cx,z:s.position.z+az-cz}:(()=>{
-                                const o=this.computeSlotOffset(i,members.length,s.formation||'line',2.1);
-                                return {x:cx+o.dx,z:cz+o.dz};
-                            })();
-                            this.clearOrderMotion(s);s.currentOrder=cmdKey;
-                            this.setOrderDestination(s,this.clampOrderPoint(p.x,p.z));
-                        });
+                        const points=cmdKey==='retreat'?members.map(s=>({soldier:s,group:g,form:g.form,groupYaw:g.yaw,yaw:Math.atan2(ax-cx,az-cz),x:s.position.x+ax-cx,z:s.position.z+az-cz})):this.makeFormation(g,{x:cx,z:cz});
+                        const fitted=this.fitFormation(points);
+                        if(!fitted)return this.orderResult(false,'formation_no_space');
+                        plans.push(...fitted);
                     }
+                    for(const p of plans)this.applyFormationPoint(p,cmdKey);
                 }
                 this.audio.playOrderHorn();
                 this.syncLivingSoldiersToRenderer();
@@ -18696,32 +18693,11 @@ function createSoldierPartTemplates() {
                 if (!targets.length) return this.orderResult(false,'no_selection');
                 if (!this.validOrderPoint(targetX,targetZ)||!['move','attack_move'].includes(orderType))return this.orderResult(false,'invalid_ground',0,!!this.pendingOrder);
 
-                let cx = 0, cz = 0;
-                for (const s of targets) { cx += s.position.x; cz += s.position.z; }
-                cx /= targets.length;
-                cz /= targets.length;
-
-                const facingYaw = Math.atan2(targetX - cx, targetZ - cz);
-                const count = targets.length;
-                const cols = Math.max(3, Math.ceil(Math.sqrt(count * 2.5)));
-                const spacing = 1.95;
-
-                targets.forEach((s, i) => {
-                    const row = Math.floor(i / cols);
-                    const col = i % cols;
-                    const ox = (col - (cols - 1) * 0.5) * spacing;
-                    const oz = row * spacing;
-
-                    const cosY = Math.cos(facingYaw);
-                    const sinY = Math.sin(facingYaw);
-                    const rx = ox * cosY - oz * sinY;
-                    const rz = ox * sinY + oz * cosY;
-
-                    this.clearOrderMotion(s);
-                    this.setOrderDestination(s,this.clampOrderPoint(targetX+rx,targetZ+rz));
-                    s.facingYaw = facingYaw;
-                    s.currentOrder = orderType;
-                });
+                const groups=this.formationGroups(targets),center=this.formationCenter(targets);
+                const yaw=Math.hypot(targetX-center.x,targetZ-center.z)>0.01?Math.atan2(targetX-center.x,targetZ-center.z):groups[0].yaw;
+                const plan=this.packFormations(groups,{x:targetX,z:targetZ},yaw);
+                if(!plan)return this.orderResult(false,'formation_no_space',0,!!this.pendingOrder);
+                for(const p of plan)this.applyFormationPoint(p,orderType);
 
                 if (this.controller?.renderer?.movementManager) {
                     this.controller.renderer.movementManager.triggerMovePing(targetX, targetZ);
@@ -18948,6 +18924,8 @@ function createSoldierPartTemplates() {
                         s.isBraced = false;
                         s.currentOrder = 'hold';
                         s.firePolicy = 'fire_at_will';
+                        s.formation=FormationController.normalize(grp.formation);
+                        s.formationYaw=null;
                         s.attackGroupId = null;
                         s.targetWaypoints = [];
                         // İlk 150 asker aktif ön hat, 150'den sonrakiler yedek (reserve)
@@ -19131,6 +19109,8 @@ function createSoldierPartTemplates() {
                             s.walkBlend = 0.0;
                             s.isCharging = false;
                             if(s.targetPos){
+                                if(Number.isFinite(s.formationYaw))s.facingYaw=s.formationYaw;
+                                s.formationYaw=null;
                                 s.targetPos=null;s.targetWaypoints=[];
                                 if(s.side==='player'&&['move','attack_move','retreat','regroup'].includes(s.currentOrder))s.currentOrder='hold';
                             }
@@ -19228,10 +19208,11 @@ function createSoldierPartTemplates() {
                             targetAnchorZ += flankSign * 6.0;
                         }
 
+                        const aiSlots=FormationController.slots(gCount,isCavalry?'wedge':'line',isCavalry,Math.atan2(dirX,dirZ));
                         let idx = 0;
                         for (const s of grp.soldiers) {
                             if (!s.alive || s.isReserve) continue;
-                            const offset = this.computeSlotOffset(idx, gCount, isCavalry ? 'wedge' : 'line', 1.95);
+                            const offset = aiSlots[idx];
                             s.targetPos = {
                                 x: targetAnchorX + offset.dx,
                                 z: targetAnchorZ + offset.dz

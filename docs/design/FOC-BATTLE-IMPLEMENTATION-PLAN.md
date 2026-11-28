@@ -34,3 +34,10 @@ Chrome genişletilmiş grup seçimi 46171936889 başarılı; önceki model, perf
 
 ### IMP-03 — emir motoru, uygulama (doğrulama açık)
 Canlı emir dispatch, hedef bekleme/iptal, sektör ve seçim doğrulama, gerçek rakip grup takibi, hareket ve ateş politikasını ayırma, geri çekilme yönü ve sınırları, varış temizliği. A kamera ile çakıştığı için saldırı B; sonraki IMP-05/06 menü ve hedef sunumuna kadar geçici sağ tık hedefleme. Diziliş geometrisi IMP-04 kapsamı. Chrome ve regresyon testleri tamamlanmadan kapatılmaz.
+
+
+### IMP-03 doğrulama — kapalı
+Son Chrome/HUD 46172429283, WebGL 46172429331, sabit mesh 46172429318, 300 asker performans 46172429352 başarılı; bağımsız 22/22.
+
+### IMP-04 — diziliş motoru (doğrulama açık)
+Tek çalışma zamanı slot hesabı: canlı, ön izleme, AI; altı geometrik diziliş, farklı piyade/at aralığı, doğru dönüş ve merkezleme. Çoklu grup hedefinde ayrı bloklar, tam şekli koruyarak alan içine kaydırma veya reddetme. Mevcut harekette hedef merkezini koruma; saldırı/geri çekilmede şekil tercihi sonraki intikale ertelenir. İlk yerleşim mevcut sahne tasarımı bozulmasın diye korunur. F1–F6 canlı motor. Testler tamamlanmadan kapatılmaz.
