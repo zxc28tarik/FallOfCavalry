@@ -55,3 +55,10 @@ Chrome 46174555597, WebGL 46174555589, performans 46174555674, mesh 46174555560 
 
 ### IMP-06 — hedefleme (doğrulama açık)
 Saf hedef doğrulaması, gerçek slot planı ile aynı kabul yolu, canlı düşman screen-space seçim, geçici hedef ön izlemesi, geçersiz hedef nedeni, ESC/sol tık iptali, seçim/sektör/menü temizliği; hedef yokken emir dispatch yok. Zemin mevcut yatay hareket düzlemi ve sektör sınırı üzerinden; engebeli görsel arazi için gerçek mesh raycast ve engel navigasyonu henüz yok. Kalıcı ikon/çubuk yok; hedefleme dışında canvas gizli. Testler tamamlanmadan kapatılmaz.
+
+
+### IMP-06 doğrulama — kapalı
+Chrome 46175371049, WebGL 46175371104, performans 46175371118, mesh 46175371075 başarılı.
+
+### IMP-07–14 toplu uygulama — doğrulama açık
+IMP-07 gerçek dost grup/donanım/sağlık/emir ve kamera merkezi zemin hızı; IMP-08 isteğe bağlı dost haritası, kamera yönü, genişlet ve sadece kamera tıklaması; IMP-09 ortak simülasyon zamanı, görünmeyen sektör FX/ses kapısı, gerçek dost raporları, savunma/ilerleme planı ve manuel grup önceliği; IMP-10 gerçek emir/kayıp/plan olay geçmişi, birleştirme, kritik bildirim; IMP-11 üç sabit sektör arasında gerçek grup ataması, konum/yön/diziliş, ayrı taktik yedek, hazır doğrulama; IMP-12 tüm sektörlerin sonuçları, eşzamanlı eşik beraberliği, çekilme ve tek sonuç, kampanya bağlantısının olmadığı açık; IMP-13 ses/bildirim/metin boyutu ve yardım, kısayollar. IMP-14 ayrı izlenebilirlik matrisi: açık ve koşullu mekaniklere sahte tamamlanma verilmez. Mevcut üç sektör korunur, karakter komutası, görüş/keşif, erzak, moral, transfer, kampanya ve yeniden tuş ataması eksik; bu aşamalar tam kapanış değildir. Varsayılan yerleşim korunur; değişiklikte alan sınırı kontrolü var, grup çakışma doğrulaması ayrı açık. Aktif/pasif savaş performansı ve gerçek tarayıcı doğrulaması şart.
