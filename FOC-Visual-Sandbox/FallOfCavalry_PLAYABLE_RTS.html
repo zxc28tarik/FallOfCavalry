@@ -18337,7 +18337,7 @@ function createSoldierPartTemplates() {
             constructor(engine){
                 this.e=engine;this.page=null;this.draft=null;this.toastUntil=0;this.lastToastAt=0;this.lastRefresh=0;
                 this.settings=this.defaultSettings();
-                this.captureBinding=null;this.infoFilter='all';this.infoSector='active';this.typeSelectionOpen=false;this.typeSelectionValue='';this.mapZoom=1;this.mapLayer='none';this.deployFilter='all';
+                this.captureBinding=null;this.infoFilter='all';this.infoSector='active';this.typeSelectionOpen=false;this.typeSelectionValue='';this.mapZoom=1;this.mapLayer='none';this.deployFilter='all';this.controlGroupsOpen=false;
                 try{const saved=JSON.parse(localStorage.getItem('foc.settings.v1')||'null');if(saved){this.settings.sound=saved.sound!==false;this.settings.notices=saved.notices!==false;this.settings.textScale=[1,1.15,1.3].includes(saved.textScale)?saved.textScale:1;this.settings.cameraScale=[.7,1,1.4].includes(saved.cameraScale)?saved.cameraScale:1;this.settings.bindings=this.sanitizeBindings(saved.bindings);}}catch{}
             }
             static bindingDefinitions(){
@@ -18443,6 +18443,7 @@ function createSoldierPartTemplates() {
                 if(!force&&body.contains(document.activeElement)&&['INPUT','SELECT','BUTTON','SUMMARY'].includes(document.activeElement.tagName)&&this.page!=='map')return;
                 const oldType=body.querySelector('#focTypeSelection');
                 if(oldType){this.typeSelectionOpen=oldType.open;this.typeSelectionValue=oldType.querySelector('select')?.value||'';}
+                const oldGroups=body.querySelector('#focControlGroups');if(oldGroups)this.controlGroupsOpen=oldGroups.open;
                 body.replaceChildren();
                 this.el('focUtilityTitle').textContent=({info:'Birlik ve arazi',map:'Taktik harita',strategy:'Genel komuta',events:'Savaş olayları',settings:'Ayarlar ve yardım'})[this.page];
                 this[({info:'showInfo',map:'showMap',strategy:'showStrategy',events:'showEvents',settings:'showSettings'})[this.page]](body);
@@ -18482,9 +18483,9 @@ function createSoldierPartTemplates() {
                 const e=this.e,sector=e.activeSector,selected=e.orderTargets(),groups=e.formationGroups(selected);
                 const shared=(arr)=>[...new Set(arr)].join(' / ')||'Bilinmiyor';
                 if(groups.length)this.button(body,'Seçili emirleri haritada göster',()=>{this.open('map');this.mapLayer='orders';this.refresh(true);});
-                if(groups.length>1){const locked=e.isLayoutLocked(selected);this.button(body,locked?'Ortak düzen kilidini çöz':'Ortak düzeni kilitle',()=>{e.toggleLayoutLock();this.refresh(true);});this.node('p','Kilitli seçim hareket ederken grupların mevcut göreli konumu korunur.',body);}
+                if(groups.length>1){const locked=e.isLayoutLocked(selected);this.button(body,locked?'Ortak düzen kilidini çöz':'Ortak düzeni kilitle',()=>{e.toggleLayoutLock();this.refresh(true);});this.node('p','Kilitli seçimde hareket hedefleri mevcut göreli konumu korur; düz intikal ortak tempodadır. Çatışma ve fizik düzeni bozabilir.',body);}
                 const sm=e.controller.renderer?.selectionManager;
-                if(sm){const controls=this.node('details',null,body);this.node('summary','Geçici kontrol grupları',controls);for(let n=1;n<=9;n++){const row=this.node('p',n+' · '+(sm.controlGroups.get(n)?.size||0)+' grup ',controls);if(selected.length)this.button(row,'Kaydet',()=>{sm.assignControlGroup(n);this.refresh(true);});if(sm.controlGroups.has(n)){this.button(row,'Seç',()=>{sm.recallControlGroup(n);this.refresh(true);});this.button(row,'Çöz',()=>{sm.removeControlGroup(n);this.refresh(true);});}}}
+                if(sm){const controls=this.node('details',null,body);controls.id='focControlGroups';controls.open=this.controlGroupsOpen;this.node('summary','Geçici kontrol grupları',controls);for(let n=1;n<=9;n++){const row=this.node('p',n+' · '+(sm.controlGroups.get(n)?.size||0)+' grup ',controls);if(selected.length)this.button(row,'Kaydet',()=>{sm.assignControlGroup(n);this.refresh(true);});if(sm.controlGroups.has(n)){this.button(row,'Seç',()=>{sm.recallControlGroup(n);this.refresh(true);});this.button(row,'Çöz',()=>{sm.removeControlGroup(n);this.refresh(true);});}}}
                 if(!groups.length)this.node('p','Birlik seçilmedi.',body);
                 const types=this.selectedTypeOptions();
                 if(types.length){
@@ -19864,11 +19865,12 @@ function createSoldierPartTemplates() {
                         }
 
                         const aiSlots=FormationController.slots(gCount,isCavalry?'wedge':'line',isCavalry,Math.atan2(dirX,dirZ));
+                        const points=this.fitFormation(aiSlots.map(offset=>({x:targetAnchorX+offset.dx,z:targetAnchorZ+offset.dz})));
                         let idx = 0;
                         for (const s of grp.soldiers) {
                             if (!s.alive || s.isReserve) continue;
                             const offset = aiSlots[idx];
-                            s.targetPos = this.clampOrderPoint(targetAnchorX+offset.dx,targetAnchorZ+offset.dz);
+                            s.targetPos = points?{x:points[idx].x,z:points[idx].z}:this.clampOrderPoint(targetAnchorX+offset.dx,targetAnchorZ+offset.dz);
                             if (isCavalry && dist < 18.0) {
                                 s.isCharging = true;
                             }
