@@ -277,6 +277,11 @@ try {
   const map=page.locator('#focTacticalMap');
   check('IMP-08 map visible on demand',await map.isVisible());
   check('KISS battle goal uses actual threshold',await page.locator('#focUtilityBody').textContent().then(t=>t.includes('yedekler dahil')&&t.includes('10 veya altına')));
+  await page.locator('#focUtilityBody select').nth(0).selectOption('2');
+  check('KISS map zoom bounds',await page.evaluate(()=>{const u=window.focBattleEngine.utilities,b=u.mapBounds(),full=u.e.orderBounds();return Math.abs((b.maxX-b.minX)*2-(full.maxX-full.minX))<.001;}));
+  await page.locator('#focUtilityBody select').nth(1).selectOption('orders');
+  check('KISS command overlay enabled',await page.evaluate(()=>window.focBattleEngine.utilities.mapLayer==='orders'));
+  await page.locator('#focUtilityBody select').nth(0).selectOption('1');
   const beforeMap=await page.evaluate(()=>JSON.stringify(window.focBattleEngine.orderTargets().map(s=>[s.currentOrder,s.targetPos])));
   await map.click({position:{x:30,y:30}});
   await map.click({button:'right',position:{x:40,y:40}});
@@ -312,6 +317,9 @@ try {
   check('KISS group totals equal sector totals',await page.evaluate(()=>window.focBattleEngine.result.sectors.every(s=>s.groups.reduce((n,g)=>n+g.alive,0)===s.player&&s.groups.reduce((n,g)=>n+g.total,0)===s.playerTotal)));
   await page.locator('#btnReturnToMenu').click();
   check('IMP-11 deployment available',await page.locator('#focDeployment .foc-deploy-row').count()===6);
+  await page.locator('#focDeployment > label select').selectOption('foot');
+  check('KISS deployment filter preserves draft',await page.evaluate(()=>{const u=window.focBattleEngine.utilities;return u.draft.length===6&&document.querySelectorAll('#focDeployment .foc-deploy-row').length===u.draft.filter(g=>g.mount==='foot').length;}));
+  await page.locator('#focDeployment > label select').selectOption('all');
   await page.locator('#btnStartBattleMain').click();
   await page.locator('#btnPauseBattle').click();
   await page.locator('#focSettingsBtn').click();
@@ -319,7 +327,10 @@ try {
   await page.evaluate(()=>{const c=window.focBattleEngine.controller.renderer.cameraController;c.desired.yaw=1.5;c.desired.pitch=.6;window.__focCameraBefore={x:c.desired.targetX,z:c.desired.targetZ,d:c.desired.distance};});
   await page.getByRole('button',{name:'Kamera yönünü sıfırla',exact:true}).click();
   check('KISS 13.07 reset orientation only',await page.evaluate(()=>{const c=window.focBattleEngine.controller.renderer.cameraController,d=c.desired,p=window.__focCameraBefore;delete window.__focCameraBefore;return d.yaw===0&&d.pitch===.88&&d.targetX===p.x&&d.targetZ===p.z&&d.distance===p.d;}));
+  await page.getByRole('button',{name:'Sinematik görünüm (Esc ile geri dön)',exact:true}).click();
+  check('KISS cinematic hides HUD',!(await page.locator('#rtsBattleHUD').isVisible()));
   await page.keyboard.press('Escape');
+  check('KISS cinematic Escape restores HUD',await page.locator('#rtsBattleHUD').isVisible());
   check('IMP-13 Escape closes utility',!(await page.locator('#focUtility').isVisible()));
   const rebind=await page.evaluate(()=>{
     const b=window.focBattleEngine,u=b.utilities;
