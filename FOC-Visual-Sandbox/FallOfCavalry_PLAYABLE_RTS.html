@@ -18337,7 +18337,7 @@ function createSoldierPartTemplates() {
             constructor(engine){
                 this.e=engine;this.page=null;this.draft=null;this.toastUntil=0;this.lastToastAt=0;this.lastRefresh=0;
                 this.settings=this.defaultSettings();
-                this.captureBinding=null;this.infoFilter='all';this.infoSector='active';this.typeSelectionOpen=false;this.typeSelectionValue='';this.mapZoom=1;this.mapLayer='none';this.deployFilter='all';this.controlGroupsOpen=false;this.tacticalOptionsOpen=false;
+                this.captureBinding=null;this.infoFilter='all';this.infoSector='active';this.typeSelectionOpen=false;this.typeSelectionValue='';this.mapZoom=1;this.mapLayer='none';this.deployFilter='all';this.controlGroupsOpen=false;this.tacticalOptionsOpen=false;this.inspectedTerrain=null;
                 try{const saved=JSON.parse(localStorage.getItem('foc.settings.v1')||'null');if(saved){this.settings.sound=saved.sound!==false;this.settings.notices=saved.notices!==false;this.settings.contextDetails=saved.contextDetails!==false;this.settings.textScale=[1,1.15,1.3].includes(saved.textScale)?saved.textScale:1;this.settings.cameraScale=[.7,1,1.4].includes(saved.cameraScale)?saved.cameraScale:1;this.settings.bindings=this.sanitizeBindings(saved.bindings);}}catch{}
             }
             static bindingDefinitions(){
@@ -18569,7 +18569,7 @@ function createSoldierPartTemplates() {
                 const canvas=this.node('canvas',null,body);canvas.id='focTacticalMap';canvas.width=500;canvas.height=500;canvas.tabIndex=0;canvas.setAttribute('aria-label','Dost birlik haritası; tıklama kamerayı taşır');
                 canvas.addEventListener('click',ev=>{const r=canvas.getBoundingClientRect(),b=this.mapBounds();this.focus({x:b.minX+(ev.clientX-r.left)/r.width*(b.maxX-b.minX),z:b.minZ+(ev.clientY-r.top)/r.height*(b.maxZ-b.minZ)});});
                 canvas.addEventListener('contextmenu',ev=>ev.preventDefault());
-                const terrain=this.node('p','Haritada konum seçerek araziyi incele.',body);canvas.addEventListener('click',ev=>{const r=canvas.getBoundingClientRect(),b=this.mapBounds();const x=b.minX+(ev.clientX-r.left)/r.width*(b.maxX-b.minX),z=b.minZ+(ev.clientY-r.top)/r.height*(b.maxZ-b.minZ);terrain.textContent=this.e.terrainDescription(x,z);});
+                const terrain=this.node('p',this.inspectedTerrain?.sector===this.e.activeSector?.sectorId?this.e.terrainDescription(this.inspectedTerrain.x,this.inspectedTerrain.z):'Haritada konum seçerek araziyi incele.',body);canvas.addEventListener('click',ev=>{const r=canvas.getBoundingClientRect(),b=this.mapBounds();const x=b.minX+(ev.clientX-r.left)/r.width*(b.maxX-b.minX),z=b.minZ+(ev.clientY-r.top)/r.height*(b.maxZ-b.minZ);this.inspectedTerrain={sector:this.e.activeSector?.sectorId,x,z};terrain.textContent=this.e.terrainDescription(x,z);});
                 this.node('p','Dost gruplar ve kamera yönü. Rakip keşif verisi yok; gizli rakip konumları gösterilmez. Harita emir vermez.',body);
                 this.node('p','Kesikli çizgi: hedef doğrultusu, hesaplanmış rota değil. Menzil: temel silah değeri, görüş/engel garantisi değil. Arazi: yol +%20, engebe −%15.',body);
                 this.node('p',RTSBattleEngine.battleGoalText(),body);this.drawMap();
@@ -18986,9 +18986,9 @@ function createSoldierPartTemplates() {
             }
 
             setMovementTempo(tempo){if(!['normal','walk','run'].includes(tempo))return false;const targets=this.orderTargets();if(!targets.length)return false;this.markManual(targets);for(const g of this.formationGroups(targets)){if(g.group)g.group.tempo=tempo;for(const u of g.members)u.movementTempo=tempo;}return true;}
-            clearQueuedMoves(targets){for(const g of this.formationGroups(targets))if(g.group)g.group.orderQueue=[];}
+            clearQueuedMoves(targets){for(const g of this.formationGroups(targets))if(g.group){g.group.orderQueue=[];g.group.holdPolicy='balanced';}}
             setHoldPolicy(policy){if(!['balanced','limited','aggressive','area'].includes(policy))return false;const targets=this.orderTargets();if(!targets.length)return false;const result=this.applyOrderToSelected('hold');if(!result.ok)return false;for(const g of this.formationGroups(targets)){if(g.group)g.group.holdPolicy=policy;for(const u of g.members){u.holdPolicy=policy;u.holdAnchor={x:u.position.x,z:u.position.z};}}return true;}
-            shortStep(distance){const targets=this.orderTargets(),groups=this.formationGroups(targets);if(!targets.length)return this.orderResult(false,'no_selection');if(![2,-2].includes(distance))return this.orderResult(false,'invalid_ground');const points=[];for(const g of groups){for(const u of g.members){const x=u.position.x+Math.sin(g.yaw)*distance,z=u.position.z+Math.cos(g.yaw)*distance;if(!this.validOrderPoint(x,z))return this.orderResult(false,'invalid_ground');points.push({soldier:u,group:g,form:g.form,x,z,yaw:u.facingYaw,groupYaw:g.yaw});}}return this.commitGroundPlan({ok:true,points,center:this.formationCenter(targets),locked:true},'move');}
+            shortStep(distance){const targets=this.orderTargets(),groups=this.formationGroups(targets);if(!targets.length)return this.orderResult(false,'no_selection');if(![2,-2].includes(distance))return this.orderResult(false,'invalid_ground');const points=[];for(const g of groups){for(const u of g.members){const x=u.position.x+Math.sin(g.yaw)*distance,z=u.position.z+Math.cos(g.yaw)*distance;if(!this.validOrderPoint(x,z))return this.orderResult(false,'invalid_ground');points.push({soldier:u,group:g,form:g.form,x,z,yaw:u.facingYaw,groupYaw:g.yaw});}}return this.commitGroundPlan({ok:true,points,center:{x:points.reduce((n,p)=>n+p.x,0)/points.length,z:points.reduce((n,p)=>n+p.z,0)/points.length},locked:true},'move');}
             applyOrderToSelected(cmdKey, cmdName) {
                 const targets=this.orderTargets();
                 if(!targets.length)return this.orderResult(false,'no_selection');
@@ -19008,6 +19008,7 @@ function createSoldierPartTemplates() {
                     }
                 } else if(cmdKey==='hold') {
                     this.markManual(targets);this.clearQueuedMoves(targets);this.pendingOrder=null;
+                    for(const g of this.formationGroups(targets))if(g.group)g.group.holdPolicy='balanced';
                     for(const s of targets) {
                         this.clearOrderMotion(s);s.holdPolicy='balanced';s.holdAnchor={x:s.position.x,z:s.position.z};
                         s.currentOrder='hold';
@@ -19099,7 +19100,7 @@ function createSoldierPartTemplates() {
             }
             removeQueuedMove(id,index){const g=this.activeSector?.playerGroups.find(g=>g.id===id);if(!g||!Number.isInteger(index)||index<0||index>=g.orderQueue?.length)return false;g.orderQueue.splice(index,1);return true;}
             commitQueuedMove(plan){const targets=this.orderTargets(),groups=this.formationGroups(targets),g=groups[0]?.group;if(!plan.ok||groups.length!==1||!g||(g.orderQueue?.length||0)>=8)return this.orderResult(false,'queue_unavailable');g.orderQueue??=[];g.orderQueue.push({x:plan.requested.x,z:plan.requested.z});this.markManual(targets);this.pendingOrder=null;this.audio.playMoveConfirm();return this.orderResult(true,'accepted',targets.length);}
-            dispatchQueuedMoves(sector){for(const g of sector.playerGroups){if(!g.orderQueue?.length)continue;const members=g.soldiers.filter(u=>u.alive&&u.hp>0&&!u.isReserve);if(!members.length||members.some(u=>u.targetPos||u.currentOrder!=='hold'))continue;const q=g.orderQueue[0],group=this.formationGroups(members)[0],center=this.formationCenter(members),yaw=Math.hypot(q.x-center.x,q.z-center.z)>.01?Math.atan2(q.x-center.x,q.z-center.z):group.yaw;const points=this.fitFormation(this.makeFormation(group,q,group.form,yaw));g.orderQueue.shift();if(!points){this.addEvent('reject',g.id+': sıradaki hareket için alan yok',sector.sectorId,'important');continue;}for(const p of points)this.applyFormationPoint(p,'move');}}
+            dispatchQueuedMoves(sector){for(const g of sector.playerGroups){if(!g.orderQueue?.length)continue;const members=g.soldiers.filter(u=>u.alive&&u.hp>0&&!u.isReserve);if(!members.length||members.some(u=>u.targetPos||u.currentOrder!=='hold'))continue;const q=g.orderQueue[0],group=this.formationGroups(members)[0],center=this.formationCenter(members),yaw=Math.hypot(q.x-center.x,q.z-center.z)>.01?Math.atan2(q.x-center.x,q.z-center.z):group.yaw;const points=this.fitFormation(this.makeFormation(group,q,group.form,yaw));g.orderQueue.shift();if(!points){this.addEvent('reject',g.id+': sıradaki hareket için alan yok',sector.sectorId,'important');continue;}g.holdPolicy='balanced';for(const p of points)this.applyFormationPoint(p,'move');}}
             evaluateOrderTarget(x,z,enemyId=null) {
                 const p=this.pendingOrder,targets=this.orderTargets();
                 if(!p)return {ok:false,reason:'no_pending_order'};
