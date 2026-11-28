@@ -1253,7 +1253,7 @@
             <h1 class="pre-battle-title">FALL OF CAVALRY — 1650</h1>
             <p class="pre-battle-sub">Tarihsel Gerçek Zamanlı Taktiksel Meydan Muharebesi (3D RTS)</p>
 
-            <p>Osmanlı ve müttefik orduları — üç sektörlü deneme muharebesi. Zafer: karşı tarafın tüm sektörlerde savaşabilecek toplam mevcudu 10 veya altına iner. İki taraf aynı anda bu eşiğe inerse beraberlik.</p>
+            <p>Osmanlı ve müttefik orduları — üç sektörlü deneme muharebesi. <span id="focBattleGoal"></span></p>
             <p>Rakip keşif raporu: mevcut değil.</p>
             <div id="focDeployment"></div>
             <p id="focDeployStatus" role="status"></p>
@@ -18427,10 +18427,51 @@ function createSoldierPartTemplates() {
                 this.el('focUtilityTitle').textContent=({info:'Birlik ve arazi',map:'Taktik harita',strategy:'Genel komuta',events:'Savaş olayları',settings:'Ayarlar ve yardım'})[this.page];
                 this[({info:'showInfo',map:'showMap',strategy:'showStrategy',events:'showEvents',settings:'showSettings'})[this.page]](body);
             }
+            selectedTypeOptions(){
+                const e=this.e,sm=e.controller.renderer?.selectionManager;
+                if(!sm||e.gameState!=='IN_BATTLE')return [];
+                const ctx=sm.context(),types=new Map();
+                for(const id of sm.selectedGroupIds){
+                    for(const u of ctx.groups.get(id)||[]){
+                        if(u.unitClass&&!types.has(u.unitClass))types.set(u.unitClass,u.unitClass);
+                    }
+                }
+                return [...types.keys()].sort();
+            }
+            selectByType(type,visible=false){
+                const e=this.e,r=e.controller.renderer,sm=r?.selectionManager;
+                if(!sm||e.gameState!=='IN_BATTLE'||!type||!this.selectedTypeOptions().includes(type))return false;
+                const ctx=sm.context(),ids=new Set();
+                if(visible){
+                    const w=r.mount?.clientWidth,h=r.mount?.clientHeight,cam=r.cameraController?.current;
+                    if(!w||!h||!cam)return false;
+                    for(const rec of ctx.eligible.values()){
+                        const members=ctx.groups.get(rec.groupId)||[];
+                        if(!members.some(u=>u.unitClass===type))continue;
+                        const p=projectWorldToScreen(rec.x,rec.y,rec.z,cam,w/h,w,h);
+                        if(p&&p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h)ids.add(rec.groupId);
+                    }
+                }else{
+                    for(const id of sm.selectedGroupIds)if((ctx.groups.get(id)||[]).some(u=>u.unitClass===type))ids.add(id);
+                }
+                if(!ids.size)return false;
+                if(e.pendingOrder)e.cancelOrderTarget();
+                sm.clear();for(const id of ids)sm.selectedGroupIds.add(id);sm.refresh(ctx);e.hud.render();return true;
+            }
             showInfo(body){
                 const e=this.e,sector=e.activeSector,selected=e.orderTargets(),groups=e.formationGroups(selected);
                 const shared=(arr)=>[...new Set(arr)].join(' / ')||'Bilinmiyor';
                 if(!groups.length)this.node('p','Birlik seçilmedi.',body);
+                const types=this.selectedTypeOptions();
+                if(types.length){
+                    const controls=this.node('details',null,body);this.node('summary','Seçimi türe göre düzenle',controls);
+                    const type=this.select(controls,types.map(t=>[t,t]),types[0],()=>{});type.setAttribute('aria-label','Seçim birlik türü');
+                    const status=this.node('span','',controls);status.setAttribute('role','status');
+                    const choose=visible=>{if(this.selectByType(type.value,visible))this.refresh(true);else status.textContent=' Uygun grup yok; seçim korundu.';};
+                    if(types.length>1)this.button(controls,'Seçimde yalnız bu tür',()=>choose(false));
+                    this.button(controls,'Ekrandaki aynı tür gruplar',()=>choose(true));
+                    this.node('p','Seçim asker değil, bütün grup üzerinden yapılır.',controls);
+                }
                 for(const g of groups){
                     const all=g.group?.soldiers||g.members,alive=all.filter(u=>u.alive&&u.hp>0),props=g.members.map(u=>e.getWeaponProperties(u));
                     this.node('h3',g.group?.name===g.id?g.id:g.group?.name||g.id,body);
@@ -18473,7 +18514,8 @@ function createSoldierPartTemplates() {
                 const canvas=this.node('canvas',null,body);canvas.id='focTacticalMap';canvas.width=500;canvas.height=500;canvas.tabIndex=0;canvas.setAttribute('aria-label','Dost birlik haritası; tıklama kamerayı taşır');
                 canvas.addEventListener('click',ev=>{const r=canvas.getBoundingClientRect(),b=this.e.orderBounds();this.focus({x:b.minX+(ev.clientX-r.left)/r.width*(b.maxX-b.minX),z:b.minZ+(ev.clientY-r.top)/r.height*(b.maxZ-b.minZ)});});
                 canvas.addEventListener('contextmenu',ev=>ev.preventDefault());
-                this.node('p','Dost gruplar ve kamera yönü. Rakip keşif verisi yok; gizli rakip konumları gösterilmez. Harita emir vermez.',body);this.drawMap();
+                this.node('p','Dost gruplar ve kamera yönü. Rakip keşif verisi yok; gizli rakip konumları gösterilmez. Harita emir vermez.',body);
+                this.node('p',RTSBattleEngine.battleGoalText(),body);this.drawMap();
             }
             drawMap(){
                 const canvas=this.el('focTacticalMap');if(!canvas)return;
@@ -18544,6 +18586,7 @@ function createSoldierPartTemplates() {
             deployStatus(text){const el=this.el('focDeployStatus');if(el)el.textContent=text}
             renderDeployment(){
                 if(!this.draft)this.draft=this.defaults();
+                const goal=this.el('focBattleGoal');if(goal)goal.textContent=RTSBattleEngine.battleGoalText();
                 const box=this.el('focDeployment');if(!box)return;
                 box.replaceChildren();
                 this.node('p','Dost gruplar — sektör, başlangıç X/Z, diziliş ve taktik yedek. Mevcut düzen varsayılan.',box);
@@ -18598,6 +18641,8 @@ function createSoldierPartTemplates() {
         }
 
         class RTSBattleEngine {
+            static OUTCOME_THRESHOLD=10;
+            static battleGoalText(){const n=this.OUTCOME_THRESHOLD;return 'Zafer: karşı tarafın tüm sektörlerdeki toplam yaşayan askeri (yedekler dahil) '+n+' veya altına iner. İki taraf aynı sonuç kontrolünde bu eşiğe inerse beraberlik.';}
             constructor(previewController) {
                 this.controller = previewController;
                 this.audio = new RTSAudioEngine();
@@ -19910,7 +19955,8 @@ function createSoldierPartTemplates() {
             checkBattleOutcome() {
                 if(this.gameState!=='IN_BATTLE'||this.result)return false;
                 this.aggregateBattleStats();
-                const p=this.stats.playerAlive<=10,e=this.stats.enemyAlive<=10;
+                const threshold=RTSBattleEngine.OUTCOME_THRESHOLD;
+                const p=this.stats.playerAlive<=threshold,e=this.stats.enemyAlive<=threshold;
                 if(!p&&!e)return false;
                 return this.finishBattle(p&&e?'draw':e?'player':'enemy','Tüm sektörlerin toplam mevcudu sonuç eşiğine ulaştı.');
             }
@@ -19922,7 +19968,8 @@ function createSoldierPartTemplates() {
                 this.result={winner,reason,duration:this.battleTime,stats:{...this.stats},sectors:this.controller.sectorManager.sectors.map(s=>({
                     label:s.label,player:s.playerGroups.reduce((n,g)=>n+g.soldiers.filter(u=>u.alive&&u.hp>0).length,0),
                     enemy:s.enemyGroups.reduce((n,g)=>n+g.soldiers.filter(u=>u.alive&&u.hp>0).length,0),
-                    playerTotal:s.playerGroups.reduce((n,g)=>n+g.soldiers.length,0),enemyTotal:s.enemyGroups.reduce((n,g)=>n+g.soldiers.length,0)
+                    playerTotal:s.playerGroups.reduce((n,g)=>n+g.soldiers.length,0),enemyTotal:s.enemyGroups.reduce((n,g)=>n+g.soldiers.length,0),
+                    groups:s.playerGroups.map(g=>({id:g.id,name:g.name||g.id,total:g.soldiers.length,alive:g.soldiers.filter(u=>u.alive&&u.hp>0).length}))
                 }))};
                 if(winner==='player')this.audio.playVictory();
                 this.showPostBattleScreen();return true;
@@ -19941,7 +19988,14 @@ function createSoldierPartTemplates() {
                 set('postBattlePlayerLosses',r.stats.playerLosses+' kayıp');
                 set('postBattleEnemyLosses',r.stats.enemyLosses+' / '+r.stats.initialEnemy);
                 const box=document.getElementById('focResultSectors');box.replaceChildren();
-                for(const s of r.sectors){const line=document.createElement('p');line.textContent=s.label+' — Dost '+s.player+'/'+s.playerTotal+' · Rakip '+s.enemy+'/'+s.enemyTotal;box.append(line);}
+                const details=document.createElement('details'),summary=document.createElement('summary');
+                summary.textContent='Sektör ve dost birlik ayrıntıları';details.append(summary);box.append(details);
+                for(const s of r.sectors){
+                    const line=document.createElement('p');line.textContent=s.label+' — Dost '+s.player+'/'+s.playerTotal+' · Rakip '+s.enemy+'/'+s.enemyTotal;details.append(line);
+                    const list=document.createElement('ul');
+                    for(const g of s.groups){const li=document.createElement('li');li.textContent=g.name+' · kalan '+g.alive+'/'+g.total+' · kayıp '+(g.total-g.alive);list.append(li);}
+                    if(list.childElementCount)details.append(list);
+                }
             }
         }
 
