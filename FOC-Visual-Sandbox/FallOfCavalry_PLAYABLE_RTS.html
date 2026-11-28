@@ -11467,6 +11467,7 @@ function createSoldierPartTemplates() {
                 return true;
             }
 
+            removeControlGroup(num){this.context();return this.controlGroups.delete(num);}
             recallControlGroup(num, isShift = false) {
                 const ctx = this.context();
                 const saved = this.controlGroups.get(num);
@@ -18481,6 +18482,9 @@ function createSoldierPartTemplates() {
                 const e=this.e,sector=e.activeSector,selected=e.orderTargets(),groups=e.formationGroups(selected);
                 const shared=(arr)=>[...new Set(arr)].join(' / ')||'Bilinmiyor';
                 if(groups.length)this.button(body,'Seçili emirleri haritada göster',()=>{this.open('map');this.mapLayer='orders';this.refresh(true);});
+                if(groups.length>1){const locked=e.isLayoutLocked(selected);this.button(body,locked?'Ortak düzen kilidini çöz':'Ortak düzeni kilitle',()=>{e.toggleLayoutLock();this.refresh(true);});this.node('p','Kilitli seçim hareket ederken grupların mevcut göreli konumu korunur.',body);}
+                const sm=e.controller.renderer?.selectionManager;
+                if(sm){const controls=this.node('details',null,body);this.node('summary','Geçici kontrol grupları',controls);for(let n=1;n<=9;n++){const row=this.node('p',n+' · '+(sm.controlGroups.get(n)?.size||0)+' grup ',controls);if(selected.length)this.button(row,'Kaydet',()=>{sm.assignControlGroup(n);this.refresh(true);});if(sm.controlGroups.has(n)){this.button(row,'Seç',()=>{sm.recallControlGroup(n);this.refresh(true);});this.button(row,'Çöz',()=>{sm.removeControlGroup(n);this.refresh(true);});}}}
                 if(!groups.length)this.node('p','Birlik seçilmedi.',body);
                 const types=this.selectedTypeOptions();
                 if(types.length){
@@ -18506,7 +18510,7 @@ function createSoldierPartTemplates() {
                     if(ranged.length){const ready=ranged.filter(u=>(u.timeSinceLastAttack||0)>=e.getWeaponProperties(u).cooldown).length;this.node('p','Saldırı bekleme süresi dolan: '+ready+'/'+ranged.length+' (mühimmat sayısı değil)',body);
                         const reasons=new Map();for(const u of ranged){const reason=e.fireReadiness(u);reasons.set(reason,(reasons.get(reason)||0)+1);}this.node('p','Ateş durumu: '+[...reasons].map(([k,v])=>k+' '+v).join(' · '),body);}
                     this.node('p','Anlık hareket arazisi: '+shared(g.members.map(u=>e.getTerrainSpeedModifier(u.position.x,u.position.z).toFixed(2)+'×')),body);
-                    this.node('p','Hareket: '+g.members.filter(u=>u.isMoving).length+'/'+g.members.length+' · hücum: '+g.members.filter(u=>u.isCharging).length+' · hareket hızı: '+shared(g.members.map(u=>(u.isMoving?e.movementSpeed(u).toFixed(1):'0')+' m/sn')),body);
+                    this.node('p','Hareket: '+g.members.filter(u=>u.isMoving).length+'/'+g.members.length+' · hücum: '+g.members.filter(u=>u.isCharging).length+' · hareket hızı: '+shared(g.members.map(u=>(u.isMoving?(u.actualMovementSpeed??e.movementSpeed(u)).toFixed(1):'0')+' m/sn')),body);
                 }
                 this.node('h3','Saha birlikleri',body);
                 const filter=this.node('label','Tür ',body);
@@ -18904,7 +18908,7 @@ function createSoldierPartTemplates() {
             }
 
             orderBounds() {
-                return this.controller?.renderer?.derivedSummary?.bounds || DEFAULT_SECTOR_BOUNDS;
+                return (this.simulationSector||this.activeSector)?.battleBounds || this.controller?.renderer?.derivedSummary?.bounds || DEFAULT_SECTOR_BOUNDS;
             }
 
             validOrderPoint(x,z) {
@@ -18935,6 +18939,7 @@ function createSoldierPartTemplates() {
             clearOrderMotion(s) {
                 s.targetPos=null;
                 s.targetWaypoints=[];
+                s.moveCohort=null;
                 s.formationYaw=null;
                 s.attackGroupId=null;
                 s.isMoving=false;
@@ -19017,14 +19022,21 @@ function createSoldierPartTemplates() {
             }
 
             // IMP-06: pure validation and geometry; previews never issue orders.
+            isLayoutLocked(targets){const key=this.selectionSignature(targets);return !!this.activeSector?.layoutLocks?.has(key);}
+            toggleLayoutLock(){const targets=this.orderTargets(),sector=this.activeSector;if(!sector||new Set(targets.map(u=>u.groupId)).size<2)return false;const key=this.selectionSignature(targets);sector.layoutLocks??=new Set();if(sector.layoutLocks.has(key)){sector.layoutLocks.delete(key);return false;}sector.layoutLocks.add(key);return true;}
+            planLockedLayout(groups,anchor,center){
+                const points=groups.flatMap(g=>g.members.map(u=>({soldier:u,group:g,form:g.form,x:u.position.x+anchor.x-center.x,z:u.position.z+anchor.z-center.z,yaw:Number.isFinite(u.facingYaw)?u.facingYaw:g.yaw,groupYaw:g.yaw})));
+                return this.fitFormation(points);
+            }
             planGroundOrder(x,z,targets=this.orderTargets()) {
                 if(!targets.length)return {ok:false,reason:'no_selection'};
                 if(!this.validOrderPoint(x,z))return {ok:false,reason:'invalid_ground'};
                 const groups=this.formationGroups(targets),center=this.formationCenter(targets);
                 const yaw=Math.hypot(x-center.x,z-center.z)>0.01?Math.atan2(x-center.x,z-center.z):groups[0].yaw;
-                const points=this.packFormations(groups,{x,z},yaw);
+                const locked=groups.length>1&&this.isLayoutLocked(targets);
+                const points=locked?this.planLockedLayout(groups,{x,z},center):this.packFormations(groups,{x,z},yaw);
                 if(!points)return {ok:false,reason:'formation_no_space'};
-                return {ok:true,reason:'accepted',points,center:{x:points.reduce((a,p)=>a+p.x,0)/points.length,z:points.reduce((a,p)=>a+p.z,0)/points.length}};
+                return {ok:true,reason:'accepted',points,locked,center:{x:points.reduce((a,p)=>a+p.x,0)/points.length,z:points.reduce((a,p)=>a+p.z,0)/points.length}};
             }
 
             planFacing(x,z,targets=this.orderTargets()) {
@@ -19321,7 +19333,8 @@ function createSoldierPartTemplates() {
 
             commitGroundPlan(plan,orderType) {
                 this.markManual(plan.points.map(p=>p.soldier));
-                for(const p of plan.points)this.applyFormationPoint(p,orderType);
+                const cohort=plan.locked?{}:null;
+                for(const p of plan.points){this.applyFormationPoint(p,orderType);p.soldier.moveCohort=cohort;}
                 this.controller?.renderer?.movementManager?.triggerMovePing(plan.center.x,plan.center.z);
                 this.pendingOrder=null;
                 this.audio.playMoveConfirm();
@@ -19500,12 +19513,14 @@ function createSoldierPartTemplates() {
                 const sm=this.controller.sectorManager;
                 if(!sm)return;
                 for(const sector of sm.sectors){
-                    sector.plan='manual';sector.manualGroups=new Set();sector.report=null;
+                    sector.plan='manual';sector.manualGroups=new Set();sector.layoutLocks=new Set();sector.report=null;
+                    const initial=sector.getAllSoldiers(),derived=deriveSectorViewBounds({soldiers:initial}).bounds;
+                    sector.battleBounds={minX:Math.min(DEFAULT_SECTOR_BOUNDS.minX,derived.minX,...initial.map(u=>u.position.x)),maxX:Math.max(DEFAULT_SECTOR_BOUNDS.maxX,derived.maxX,...initial.map(u=>u.position.x)),minZ:Math.min(DEFAULT_SECTOR_BOUNDS.minZ,derived.minZ,...initial.map(u=>u.position.z)),maxZ:Math.max(DEFAULT_SECTOR_BOUNDS.maxZ,derived.maxZ,...initial.map(u=>u.position.z))};
                     for(const [side,groups] of [['player',sector.playerGroups],['enemy',sector.enemyGroups]]){
                         let active=0;
                         for(const grp of groups)for(const s of grp.soldiers){
                             s.hp=s.maxHp||100;s.alive=true;s.state='ready';s.isCombatActing=false;
-                            s.timeSinceLastAttack=Math.random()*2;s.targetPos=null;s.targetWaypoints=[];
+                            s.timeSinceLastAttack=Math.random()*2;s.targetPos=null;s.targetWaypoints=[];s.moveCohort=null;
                             s.isCharging=false;s.isBraced=false;s.attackGroupId=null;s.formationYaw=null;
                             s.currentOrder=side==='player'?'hold':'attack';s.firePolicy='fire_at_will';
                             s.formation=FormationController.normalize(grp.formation);
@@ -19702,6 +19717,29 @@ function createSoldierPartTemplates() {
                 this.checkBattleOutcome();
             }
 
+            synchronizedPace(groups){
+                const cohorts=new Map(),unitPace=new Map();
+                for(const g of groups)for(const u of g.soldiers){
+                    if(!u.alive||u.hp<=0||u.isReserve||u.side!=='player'||!u.targetPos||!['move','regroup'].includes(u.currentOrder))continue;
+                    const dist=Math.hypot(u.targetPos.x-u.position.x,u.targetPos.z-u.position.z);if(dist<=.08)continue;
+                    const key=u.moveCohort||g;const entry=cohorts.get(key)||{duration:0,units:[]};entry.duration=Math.max(entry.duration,dist/Math.max(.01,this.movementSpeed(u)));entry.units.push([u,dist]);cohorts.set(key,entry);
+                }
+                for(const {duration,units} of cohorts.values())if(duration>0)for(const [u,dist] of units)unitPace.set(u,dist/duration);
+                return unitPace;
+            }
+            separateLivingUnits(units,bounds){
+                const minD=.9,grid=new Map(),cell=v=>Math.floor(v/minD),key=(x,z)=>x+','+z;
+                for(let i=0;i<units.length;i++){const p=units[i].position,k=key(cell(p.x),cell(p.z));if(!grid.has(k))grid.set(k,[]);grid.get(k).push(i);}
+                const shifts=units.map(()=>({x:0,z:0}));let changed=false;
+                for(let i=0;i<units.length;i++){const a=units[i],p=a.position,cx=cell(p.x),cz=cell(p.z);
+                    for(let x=cx-1;x<=cx+1;x++)for(let z=cz-1;z<=cz+1;z++)for(const j of grid.get(key(x,z))||[]){if(j<=i)continue;const b=units[j],dx=b.position.x-p.x,dz=b.position.z-p.z,d=Math.hypot(dx,dz);if(d>=minD)continue;
+                        const angle=(i*2.399963+j*.618034),nx=d>1e-6?dx/d:Math.cos(angle),nz=d>1e-6?dz/d:Math.sin(angle),push=(minD-d)*.22;
+                        shifts[i].x-=nx*push;shifts[i].z-=nz*push;shifts[j].x+=nx*push;shifts[j].z+=nz*push;
+                    }
+                }
+                for(let i=0;i<units.length;i++){const p=units[i].position,v=shifts[i],len=Math.hypot(v.x,v.z),scale=len>.35?.35/len:1,x=Math.max(bounds.minX,Math.min(bounds.maxX,p.x+v.x*scale)),z=Math.max(bounds.minZ,Math.min(bounds.maxZ,p.z+v.z*scale));if(x!==p.x||z!==p.z){p.x=x;p.z=z;changed=true;}}
+                return changed;
+            }
             updateMovement(dt) {
                 const sm = this.controller.sectorManager;
                 if (!sm) return;
@@ -19710,12 +19748,12 @@ function createSoldierPartTemplates() {
 
                 let anyMoved = false;
                 const allGroups = [...activeSector.playerGroups, ...activeSector.enemyGroups];
-                const allLiving = [];
+                const allLiving = [],pace=this.synchronizedPace(allGroups);
                 const liveEnemies=activeSector.enemyGroups.flatMap(g=>g.soldiers).filter(s=>s.alive&&s.hp>0&&!s.isReserve);
 
                 for (const grp of allGroups) {
                     for (const s of grp.soldiers) {
-                        if (!s.alive || s.isReserve) continue;
+                        if (!s.alive || s.hp<=0 || s.isReserve) continue;
                         allLiving.push(s);
 
                         let contact=false;
@@ -19732,8 +19770,8 @@ function createSoldierPartTemplates() {
                             const dist = Math.hypot(dx, dz);
 
                             // AJAN 07: Arazi Hız Çarpanı (Yolda 1.20x)
-                            const speed = this.movementSpeed(s);
-                            const step = Math.min(dist, speed * dt);
+                            const speed = pace.get(s)??this.movementSpeed(s);
+                            const step = Math.min(dist, speed * dt);s.actualMovementSpeed=dt>0?step/dt:0;
 
                             s.position.x += (dx / dist) * step;
                             s.position.z += (dz / dist) * step;
@@ -19749,36 +19787,15 @@ function createSoldierPartTemplates() {
                             if(s.targetPos){
                                 if(Number.isFinite(s.formationYaw))s.facingYaw=s.formationYaw;
                                 s.formationYaw=null;
-                                s.targetPos=null;s.targetWaypoints=[];
+                                s.targetPos=null;s.targetWaypoints=[];s.moveCohort=null;
                                 if(s.side==='player'&&['move','attack_move','retreat','regroup'].includes(s.currentOrder))s.currentOrder='hold';
                             }
                         }
                     }
                 }
 
-                // AJAN 02: Yumuşak Ayrışma (Anti-Bunching)
-                if (allLiving.length > 1) {
-                    const minD = 0.90;
-                    for (let i = 0; i < allLiving.length; i++) {
-                        const a = allLiving[i];
-                        for (let j = i + 1; j < Math.min(allLiving.length, i + 8); j++) {
-                            const b = allLiving[j];
-                            const dx = b.position.x - a.position.x;
-                            const dz = b.position.z - a.position.z;
-                            const d = Math.hypot(dx, dz);
-                            if (d > 0.001 && d < minD) {
-                                const push = (minD - d) * 0.22;
-                                const nx = dx / d;
-                                const nz = dz / d;
-                                a.position.x -= nx * push;
-                                a.position.z -= nz * push;
-                                b.position.x += nx * push;
-                                b.position.z += nz * push;
-                                anyMoved = true;
-                            }
-                        }
-                    }
-                }
+                // Spatial neighbor checks cover actual adjacent soldiers, not array order.
+                anyMoved=this.separateLivingUnits(allLiving,this.orderBounds())||anyMoved;
 
                 if (anyMoved) {
                     this.syncLivingSoldiersToRenderer();
@@ -19851,10 +19868,7 @@ function createSoldierPartTemplates() {
                         for (const s of grp.soldiers) {
                             if (!s.alive || s.isReserve) continue;
                             const offset = aiSlots[idx];
-                            s.targetPos = {
-                                x: targetAnchorX + offset.dx,
-                                z: targetAnchorZ + offset.dz
-                            };
+                            s.targetPos = this.clampOrderPoint(targetAnchorX+offset.dx,targetAnchorZ+offset.dz);
                             if (isCavalry && dist < 18.0) {
                                 s.isCharging = true;
                             }
