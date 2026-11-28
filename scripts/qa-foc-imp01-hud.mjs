@@ -60,12 +60,31 @@ try {
     sm.select(null);const empty=sm.selectedGroupIds.size===0&&sm.getSelectedBattleSoldiers().length===0;
     // Use the real screen projection to select one visible group by marquee.
     const r=b.controller.renderer, w=r.mount.clientWidth,h=r.mount.clientHeight;
-    const pick=entries.map(([id,s])=>({id,s,p:projectWorldToScreen(s.x,s.y,s.z,r.cameraController.current,w/h,w,h)})).find(o=>o.p&&o.p.x>5&&o.p.x<w-5&&o.p.y>5&&o.p.y<h-5);
+    // Independent camera-space projection; the game's helper is closure-private.
+    const cam=r.cameraController.current;
+    const {yaw,pitch,distance,targetX,targetZ}=cam;
+    const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
+    const eye=[targetX+sy*cp*distance,sp*distance,targetZ+cy*cp*distance];
+    const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+    const project=s=>{
+      const v=[s.x-eye[0],s.y-eye[1],s.z-eye[2]];
+      const depth=dot(v,[-sy*cp,-sp,-cy*cp]);
+      if(depth<=0.1)return null;
+      const scale=1/Math.tan(21*Math.PI/180);
+      return {x:w/2+dot(v,[cy,0,-sy])*scale*h/(2*depth),
+              y:h/2-dot(v,[-sy*sp,cp,-cy*sp])*scale*h/(2*depth)};
+    };
+    const pick=entries.map(([id,s])=>({id,s,p:project(s)})).find(o=>o.p&&o.p.x>5&&o.p.x<w-5&&o.p.y>5&&o.p.y<h-5);
     if(!pick)throw Error('no projected friendly soldier on screen');
     sm.selectInScreenRect(pick.p.x-2,pick.p.y-2,pick.p.x+2,pick.p.y+2,false,r.cameraController,w,h);
     const marquee=sm.selectedGroupIds.has(pick.s.groupId)&&sm.getSelectedBattleSoldiers().filter(s=>s.groupId===pick.s.groupId).length===expected(pick.s.groupId);
+    sm.selectGroup(d[1].groupId,true);
+    // Shift marquee is a union and must not toggle off already selected groups.
+    const beforeUnion=new Set(sm.selectedGroupIds);
+    sm.selectInScreenRect(pick.p.x-2,pick.p.y-2,pick.p.x+2,pick.p.y+2,true,r.cameraController,w,h);
+    const marqueeUnion=[...beforeUnion].every(id=>sm.selectedGroupIds.has(id))&&sm.selectedGroupIds.has(pick.s.groupId);
     sm.clear(); b.hud.render();
-    return {one,two,toggle,excludesEnemy,recall,command,extinct,noStale,empty,marquee};
+    return {one,two,toggle,excludesEnemy,recall,command,extinct,noStale,empty,marquee,marqueeUnion};
   });
   for(const [name,passed] of Object.entries(groups))check('IMP-02 '+name,passed);
   const mixed=await page.evaluate(()=>{
@@ -102,6 +121,21 @@ try {
   await page.locator('#btnStartBattleMain').click();
   check('restart resets temporary panel',!(await page.locator('#rtsBottomConsole').isVisible()));
   check('restart resets pause',await page.evaluate(()=>!window.focBattleEngine.isPaused));
+  await page.locator('#btnPauseBattle').click();
+  const sectorReset=await page.evaluate(()=>{
+    const b=window.focBattleEngine, sm=b.controller.renderer.selectionManager;
+    const g=[...sm.context().groups.keys()][0];
+    if(!g)throw Error('no group on restart');
+    const restartEmpty=sm.selectedGroupIds.size===0&&sm.controlGroups.size===0;
+    sm.selectGroup(g);sm.assignControlGroup(1);
+    const prior=b.activeSector.sectorId;
+    b.controller.selectSector(1);
+    const switched=b.activeSector.sectorId!==prior;
+    const cleared=sm.getSelectedBattleSoldiers().length===0&&sm.selectedGroupIds.size===0&&!sm.recallControlGroup(1);
+    b.controller.selectSector(0);
+    return {restartEmpty,switched,cleared,backEmpty:sm.getSelectedBattleSoldiers().length===0};
+  });
+  for(const [name,passed] of Object.entries(sectorReset))check('IMP-02 '+name,passed);
   assert.deepEqual(report.errors,[]);
   report.pass=true;
 }catch(e){report.pass=false;report.errors.push(String(e.stack||e));process.exitCode=1}
