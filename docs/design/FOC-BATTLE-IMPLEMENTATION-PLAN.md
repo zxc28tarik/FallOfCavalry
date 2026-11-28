@@ -41,3 +41,10 @@ Son Chrome/HUD 46172429283, WebGL 46172429331, sabit mesh 46172429318, 300 asker
 
 ### IMP-04 — diziliş motoru (doğrulama açık)
 Tek çalışma zamanı slot hesabı: canlı, ön izleme, AI; altı geometrik diziliş, farklı piyade/at aralığı, doğru dönüş ve merkezleme. Çoklu grup hedefinde ayrı bloklar, tam şekli koruyarak alan içine kaydırma veya reddetme. Mevcut harekette hedef merkezini koruma; saldırı/geri çekilmede şekil tercihi sonraki intikale ertelenir. İlk yerleşim mevcut sahne tasarımı bozulmasın diye korunur. F1–F6 canlı motor. Testler tamamlanmadan kapatılmaz.
+
+
+### IMP-04 doğrulama — kapalı
+Chrome 46173887708, WebGL 46173887657, performans 46173887577, mesh 46173887694 başarılı; bağımsız 35/35.
+
+### IMP-05 — sağ tık menüsü (doğrulama açık)
+Eski konsol ve açma düğmesi DOM'dan kaldırıldı. Seçili yetkili birliğe sağ tık: yalnız Emirler/Dizilişler, ayrı alt menüler; aktif gerçek durum, klavye erişimi, ESC/dış tık/yeniden başlama/seçim değişiminde kapanma, ekran kenarlarına uyum. Hedef isteyen emir menüyü kapatır ve IMP-03 hedefleme moduna geçer; sağ tık bu modda hedefi onaylar. Radar sağ tık artık kendiliğinden hareket başlatmaz; kapsamlı radar IMP-08, hedef sunumu IMP-06, birlik bilgisi IMP-07. Mobil dokunmatik menü bu aşamada eklenmedi. Model/animasyon/malzeme korunur.

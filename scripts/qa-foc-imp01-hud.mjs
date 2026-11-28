@@ -20,16 +20,13 @@ try {
   await page.locator('#btnPauseBattle').click();
   check('live compact HUD visible',await page.locator('#rtsBattleHUD').isVisible());
   check('permanent army counters removed',await page.locator('#hudPlayerCount,#hudEnemyCount').count()===0);
-  check('legacy console hidden by default',!(await page.locator('#rtsBottomConsole').isVisible()));
+  check('old console physically removed',await page.locator('#rtsBottomConsole,#btnToggleLegacyControls').count()===0);
+  check('context menu hidden by default',!(await page.locator('#focContextMenu').isVisible()));
   check('pause is actual engine state',await page.evaluate(()=>window.focBattleEngine.isPaused===true && document.getElementById('btnPauseBattle').textContent==='Devam et'));
   await page.screenshot({path:resolve(output,'live-default.png')});
-  await page.locator('#btnToggleLegacyControls').click();
-  check('legacy console remains reachable',await page.locator('#rtsBottomConsole').isVisible());
-  check('toggle accessibility state',await page.locator('#btnToggleLegacyControls').getAttribute('aria-expanded')==='true');
-  await page.evaluate(()=>{const b=window.focBattleEngine;const sm=b.controller.renderer.selectionManager;if(sm?.clearSelection)sm.clearSelection();else sm?.clear?.();b.hud.render()});
-  check('no selection does not invent army count',await page.locator('#rtsUnitTitle').textContent()==='Birlik seçilmedi');
-  check('no selection disables all 14 command and formation controls',await page.locator('#rtsCommandBar button:disabled,#rtsFormationBar button:disabled').count()===14);
-  check('no selection has no highlighted command',await page.locator('#rtsCommandBar button.active,#rtsFormationBar button.active').count()===0);
+  const battlefield=await page.evaluate(()=>{const r=window.focBattleEngine.controller.renderer;const a=r.renderer.domElement.getBoundingClientRect();return {x:a.left+a.width/2,y:a.top+a.height/2}});
+  await page.mouse.click(battlefield.x,battlefield.y,{button:'right'});
+  check('no selection no menu',!(await page.locator('#focContextMenu').isVisible()));
   const groups=await page.evaluate(()=>{
     const b=window.focBattleEngine, sm=b.controller.renderer.selectionManager;
     const c=sm.context(), entries=[...c.eligible.entries()], a=entries[0], d=entries.find(([,r])=>r.groupId!==a?.[1].groupId);
@@ -94,10 +91,15 @@ try {
     pair[0].currentOrder='move';pair[1].currentOrder='hold';
     pair[0].formation='line';pair[1].formation='column';
     b.hud.render();
-    return {order:document.getElementById('rtsUnitOrder').textContent,formation:document.getElementById('rtsUnitFormation').textContent};
+    const v=b.hud.snapshot();return {order:v.order,formation:v.formation};
   });
-  check('mixed live values not falsely homogeneous',mixed.order==='Emir: Karışık'&&mixed.formation==='Diziliş: Karışık');
-  check('selected commands enabled',await page.locator('#btnCmdHold').isEnabled());
+  check('mixed live values not falsely homogeneous',mixed.order==='mixed'&&mixed.formation==='mixed');
+  await page.mouse.click(battlefield.x,battlefield.y,{button:'right'});
+  check('selected right click opens menu',await page.locator('#focContextMenu').isVisible());
+  check('only two categories shown',await page.locator('#focMenuRoot button:visible').count()===2&&!(await page.locator('#rtsCommandBar').isVisible())&&!(await page.locator('#rtsFormationBar').isVisible()));
+  await page.locator('#focMenuOrders').click();
+  check('eight command choices visible',await page.locator('#rtsCommandBar button[id]:visible').count()===8);
+  check('mixed order not falsely highlighted',await page.locator('#btnCmdMove.active,#btnCmdHold.active').count()===0);
   await page.evaluate(()=>{
     const b=window.focBattleEngine,r=b.controller.renderer;
     window.__imp01calls={battle:0,preview:0,formation:0,previewFormation:0};
@@ -109,10 +111,14 @@ try {
     if(r.formationManager){const p=r.formationManager.setFormation.bind(r.formationManager);r.formationManager.setFormation=(...a)=>{window.__imp01calls.previewFormation++;return p(...a)}}
   });
   await page.locator('#btnCmdHold').click();
+  check('order closes menu',!(await page.locator('#focContextMenu').isVisible()));
+  await page.mouse.click(battlefield.x,battlefield.y,{button:'right'});
+  await page.locator('#focMenuFormations').click();
+  check('six formation choices visible',await page.locator('#rtsFormationBar button[id]:visible').count()===6);
   await page.locator('#btnFormLine').click();
-  const outcome=await page.evaluate(()=>{const b=window.focBattleEngine,v=b.hud.snapshot();b.controller._updateRTSHUD();return {calls:window.__imp01calls,order:v.order,formation:v.formation,text:document.getElementById('rtsUnitOrder').textContent}});
+  const outcome=await page.evaluate(()=>{const b=window.focBattleEngine,v=b.hud.snapshot();b.controller._updateRTSHUD();return {calls:window.__imp01calls,order:v.order,formation:v.formation,text:v.order}});
   check('live buttons do not run preview command handlers',outcome.calls.battle===1&&outcome.calls.formation===1&&outcome.calls.preview===0&&outcome.calls.previewFormation===0);
-  check('card reflects actual state after command',outcome.order==='hold'&&outcome.formation==='line'&&outcome.text==='Emir: Konumu koru');
+  check('actual state after menu command',outcome.order==='hold'&&outcome.formation==='line');
   const orders=await page.evaluate(()=>{
     const b=window.focBattleEngine,sm=b.controller.renderer.selectionManager;
     const members=sm.getSelectedBattleSoldiers(),s=members[0];
@@ -177,13 +183,41 @@ try {
     return {distinct,preserved,separate,edge,next};
   });
   for(const [name,passed] of Object.entries(formations))check('IMP-04 '+name,passed);
-  await page.screenshot({path:resolve(output,'legacy-opt-in.png')});
-  await page.locator('#btnToggleLegacyControls').click();
-  check('console can close',!(await page.locator('#rtsBottomConsole').isVisible()));
+  await page.mouse.click(battlefield.x,battlefield.y,{button:'right'});
+  await page.screenshot({path:resolve(output,'context-root.png')});
+  await page.locator('#focMenuOrders').click();
+  await page.screenshot({path:resolve(output,'context-orders.png')});
+  await page.keyboard.press('Escape');
+  check('escape closes menu even with button focus',!(await page.locator('#focContextMenu').isVisible()));
+  await page.mouse.click(battlefield.x,battlefield.y,{button:'right'});
+  await page.locator('#focMenuOrders').click();
+  await page.locator('#btnCmdMove').click();
+  check('target order closes menu but waits',!(await page.locator('#focContextMenu').isVisible())&&await page.evaluate(()=>window.focBattleEngine.pendingOrder?.type==='move'));
+  await page.keyboard.press('Escape');
+  check('escape cancels targeting',await page.evaluate(()=>!window.focBattleEngine.pendingOrder));
+  const checks=await page.evaluate(()=>{
+    const b=window.focBattleEngine,sm=b.controller.renderer.selectionManager;
+    const current=sm.selectedGroupIds.values().next().value;
+    const selected=sm.getSelectedBattleSoldiers();
+    const original=JSON.stringify(selected.map(s=>s.targetPos));
+    b.hud.openMenu(innerWidth-1,innerHeight-1);
+    b.hud.showMenuPage('orders');
+    const r=document.getElementById('focContextMenu').getBoundingClientRect();
+    const edge=r.right<=innerWidth&&r.bottom<=innerHeight&&r.left>=0&&r.top>=0;
+    const noMove=JSON.stringify(selected.map(s=>s.targetPos))===original;
+    const other=[...sm.context().groups.keys()].find(id=>id!==current);
+    sm.selectGroup(other);b.hud.render();
+    const stale=!b.hud.menuOpen;
+    sm.selectGroup(current);b.hud.openMenu(100,100);
+    return {edge,noMove,stale};
+  });
+  for(const [name,passed] of Object.entries(checks))check('IMP-05 '+name,passed);
+  await page.mouse.click(5,5);
+  check('outside click dismisses menu',!(await page.locator('#focContextMenu').isVisible()));
   await page.evaluate(()=>window.focBattleEngine.returnToMenu());
   check('HUD hidden on return',!(await page.locator('#rtsBattleHUD').isVisible()));
   await page.locator('#btnStartBattleMain').click();
-  check('restart resets temporary panel',!(await page.locator('#rtsBottomConsole').isVisible()));
+  check('restart resets context menu',!(await page.locator('#focContextMenu').isVisible()));
   check('restart resets pause',await page.evaluate(()=>!window.focBattleEngine.isPaused));
   await page.locator('#btnPauseBattle').click();
   const sectorReset=await page.evaluate(()=>{
