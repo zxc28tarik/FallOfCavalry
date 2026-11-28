@@ -18979,6 +18979,170 @@ function createSoldierPartTemplates() {
             }
         }
 
+
+        // IMP-15D candidate: live player formation controller.
+        (function installIMP15D(Engine) {
+  const proto=Engine.prototype;
+  const old={form:proto.applyFormationToSelected,order:proto.applyOrderToSelected,move:proto.issueMoveOrder,update:proto.updateMovement};
+  const normalize = f=>({hat:'line',kol:'column',kama:'wedge',gevsek:'loose',daginik:'skirmish',cember:'circle',spread:'loose',box:'box'}[f]||f||'line');
+  const live=s=>s&&s.alive&&s.hp>0&&!s.isReserve;
+  const center=ss=>ss.reduce((a,s)=>({x:a.x+s.position.x/ss.length,z:a.z+s.position.z/ss.length}),{x:0,z:0});
+  const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+  const yaw=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
+  const rotate=(p,y)=>({x:p.x*Math.cos(y)+p.z*Math.sin(y),z:-p.x*Math.sin(y)+p.z*Math.cos(y)});
+  function slots(n,form,mounted) {
+    if(!n)return [];
+    form=normalize(form);
+    const sx=mounted?2.5:1.95,sz=mounted?3.0:1.95, a=[];
+    if(form==='circle'){
+      const r=Math.max(sx, n*sx/(2*Math.PI));
+      for(let i=0;i<n;i++){const t=i*2*Math.PI/n;a.push({x:Math.sin(t)*r,z:Math.cos(t)*r});}
+    }else{
+      let used=0,row=0;
+      const cols=form==='column'?Math.min(3,Math.max(1,Math.ceil(Math.sqrt(n)/2))):form==='line'?Math.ceil(n/2):Math.ceil(Math.sqrt(n));
+      const spread=form==='loose'||form==='skirmish'?1.6:1;
+      while(used<n){
+        const k=Math.min(n-used,form==='wedge'?row+1:cols);
+        for(let j=0;j<k;j++)a.push({x:(j-(k-1)/2)*sx*spread,z:-row*sz*spread});
+        used+=k;row++;
+      }
+    }
+    const c=a.reduce((p,s)=>({x:p.x+s.x/n,z:p.z+s.z/n}),{x:0,z:0});
+    return a.map(s=>({x:s.x-c.x,z:s.z-c.z}));
+  }
+  function state(e){
+    const sec=e.activeSector;
+    if(!e._imp15d||e._imp15d.sector!==sec)e._imp15d={sector:sec,plans:[]};
+    return e._imp15d;
+  }
+  function selected(e,ids){
+    if(!ids?.length)ids=e.selectedSoldierIds?.length?e.selectedSoldierIds:e.controller?.renderer?.selectionManager?.getSelectedList()?.map(s=>s.viewId||s.id);
+    const set=new Set((ids||[]).map(x=>String(x).split(':').pop()));
+    return e.playerSoldiers.filter(s=>live(s)&&set.has(String(s.id)));
+  }
+  function detach(e,ss){
+    const set=new Set(ss);
+    const st=state(e);
+    for(const p of st.plans)p.members=p.members.filter(s=>!set.has(s));
+    st.plans=st.plans.filter(p=>p.members.length);
+  }
+  function parts(ss){
+    const m=new Map();
+    for(const s of ss){const id=s.groupId||s.id;if(!m.has(id))m.set(id,[]);m.get(id).push(s);}
+    return [...m.values()];
+  }
+  function targetGroup(e,point){
+    const gs=e.activeSector?.enemyGroups||[];
+    let best=null,d=Infinity;
+    for(const g of gs){const ss=g.soldiers.filter(live);if(!ss.length)continue;const v=dist(point,center(ss));if(v<d){d=v;best=g;}}
+    return best;
+  }
+  function create(e,ss,mode,point,form){
+    detach(e,ss);
+    const pp=parts(ss);
+    if(!pp.length)return;
+    const c=center(ss), goal=point||c, target=mode==='attack'?targetGroup(e,c):null;
+    const t=target?center(target.soldiers.filter(live)):goal;
+    const heading=dist(c,t)>0.01?yaw(c,t):(ss[0].facingYaw||0);
+    const plans=pp.map(members=>{
+      const group=e.activeSector?.playerGroups?.find(g=>g.id===members[0].groupId);
+      const f=normalize(form||members[0].formation||group?.formation);
+      const mounted=members.some(s=>s.mountType!=='foot');
+      const sl=slots(members.length,f,mounted);
+      const width=Math.max(...sl.map(s=>s.x))-Math.min(...sl.map(s=>s.x))+(mounted?3:2);
+      return {members,form:f,mounted,anchor:center(members),heading,mode,target,width,point:goal,offset:0};
+    });
+    const total=plans.reduce((v,p)=>v+p.width+2,0)-2;
+    let cursor=-total/2;
+    for(const p of plans){
+      p.offset=cursor+p.width/2;cursor+=p.width+2;
+      if(mode==='form'){p.heading=p.members[0].facingYaw||0;p.point=p.anchor;}
+      for(const s of p.members){
+        s.formation=p.form;
+        if(mode!=='form'){s.currentOrder=mode;s.isBraced=false;s.isCharging=false;}
+        s.targetPos=null;s.targetWaypoints=[];
+      }
+      state(e).plans.push(p);
+    }
+  }
+  function step(e,dt){
+    const st=state(e);
+    if(!Number.isFinite(dt)||dt<=0)return;
+    const keep=[];
+    for(const p of st.plans){
+      p.members=p.members.filter(live);
+      if(!p.members.length)continue;
+      const ss=p.members;
+      const sl=slots(ss.length,p.form,p.mounted);
+      const c=center(ss);
+      let goal=p.point, heading=p.heading;
+      if(p.mode==='attack'){
+        let defenders=p.target?.soldiers?.filter(live)||[];
+        if(!defenders.length){p.target=targetGroup(e,c);defenders=p.target?.soldiers?.filter(live)||[];}
+        if(!defenders.length){for(const s of ss){s.targetPos=null;s.isCharging=false;}continue;}
+        const tc=center(defenders);
+        const direction=dist(p.anchor,tc)>0.01?yaw(p.anchor,tc):p.heading;
+        // Keep a shared objective and distinct group destinations; use existing weapon range.
+        const range=Math.min(...ss.map(s=>e.getWeaponProperties(s).range));
+        const front=Math.max(...sl.map(s=>s.z));
+        const off=rotate({x:p.offset,z:-(front+Math.max(0.5,range*.7))},heading);
+        goal={x:tc.x+off.x,z:tc.z+off.z};
+        if(dist(p.anchor,goal)>Math.max(2,range))heading=direction;
+      }else if(p.mode!=='form'){
+        const off=rotate({x:p.offset,z:0},heading);goal={x:goal.x+off.x,z:goal.z+off.z};
+      }
+      // Advance only as quickly as the formation can actually follow.
+      const err=Math.max(...ss.map((s,i)=>{const r=rotate(sl[i],p.heading);return dist(s.position,{x:p.anchor.x+r.x,z:p.anchor.z+r.z});}));
+      const d=dist(p.anchor,goal);
+      const maxSpeed=Math.min(...ss.map(s=>(s.mountType==='foot'?3.5:6.5)*e.getTerrainSpeedModifier(s.position.x,s.position.z)));
+      const advance=err>(p.mounted?4.5:3.0)?0:Math.min(d,maxSpeed*dt*.8);
+      if(d>0.001&&advance>0){p.anchor.x+=(goal.x-p.anchor.x)*advance/d;p.anchor.z+=(goal.z-p.anchor.z)*advance/d;}
+      // Turn gradually to avoid swapping slot destinations every frame.
+      const delta=Math.atan2(Math.sin(heading-p.heading),Math.cos(heading-p.heading));
+      p.heading+=Math.max(-dt*.9,Math.min(dt*.9,delta));
+      let settled=d<0.15;
+      for(let i=0;i<ss.length;i++){
+        const s=ss[i],r=rotate(sl[i],p.heading),dest={x:p.anchor.x+r.x,z:p.anchor.z+r.z};
+        const dd=dist(s.position,dest);
+        if(dd>.12){s.targetPos=dest;settled=false;}else{s.targetPos=null;if(p.mode==='move')s.currentOrder='move';}
+      }
+      if(!(settled&&(p.mode==='move'||p.mode==='form')))keep.push(p);
+    }
+    st.plans=keep;
+  }
+  proto.applyFormationToSelected=function(form,name){
+    const ss=selected(this);
+    if(!ss.length)return;
+    create(this,ss,'form',null,form);
+    const el=typeof document!=='undefined'?document.getElementById('rtsUnitFormation'):null;
+    if(el)el.textContent='Formasyon: '+name;
+    this.audio.playOrderHorn();
+  };
+  proto.applyOrderToSelected=function(cmd,name){
+    const ss=selected(this);
+    if(!ss.length)return;
+    if(cmd==='attack'){
+      create(this,ss,'attack',null,null);
+      const el=typeof document!=='undefined'?document.getElementById('rtsUnitOrder'):null;
+      if(el)el.textContent='Emir: '+name;
+      this.audio.playOrderHorn();
+      return;
+    }
+    detach(this,ss);
+    return old.order.call(this,cmd,name);
+  };
+  proto.issueMoveOrder=function(x,z,ids=null){
+    if(!Number.isFinite(x)||!Number.isFinite(z))return;
+    const ss=selected(this,ids);if(!ss.length)return;
+    const mode=ss.every(s=>s.currentOrder==='attack_move')?'attack_move':'move';
+    create(this,ss,mode,{x,z},null);
+    this.controller?.renderer?.movementManager?.triggerMovePing(x,z);
+    this.audio.playMoveConfirm();
+  };
+  proto.updateMovement=function(dt){step(this,dt);return old.update.call(this,dt);};
+  return {slots,rotate,center,selected,step,state};
+})(RTSBattleEngine);
+
         class Battle3DPreviewController {
             constructor() {
                 this.battleEngine = null;
