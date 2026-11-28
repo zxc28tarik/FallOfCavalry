@@ -26,14 +26,14 @@ try {
   await page.locator('#btnToggleLegacyControls').click();
   check('legacy console remains reachable',await page.locator('#rtsBottomConsole').isVisible());
   check('toggle accessibility state',await page.locator('#btnToggleLegacyControls').getAttribute('aria-expanded')==='true');
-  await page.evaluate(()=>{const b=window.focBattleEngine;b.selectedSoldierIds=[];const sm=b.controller.renderer.selectionManager;if(sm?.clearSelection)sm.clearSelection();else sm?.clear?.();b.hud.render()});
+  await page.evaluate(()=>{const b=window.focBattleEngine;const sm=b.controller.renderer.selectionManager;if(sm?.clearSelection)sm.clearSelection();else sm?.clear?.();b.hud.render()});
   check('no selection does not invent army count',await page.locator('#rtsUnitTitle').textContent()==='Birlik seçilmedi');
   check('no selection disables all 14 command and formation controls',await page.locator('#rtsCommandBar button:disabled,#rtsFormationBar button:disabled').count()===14);
   check('no selection has no highlighted command',await page.locator('#rtsCommandBar button.active,#rtsFormationBar button.active').count()===0);
   const mixed=await page.evaluate(()=>{
     const b=window.focBattleEngine, pair=b.playerSoldiers.filter(s=>s.alive&&!s.isReserve).slice(0,2);
     if(pair.length!==2)throw Error('need two live soldiers');
-    b.selectedSoldierIds=pair.map(s=>s.id);
+    b.controller.renderer.selectionManager.selectGroup(pair[0].groupId);
     pair[0].currentOrder='move';pair[1].currentOrder='hold';
     pair[0].formation='line';pair[1].formation='column';
     b.hud.render();

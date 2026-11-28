@@ -10564,6 +10564,7 @@ function createSoldierPartTemplates() {
             }
 
             sync(snapshot) {
+                this.selectionSectorId = snapshot?.sectorId ?? null;
                 const soldiers = snapshot && Array.isArray(snapshot.soldiers) ? snapshot.soldiers : [];
                 const seenViewIds = new Set();
 
@@ -11320,12 +11321,16 @@ function createSoldierPartTemplates() {
         class RTSSelectionManager {
             constructor(renderer) {
                 this.renderer = renderer;
-                this.selectedSoldierIds = new Set();
+                this.selectedSoldierIds = new Set(); // derived visual cache, never order authority
                 this.selectedGroupIds = new Set();
                 this.controlGroups = new Map();
                 this.lastSelectedArchetype = null;
-                this.lastClickTime = 0;
-                this.lastClickId = null;
+                this.sectorId = null;
+            }
+
+            liveEngine() {
+                const engine = typeof window !== 'undefined' ? window.focBattleEngine : null;
+                return engine && engine.gameState === 'IN_BATTLE' && engine.controller?.renderer === this.renderer ? engine : null;
             }
 
             clear() {
@@ -11335,128 +11340,125 @@ function createSoldierPartTemplates() {
                 if (this.renderer) this.renderer.selectionDirty = true;
             }
 
-            clearSelection() {
-                this.clear();
+            clearSelection() { this.clear(); }
+            reset() { this.clear(); this.controlGroups.clear(); this.sectorId = null; }
+
+            context() {
+                const registry = this.renderer?.soldierRegistry;
+                const engine = this.liveEngine();
+                const sector = engine?.activeSector;
+                const records = registry?.records || new Map();
+                const sectorId = sector?.sectorId ?? registry?.selectionSectorId ?? null;
+                if (sectorId !== this.sectorId) {
+                    this.reset();
+                    this.sectorId = sectorId;
+                }
+                const groups = new Map();
+                const alive = s => s && s.alive !== false && (s.hp == null || s.hp > 0) && !s.isReserve && s.side === 'player';
+                if (engine) {
+                    for (const g of sector?.playerGroups || []) {
+                        if (g.side !== 'player') continue;
+                        const members = (g.soldiers || []).filter(alive);
+                        if (members.length) groups.set(g.id, members);
+                    }
+                } else {
+                    for (const r of records.values()) {
+                        if (!alive(r) || !r.groupId) continue;
+                        if (!groups.has(r.groupId)) groups.set(r.groupId, []);
+                        groups.get(r.groupId).push(r);
+                    }
+                }
+                for (const id of this.selectedGroupIds) if (!groups.has(id)) this.selectedGroupIds.delete(id);
+                const eligible = new Map();
+                const visibleSector = !engine || registry?.selectionSectorId === sectorId;
+                if (visibleSector) {
+                    const memberIds = engine ? new Set([...groups.values()].flat().map(s => s.id)) : null;
+                    for (const [id,r] of records) {
+                        if (alive(r) && groups.has(r.groupId) && (!memberIds || memberIds.has(r.soldierId))) eligible.set(id,r);
+                    }
+                }
+                return {groups,eligible};
             }
 
-            select(soldierId, isShift = false, selectEntireGroup = false) {
-                if (!isShift) {
-                    this.clear();
-                }
-                if (!soldierId) return;
-
-                const rec = this.renderer.soldierRegistry?.records?.get(soldierId);
-                if (!rec) return;
-
-                if (selectEntireGroup && rec.groupId) {
-                    this.selectGroup(rec.groupId, isShift);
-                    return;
-                }
-
-                if (this.selectedSoldierIds.has(soldierId) && isShift) {
-                    this.selectedSoldierIds.delete(soldierId);
-                } else {
-                    this.selectedSoldierIds.add(soldierId);
-                    this.lastSelectedArchetype = rec.archetype;
-                    if (rec.groupId) this.selectedGroupIds.add(rec.groupId);
+            refresh(ctx = this.context()) {
+                this.selectedSoldierIds.clear();
+                this.lastSelectedArchetype = null;
+                const list = [];
+                for (const [id,r] of ctx.eligible) {
+                    if (!this.selectedGroupIds.has(r.groupId)) continue;
+                    this.selectedSoldierIds.add(id);
+                    list.push(r);
+                    this.lastSelectedArchetype = r.archetype;
                 }
                 if (this.renderer) this.renderer.selectionDirty = true;
+                return list;
+            }
+
+            select(soldierId, isShift = false) {
+                const ctx = this.context();
+                const r = ctx.eligible.get(soldierId);
+                if (!r) { if (!isShift) this.clear(); return false; }
+                return this.selectGroup(r.groupId, isShift);
             }
 
             selectGroup(groupId, isShift = false) {
-                if (!isShift) {
-                    this.clear();
-                }
-                if (!groupId) return;
-                this.selectedGroupIds.add(groupId);
-
-                const records = this.renderer.soldierRegistry?.records;
-                if (!records) return;
-
-                for (const [id, rec] of records.entries()) {
-                    if (rec.groupId === groupId) {
-                        this.selectedSoldierIds.add(id);
-                        this.lastSelectedArchetype = rec.archetype;
-                    }
-                }
-                if (this.renderer) this.renderer.selectionDirty = true;
-            }
-
-            selectInScreenRect(minX, minY, maxX, maxY, isShift = false, cameraController, width, height) {
-                if (!isShift) {
-                    this.clear();
-                }
-                const records = this.renderer.soldierRegistry?.records;
-                if (!records || records.size === 0) return 0;
-
-                let selectedCount = 0;
-                const aspect = width / height;
-                const cam = cameraController.current;
-
-                for (const [id, rec] of records.entries()) {
-                    const screen = projectWorldToScreen(rec.x, rec.y, rec.z, cam, aspect, width, height);
-                    if (screen && screen.x >= minX && screen.x <= maxX && screen.y >= minY && screen.y <= maxY) {
-                        this.selectedSoldierIds.add(id);
-                        if (rec.groupId) this.selectedGroupIds.add(rec.groupId);
-                        this.lastSelectedArchetype = rec.archetype;
-                        selectedCount++;
-                    }
-                }
-                if (this.renderer) this.renderer.selectionDirty = true;
-                return selectedCount;
-            }
-
-            selectSameClass(archetype, isShift = false) {
-                if (!isShift) {
-                    this.clear();
-                }
-                const records = this.renderer.soldierRegistry?.records;
-                if (!records) return;
-
-                for (const [id, rec] of records.entries()) {
-                    if (rec.archetype === archetype) {
-                        this.selectedSoldierIds.add(id);
-                        if (rec.groupId) this.selectedGroupIds.add(rec.groupId);
-                    }
-                }
-                if (this.renderer) this.renderer.selectionDirty = true;
-            }
-
-            assignControlGroup(num) {
-                if (num < 1 || num > 9) return;
-                this.controlGroups.set(num, new Set(this.selectedSoldierIds));
-            }
-
-            recallControlGroup(num, isShift = false) {
-                if (num < 1 || num > 9) return false;
-                const group = this.controlGroups.get(num);
-                if (!group || group.size === 0) return false;
-
-                if (!isShift) {
-                    this.clear();
-                }
-                for (const id of group) {
-                    this.selectedSoldierIds.add(id);
-                    const rec = this.renderer.soldierRegistry?.records?.get(id);
-                    if (rec && rec.groupId) this.selectedGroupIds.add(rec.groupId);
-                }
-                if (this.renderer) this.renderer.selectionDirty = true;
+                const ctx = this.context();
+                if (!ctx.groups.has(groupId)) return false;
+                if (!isShift) this.clear();
+                if (isShift && this.selectedGroupIds.has(groupId)) this.selectedGroupIds.delete(groupId);
+                else this.selectedGroupIds.add(groupId);
+                this.refresh(ctx);
                 return true;
             }
 
-            isSelected(soldierId) {
-                return this.selectedSoldierIds.has(soldierId);
+            selectInScreenRect(minX, minY, maxX, maxY, isShift = false, cameraController, width, height) {
+                const ctx = this.context();
+                if (!isShift) this.clear();
+                const hits = new Set();
+                if (width > 0 && height > 0) {
+                    for (const r of ctx.eligible.values()) {
+                        const screen = projectWorldToScreen(r.x,r.y,r.z,cameraController.current,width/height,width,height);
+                        if (screen && screen.x >= minX && screen.x <= maxX && screen.y >= minY && screen.y <= maxY) hits.add(r.groupId);
+                    }
+                }
+                // Shift-marquee is a union; Shift-click toggles one group.
+                for (const id of hits) this.selectedGroupIds.add(id);
+                this.refresh(ctx);
+                return hits.size;
             }
 
-            getSelectedList() {
-                const records = this.renderer.soldierRegistry?.records;
-                if (!records) return [];
-                const list = [];
-                for (const id of this.selectedSoldierIds) {
-                    const r = records.get(id);
-                    if (r) list.push(r);
-                }
-                return list;
+            selectSameClass(archetype, isShift = false) {
+                const ctx = this.context();
+                if (!isShift) this.clear();
+                for (const r of ctx.eligible.values()) if (r.archetype === archetype) this.selectedGroupIds.add(r.groupId);
+                this.refresh(ctx);
+            }
+
+            assignControlGroup(num) {
+                this.context();
+                if (num < 1 || num > 9 || !this.selectedGroupIds.size) return false;
+                this.controlGroups.set(num, new Set(this.selectedGroupIds));
+                return true;
+            }
+
+            recallControlGroup(num, isShift = false) {
+                const ctx = this.context();
+                const saved = this.controlGroups.get(num);
+                if (num < 1 || num > 9 || !saved) return false;
+                const valid = [...saved].filter(id => ctx.groups.has(id));
+                if (!isShift) this.clear();
+                for (const id of valid) this.selectedGroupIds.add(id);
+                this.refresh(ctx);
+                return valid.length > 0;
+            }
+
+            isSelected(soldierId) { return this.selectedSoldierIds.has(soldierId); }
+            getSelectedList() { return this.refresh(); }
+
+            getSelectedBattleSoldiers() {
+                const ctx = this.context();
+                if (!this.liveEngine()) return [];
+                return [...this.selectedGroupIds].flatMap(id => ctx.groups.get(id) || []);
             }
         }
 
@@ -11792,6 +11794,7 @@ function createSoldierPartTemplates() {
                 // Render soldiers
                 const records = this.renderer.soldierRegistry?.records;
                 const selManager = this.renderer.selectionManager;
+                selManager?.getSelectedList();
 
                 if (records) {
                     for (const [id, sol] of records.entries()) {
@@ -12705,17 +12708,19 @@ function createSoldierPartTemplates() {
                     const selList = this.selectionManager?.getSelectedList() || [];
                     if (selList.length > 0) {
                         const pts = [];
-                        const segs = 16;
-                        for (let i = 0; i < selList.length; i++) {
-                            const s = selList[i];
-                            const r = s.archetype?.startsWith('cavalry') ? 1.55 : 0.88;
-                            for (let j = 0; j < segs; j++) {
-                                const a1 = (j / segs) * Math.PI * 2;
-                                const a2 = ((j + 1) / segs) * Math.PI * 2;
-                                pts.push(
-                                    { x: s.x + Math.cos(a1) * r, y: 0.06, z: s.z + Math.sin(a1) * r },
-                                    { x: s.x + Math.cos(a2) * r, y: 0.06, z: s.z + Math.sin(a2) * r }
-                                );
+                        const bounds = new Map();
+                        for (const s of selList) {
+                            const r = s.archetype?.startsWith('cavalry') ? 1.65 : 0.95;
+                            const b = bounds.get(s.groupId) || {x0:Infinity,x1:-Infinity,z0:Infinity,z1:-Infinity};
+                            b.x0=Math.min(b.x0,s.x-r); b.x1=Math.max(b.x1,s.x+r);
+                            b.z0=Math.min(b.z0,s.z-r); b.z1=Math.max(b.z1,s.z+r);
+                            bounds.set(s.groupId,b);
+                        }
+                        for (const b of bounds.values()) {
+                            const corners = [[b.x0,b.z0],[b.x1,b.z0],[b.x1,b.z1],[b.x0,b.z1]];
+                            for (let j=0;j<4;j++) {
+                                const a=corners[j], d=corners[(j+1)%4];
+                                pts.push({x:a[0],y:0.06,z:a[1]},{x:d[0],y:0.06,z:d[1]});
                             }
                         }
                         this.selectionRingsNode.geometry.setFromPoints(pts);
@@ -12863,14 +12868,16 @@ function createSoldierPartTemplates() {
                 this.input.keys[e.code] = true;
                 
                 // G3D-03H RTS Hotkeys & Control Groups
-                if (e.code.startsWith('Digit') && !e.ctrlKey) {
+                if (e.code.startsWith('Digit') && !e.repeat && !e.ctrlKey) {
                     const num = parseInt(e.code.replace('Digit', ''), 10);
                     if (num >= 1 && num <= 9 && this.selectionManager) {
+                        e.preventDefault();
                         this.selectionManager.recallControlGroup(num, e.shiftKey);
                     }
-                } else if (e.code.startsWith('Digit') && e.ctrlKey) {
+                } else if (e.code.startsWith('Digit') && !e.repeat && e.ctrlKey) {
                     const num = parseInt(e.code.replace('Digit', ''), 10);
                     if (num >= 1 && num <= 9 && this.selectionManager) {
+                        e.preventDefault();
                         this.selectionManager.assignControlGroup(num);
                     }
                 }
@@ -13026,7 +13033,7 @@ function createSoldierPartTemplates() {
                             let minDist = 2.4;
                             const records = this.soldierRegistry?.records;
                             if (records) {
-                                for (const [id, sol] of records.entries()) {
+                                for (const [id, sol] of this.selectionManager.context().eligible) {
                                     const d = Math.hypot(sol.x - hit.x, sol.z - hit.z);
                                     if (d < minDist) {
                                         minDist = d;
@@ -13034,18 +13041,9 @@ function createSoldierPartTemplates() {
                                     }
                                 }
                             }
-                            const now = performance.now();
-                            if (closestId && (now - this.selectionManager.lastClickTime < 350) && this.selectionManager.lastClickId === closestId) {
-                                // Double click: select same class
-                                const rec = records?.get(closestId);
-                                if (rec) this.selectionManager.selectSameClass(rec.archetype, this.dragSelect.isShift);
-                            } else if (closestId) {
-                                this.selectionManager.select(closestId, this.dragSelect.isShift, false);
-                                this.selectionManager.lastClickTime = now;
-                                this.selectionManager.lastClickId = closestId;
-                            } else if (!this.dragSelect.isShift) {
-                                this.selectionManager.clear();
-                            }
+                            this.selectionManager.select(closestId, this.dragSelect.isShift);
+                        } else if (!this.dragSelect.isShift) {
+                            this.selectionManager.clear();
                         }
                     }
                     this.dragSelect.active = false;
@@ -16791,25 +16789,17 @@ function createSoldierPartTemplates() {
                 const mockRenderer = { soldierRegistry: reg, selectionDirty: false };
                 const sel = new RTSSelectionManager(mockRenderer);
 
-                // Tekil seçim
                 sel.select('s1', false);
-                assert(sel.selectedSoldierIds.size === 1 && sel.isSelected('s1'), 's1 tekil seçilmeli');
-
-                // Shift ile ekleme
+                assert(sel.selectedSoldierIds.size === 2 && sel.isSelected('s2'), 'Tek tık tüm gerçek grubu seçmeli');
                 sel.select('s3', true);
-                assert(sel.selectedSoldierIds.size === 2 && sel.isSelected('s3'), 'Shift ile s3 seçime eklenmeli');
-
-                // Grup seçimi
-                sel.selectGroup('g1', false);
-                assert(sel.selectedSoldierIds.size === 2 && sel.isSelected('s1') && sel.isSelected('s2'), 'g1 grubunun tüm askerleri seçilmeli');
-
-                // Kontrol Grubu 1 atama ve geri çağırma
+                assert(sel.selectedSoldierIds.size === 2 && !sel.isSelected('s3'), 'Düşman seçilemez');
+                sel.select('s2', true);
+                assert(sel.selectedGroupIds.size === 0, 'Shift aynı grubu çıkarmalı');
+                sel.selectGroup('g1');
                 sel.assignControlGroup(1);
                 sel.clear();
                 assert(sel.selectedSoldierIds.size === 0, 'Seçim temizlenmeli');
-
-                const recalled = sel.recallControlGroup(1);
-                assert(recalled && sel.selectedSoldierIds.size === 2 && sel.isSelected('s1'), 'Kontrol grubu 1 geri çağrılabilmeli');
+                assert(sel.recallControlGroup(1) && sel.isSelected('s2'), 'Grup kimliğiyle geri çağırma');
                 reg.dispose();
             });
 
@@ -16833,7 +16823,7 @@ function createSoldierPartTemplates() {
                 // Ekran merkezini kapsayan bir dikdörtgen alan seçimi (400x300 piksel)
                 const count = sel.selectInScreenRect(300, 200, 500, 400, false, mockCam, 800, 600);
                 assert(count >= 1 && sel.isSelected('b1'), 'Merkezdeki b1 askeri dikdörtgen seçim kutusuna girmeli');
-                assert(!sel.isSelected('b2'), 'Uzak köşedeki b2 askeri seçim kutusu dışında kalmalı');
+                assert(sel.isSelected('b2'), 'Kutudaki bir üye tüm grubunu seçmeli');
                 reg.dispose();
             });
 
@@ -17178,13 +17168,19 @@ function createSoldierPartTemplates() {
                 assert(be && typeof be.assignControlGroup === 'function', 'assignControlGroup metodu tanımlı olmalı');
                 assert(typeof be.recallControlGroup === 'function', 'recallControlGroup metodu tanımlı olmalı');
 
-                be.selectedSoldierIds = ['s_001', 's_002', 's_003'];
-                be.assignControlGroup(1);
-                assert(be.controlGroups.get(1).length === 3, 'Grup 1 üç askeri hafızaya almalı');
-
-                be.selectedSoldierIds = [];
-                be.recallControlGroup(1);
-                assert(be.selectedSoldierIds.length === 3, 'Grup 1 geri çağrıldığında seçim güncellenmeli');
+                const r = {soldierRegistry:{selectionSectorId:'a',records:new Map([
+                    ['a1',{groupId:'g1',side:'player'}],['a2',{groupId:'g1',side:'player'}],
+                    ['b1',{groupId:'g2',side:'player'}],['e1',{groupId:'e',side:'enemy'}]
+                ])}};
+                const sm = new RTSSelectionManager(r);
+                sm.select('a1'); sm.select('b1',true);
+                assert(sm.selectedGroupIds.size === 2 && sm.getSelectedList().length === 3,'İki ayrı grup, üç asker');
+                sm.assignControlGroup(1); sm.clear();
+                assert(sm.recallControlGroup(1) && sm.getSelectedList().length === 3,'Gerçek grup geri çağırma');
+                r.soldierRegistry.records.delete('b1');
+                assert(sm.getSelectedList().length === 2 && !sm.selectedGroupIds.has('g2'),'Yok olan grup temizlenmeli');
+                r.soldierRegistry.selectionSectorId = 'b';
+                assert(sm.getSelectedList().length === 0 && !sm.recallControlGroup(1),'Sektör değişimi seçimi sıfırlamalı');
             });
 
             // 72. Ajan 02: Dinamik Formasyon Motoru Slot Hesaplama & Dağılım
@@ -18240,15 +18236,12 @@ function createSoldierPartTemplates() {
             }
             snapshot() {
                 const engine = this.engine;
-                let ids = engine.selectedSoldierIds || [];
-                if (!ids.length) ids = (engine.controller?.renderer?.selectionManager?.getSelectedList() || []).map(u => u.viewId || u.id);
-                const cleanIds = new Set(ids.map(id => typeof id === 'string' && id.includes(':') ? id.split(':')[1] : id));
-                const selected = engine.playerSoldiers.filter(s => cleanIds.has(s.id) && s.alive && s.side !== 'enemy');
+                const selected = engine.controller?.renderer?.selectionManager?.getSelectedBattleSoldiers() || [];
                 const shared = key => {
                     const values = [...new Set(selected.map(s => s[key] || null))];
                     return values.length === 1 ? values[0] : values.length > 1 ? 'mixed' : null;
                 };
-                return {count:selected.length, archetype:shared('archetype'), order:shared('currentOrder'), formation:shared('formation'), paused:engine.isPaused, phase:engine.gameState};
+                return {count:selected.length, groups:new Set(selected.map(s=>s.groupId)).size, archetype:shared('archetype'), order:shared('currentOrder'), formation:shared('formation'), paused:engine.isPaused, phase:engine.gameState};
             }
             setLegacyOpen(open) {
                 this.legacyOpen = Boolean(open) && this.engine.gameState === 'IN_BATTLE';
@@ -18271,7 +18264,7 @@ function createSoldierPartTemplates() {
                 const v = this.snapshot();
                 const name = (value, names) => value === 'mixed' ? 'Karışık' : names[value] || '—';
                 this.setText('rtsUnitTitle', v.count ? (v.archetype === 'mixed' ? 'Karışık seçim' : 'Seçili askerler') : 'Birlik seçilmedi');
-                this.setText('rtsUnitCount', v.count ? v.count + ' asker seçili' : '—');
+                this.setText('rtsUnitCount', v.count ? v.groups + ' birlik · ' + v.count + ' asker' : '—');
                 this.setText('rtsUnitOrder', 'Emir: ' + name(v.order,this.orderNames));
                 this.setText('rtsUnitFormation', 'Diziliş: ' + name(v.formation,this.formationNames));
                 for (const [value,id] of [...Object.entries(this.orderButtons),...Object.entries(this.formationButtons)]) {
@@ -18293,8 +18286,7 @@ function createSoldierPartTemplates() {
                 this.battleTime = 0;
                 this.isPaused = false;
                 this.aiCooldown = 0;
-                this.selectedSoldierIds = [];
-                this.controlGroups = new Map();
+
                 this.lastGroupRecall = null;
                 this.lastGroupRecallTime = 0;
                 this._uiInitialized = false;
@@ -18351,42 +18343,13 @@ function createSoldierPartTemplates() {
 
             // AJAN 01: Kontrol Grupları & Birim Seçimi
             assignControlGroup(groupNum) {
-                let ids = this.selectedSoldierIds;
-                if (!ids || ids.length === 0) {
-                    const selList = this.controller?.renderer?.selectionManager?.getSelectedList() || [];
-                    if (selList.length > 0) {
-                        ids = selList.map(u => u.viewId || u.id);
-                    }
-                }
-                if (!ids || ids.length === 0) return;
-                const cleanIds = ids.map(id => (typeof id === 'string' && id.includes(':')) ? id.split(':')[1] : id);
-                this.controlGroups.set(groupNum, cleanIds);
-                this.audio.playMoveConfirm();
+                return this.controller?.renderer?.selectionManager?.assignControlGroup(groupNum) || false;
             }
 
-            recallControlGroup(groupNum) {
-                if (!this.controlGroups.has(groupNum)) return;
-                const ids = this.controlGroups.get(groupNum);
-                this.selectedSoldierIds = [...ids];
-
-                const now = performance.now();
-                if (this.lastGroupRecall === groupNum && (now - (this.lastGroupRecallTime || 0)) < 380) {
-                    // Çift basış: kamerayı grubun merkezine odakla
-                    const soldiers = this.playerSoldiers.filter(s => ids.includes(s.id) && s.alive);
-                    if (soldiers.length > 0) {
-                        let sx = 0, sz = 0;
-                        soldiers.forEach(s => { sx += s.position.x; sz += s.position.z; });
-                        const cam = this.controller.renderer?.cameraController;
-                        if (cam) {
-                            cam.desired.targetX = sx / soldiers.length;
-                            cam.desired.targetZ = sz / soldiers.length;
-                        }
-                    }
-                }
-                this.lastGroupRecall = groupNum;
-                this.lastGroupRecallTime = now;
+            recallControlGroup(groupNum, isShift = false) {
+                const ok = this.controller?.renderer?.selectionManager?.recallControlGroup(groupNum,isShift) || false;
                 this.updateUnitCard();
-                this.audio.playMoveConfirm();
+                return ok;
             }
 
             // AJAN 02: Dinamik Formasyon Motoru Slot Hesaplama
@@ -18426,19 +18389,7 @@ function createSoldierPartTemplates() {
             }
 
             applyFormationToSelected(formKey, formName) {
-                let ids = this.selectedSoldierIds;
-                if (!ids || ids.length === 0) {
-                    const selList = this.controller?.renderer?.selectionManager?.getSelectedList() || [];
-                    if (selList.length > 0) {
-                        ids = selList.map(u => u.viewId || u.id);
-                    }
-                }
-
-                // Seçili asker yoksa tüm orduya uygulama, çık
-                if (!ids || ids.length === 0) return;
-
-                const cleanIds = new Set(ids.map(id => (typeof id === 'string' && id.includes(':')) ? id.split(':')[1] : id));
-                const targets = this.playerSoldiers.filter(s => cleanIds.has(s.id) && s.alive && s.side !== 'enemy');
+                const targets = this.controller?.renderer?.selectionManager?.getSelectedBattleSoldiers() || [];
 
                 if (targets.length === 0) return;
 
@@ -18467,19 +18418,7 @@ function createSoldierPartTemplates() {
             }
 
             applyOrderToSelected(cmdKey, cmdName) {
-                let ids = this.selectedSoldierIds;
-                if (!ids || ids.length === 0) {
-                    const selList = this.controller?.renderer?.selectionManager?.getSelectedList() || [];
-                    if (selList.length > 0) {
-                        ids = selList.map(u => u.viewId || u.id);
-                    }
-                }
-
-                // Seçili asker yoksa tüm orduya uygulama, çık
-                if (!ids || ids.length === 0) return;
-
-                const cleanIds = new Set(ids.map(id => (typeof id === 'string' && id.includes(':')) ? id.split(':')[1] : id));
-                const targets = this.playerSoldiers.filter(s => cleanIds.has(s.id) && s.alive && s.side !== 'enemy');
+                const targets = this.controller?.renderer?.selectionManager?.getSelectedBattleSoldiers() || [];
 
                 if (targets.length === 0) return;
 
@@ -18612,21 +18551,8 @@ function createSoldierPartTemplates() {
                 this.hud.render();
             }
 
-            issueMoveOrder(targetX, targetZ, soldierIds = null) {
-                let ids = soldierIds;
-                if (!ids || ids.length === 0) {
-                    const selList = this.controller?.renderer?.selectionManager?.getSelectedList() || [];
-                    if (selList.length > 0) {
-                        ids = selList.map(u => u.viewId || u.id);
-                    }
-                }
-
-                // Seçili asker yoksa tüm orduya hareket emri verme!
-                if (!ids || ids.length === 0) return;
-
-                const cleanIds = new Set(ids.map(id => (typeof id === 'string' && id.includes(':')) ? id.split(':')[1] : id));
-                const targets = this.playerSoldiers.filter(s => cleanIds.has(s.id) && s.alive && s.side !== 'enemy');
-
+            issueMoveOrder(targetX, targetZ) {
+                const targets = this.controller?.renderer?.selectionManager?.getSelectedBattleSoldiers() || [];
                 if (targets.length === 0) return;
 
                 let cx = 0, cz = 0;
@@ -18753,14 +18679,7 @@ function createSoldierPartTemplates() {
                 // Klavye Kısayolları (1-9 Kontrol Grupları, F12 Geliştirici Modalı)
                 window.addEventListener('keydown', (e) => {
                     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-                    const num = parseInt(e.key, 10);
-                    if (!isNaN(num) && num >= 1 && num <= 9) {
-                        if (e.ctrlKey) {
-                            this.assignControlGroup(num);
-                        } else {
-                            this.recallControlGroup(num);
-                        }
-                    }
+                    // Digit shortcuts are owned by the renderer selection manager only.
                     if (e.key === 'F12' || (e.ctrlKey && e.key.toLowerCase() === 'd')) {
                         e.preventDefault();
                         const modal = document.getElementById('devPanelModal');
@@ -18819,6 +18738,7 @@ function createSoldierPartTemplates() {
             }
 
             returnToMenu() {
+                this.controller?.renderer?.selectionManager?.reset();
                 this.gameState = 'PRE_BATTLE';
                 this.isPaused = false;
                 const preOverlay = document.getElementById('rtsPreBattleOverlay');
@@ -18832,15 +18752,7 @@ function createSoldierPartTemplates() {
                 this.gameState = 'IN_BATTLE';
                 this.battleTime = 0;
                 this.isPaused = false;
-                this.selectedSoldierIds = [];
-                this.controlGroups.clear();
-                if (this.controller?.renderer?.selectionManager) {
-                    if (typeof this.controller.renderer.selectionManager.clearSelection === 'function') {
-                        this.controller.renderer.selectionManager.clearSelection();
-                    } else if (typeof this.controller.renderer.selectionManager.clear === 'function') {
-                        this.controller.renderer.selectionManager.clear();
-                    }
-                }
+                this.controller?.renderer?.selectionManager?.reset();
                 if (this.controller?.renderer?.soldierRegistry) {
                     this.controller.renderer.soldierRegistry.records.clear();
                     if (this.controller.renderer.soldierRegistry.batchGroup?.batches) {
@@ -20395,6 +20307,7 @@ function createSoldierPartTemplates() {
                 }
 
                 this.sectorManager?.setActiveSector(index);
+                this.renderer?.selectionManager?.context();
                 const snapshot = this._getSnapshot();
                 if (this.renderer && this.renderer.isInitialized && !this.renderer.isContextLost) {
                     const derived = this.renderer.sync(snapshot, { snapCamera: false });
