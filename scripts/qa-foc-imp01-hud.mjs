@@ -289,8 +289,10 @@ try {
     const g=sm.getSelectedBattleSoldiers()[0].groupId;
     b.applyOrderToSelected('hold');b.setSectorPlan(0,'advance');b.updateSectorPlan(sectors[0]);
     const manual=sectors[0].manualGroups.has(g)&&sm.getSelectedBattleSoldiers().every(s=>s.currentOrder==='hold');
-    b.addEvent('test','QA event',sectors[0].sectorId,'normal');b.addEvent('test','QA event',sectors[0].sectorId,'normal');
-    const merged=b.events.some(e=>e.text==='QA event'&&e.count===2);
+    b.addEvent('test','QA event',sectors[0].sectorId,'normal');
+    b.addEvent('test','QA intervening event',sectors[0].sectorId,'normal');
+    b.addEvent('test','QA event',sectors[0].sectorId,'normal');
+    const merged=b.events.at(-1)?.text==='QA event'&&b.events.at(-1)?.count===2;
     const draft=b.utilities.validateDeployment();const valid=draft.ok;
     const result=b.finishBattle('withdraw','QA controlled result');
     const once=!b.finishBattle('player','duplicate')&&b.result.winner==='withdraw'&&b.result.sectors.length===sectors.length;
@@ -305,6 +307,9 @@ try {
   await page.locator('#btnPauseBattle').click();
   await page.locator('#focSettingsBtn').click();
   check('IMP-13 settings and help',await page.locator('#focUtilityBody').textContent().then(t=>t.includes('Oyun sesi')&&t.includes('WASD')));
+  await page.evaluate(()=>{const c=window.focBattleEngine.controller.renderer.cameraController;c.desired.yaw=1.5;c.desired.pitch=.6;window.__focCameraBefore={x:c.desired.targetX,z:c.desired.targetZ,d:c.desired.distance};});
+  await page.getByRole('button',{name:'Kamera yönünü sıfırla',exact:true}).click();
+  check('KISS 13.07 reset orientation only',await page.evaluate(()=>{const c=window.focBattleEngine.controller.renderer.cameraController,d=c.desired,p=window.__focCameraBefore;delete window.__focCameraBefore;return d.yaw===0&&d.pitch===.88&&d.targetX===p.x&&d.targetZ===p.z&&d.distance===p.d;}));
   await page.keyboard.press('Escape');
   check('IMP-13 Escape closes utility',!(await page.locator('#focUtility').isVisible()));
   const rebind=await page.evaluate(()=>{
