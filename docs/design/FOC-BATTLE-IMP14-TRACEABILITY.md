@@ -120,8 +120,8 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 13.03 | Karma seçimde türler arası geçiş | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
 | 13.04 | Görünür aynı tür grupları seç | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
 | 13.05 | Emirsiz birlikleri bul | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
-| 13.06 | Hızlı kamera kaydırma | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
-| 13.07 | Kamera yönünü sıfırla | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
+| 13.06 | Hızlı kamera kaydırma | Birleştir | Kod karşılığı (kısmi/QA açık): 13: Shift + kamera hareketi 1,75 kat |
+| 13.07 | Kamera yönünü sıfırla | Bağlamsal | Kod karşılığı (kısmi/QA açık): 13: ayarlarda yön/eğim sıfırlama, konum ve zoom korunur |
 | 13.08 | Taktik genel görünüm | Birleştir | Kod karşılığı (kısmi/QA açık): 08: geniş harita |
 | 13.09 | Kamera noktası kaydet | Ertele | Ertelendi — Kamera konumu kaydetme; sektör ve grup odak yeterliliği test edilir. |
 | 13.10 | Son olaya odaklan | Birleştir | Kod karşılığı (kısmi/QA açık): 10: olay odak |
