@@ -63,10 +63,19 @@ function defenseChecks(lib){return seeded(91,()=>{
  return {guard,bounded,gunHold,manual,front,rear,moving,line,flank,broken,sparse,crowded,alone,armor,enemyBrace,enemyRelease};
 })}
 
+
+function simultaneousBrace(lib){return seeded(112,()=>{
+ const {e,sm}=setup(lib,'plain'),s=sm.sectors[0],pg=s.playerGroups[0],rg=s.enemyGroups[0],cg=s.enemyGroups[3],p=pg.soldiers[0],rear=rg.soldiers[0],front=cg.soldiers[0];
+ s.playerGroups=[pg];s.enemyGroups=[rg,cg];pg.soldiers=[p];rg.soldiers=[rear];cg.soldiers=[front];
+ for(const [u,x] of [[p,0],[rear,-1.5],[front,2]]){u.alive=true;u.isReserve=false;u.hp=u.maxHp=100;u.position={x,y:0,z:0};u.isMoving=false;u.targetPos=null;u.fatigue=0;u.currentOrder='attack';u.timeSinceLastAttack=99;}
+ p.currentOrder='hold';e.bracePike(p,Math.PI/2);rear.timeSinceLastAttack=0;front.chargeReadyUntil=2;front.chargeHeading={x:-1,z:0};front.activeWeapon='war_lance';
+ e.updateCombat(.1);return front.hp===100-Math.round(65*e.constructor.COMBAT_PACING.damage)&&!p.isBraced;
+})}
+
 const html=await readFile('FOC-Visual-Sandbox/FallOfCavalry_PLAYABLE_RTS.html','utf8');
 const engine=loadEngine(html),scenarios=[[11,"plain","manual",false],[12,"plain","manual",false],[13,"plain","manual",false],[11,"plain","advance",false],[12,"plain","advance",false],[13,"plain","advance",false],[11,"landscape","manual",false],[12,"landscape","manual",false],[13,"landscape","manual",false],[11,"landscape","advance",false],[12,"landscape","advance",false],[13,"landscape","advance",false],[1,"plain","manual",true],[3,"landscape","hold",false],[6,"plain","manual",true],[4,"plain","advance",false],[5,"landscape","manual",false],[21,"plain","mixed",false],[22,"plain","mixed",false],[23,"plain","mixed",false],[11,"plain","defend",false],[12,"plain","defend",false],[13,"plain","defend",false],[11,"landscape","defend",false],[12,"landscape","defend",false],[13,"landscape","defend",false]];
 const results=scenarios.map(x=>run(engine,...x));const strike=duel(engine);const tactical=tacticalChecks(engine),camera=cameraInvariant(engine),rangedContact=rangedStops(engine),terrain=[31,32,33].flatMap(seed=>[1,2].map(index=>terrainBattle(engine,seed,index)));
-const report={scope:'actual battle engine, deterministic .1s simulation, rendering and audio omitted; not FPS',results,strike,tactical,camera,rangedContact,terrain,defense:defenseChecks(engine)};
+const report={scope:'actual battle engine, deterministic .1s simulation, rendering and audio omitted; not FPS',results,strike,tactical,camera,rangedContact,terrain,defense:defenseChecks(engine),simultaneousBrace:simultaneousBrace(engine)};
 await mkdir('output/foc-natural-battle',{recursive:true});await writeFile('output/foc-natural-battle/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
 assert.ok(results.every(v=>v.winner!=='unfinished'&&v.integrity&&v.violations===0));assert.deepEqual(strike,{playerAlive:false,enemyAlive:false,playerKills:1,enemyKills:1});
 
@@ -75,3 +84,5 @@ assert.ok(Object.values(tactical).every(Boolean));assert.ok(camera,'camera selec
 assert.ok(rangedContact,'ranged AI stops in contact while out-of-range soldier moves');assert.ok(terrain.every(v=>v.initial===0&&v.bad===0&&v.cross>0&&v.winner!=='unfinished'),'forced terrain crossings');
 
 assert.ok(Object.values(report.defense).every(Boolean),'directional guard, local formation support, armor, defense and manual priority');
+
+assert.ok(report.simultaneousBrace,'same-step rear turn must not erase the front pike counter');

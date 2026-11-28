@@ -20350,7 +20350,7 @@ function createSoldierPartTemplates() {
                 const visibleCombat=!this.simulationSector||this.simulationSector===this.activeSector;
 
                 let casualtiesOccurred = false;
-                const damageQueue=new Map();
+                const damageQueue=new Map(),braceTurns=new Set();
                 const queueDamage=(source,target,amount)=>{if(!damageQueue.has(target))damageQueue.set(target,[]);damageQueue.get(target).push({source,amount});};
 
                 const onSoldierKilled = (target) => {
@@ -20407,8 +20407,8 @@ function createSoldierPartTemplates() {
                         if (target) {
                             const dx = target.position.x - att.position.x;
                             const dz = target.position.z - att.position.z;
-                            if(att.isBraced&&!this.pikeReadyAgainst(att,target)){att.isBraced=false;att.braceYaw=null;}
-                            if(!att.isBraced)att.facingYaw = Math.atan2(dx, dz);
+                            if(att.isBraced&&!this.pikeReadyAgainst(att,target))braceTurns.add(att);
+                            if(!att.isBraced||braceTurns.has(att))att.facingYaw = Math.atan2(dx, dz);
                             att.isCombatActing = true;
                             att.actionMode = 'attack';
 
@@ -20467,6 +20467,8 @@ function createSoldierPartTemplates() {
 
                 processSide(activePlayer, activeEnemy, true);
                 processSide(activeEnemy, activePlayer, false);
+                // A rear threat can break a brace for the next step, not retroactively for the other side's simultaneous hit.
+                for(const u of braceTurns){u.isBraced=false;u.braceYaw=null;}
                 const defeated=[];
                 for(const [target,impacts] of damageQueue){let hp=target.hp,lethal=null;for(const hit of impacts){if(hp>0&&hp-hit.amount<=0)lethal=hit.source;hp-=hit.amount;}target.hp=Math.max(0,hp);if(target.hp<=0){target.alive=false;defeated.push(target);if(lethal){lethal.battleKills=(lethal.battleKills||0)+1;lethal.battleXP=(lethal.battleXP||0)+3;}}}
                 for(const target of defeated)onSoldierKilled(target);
