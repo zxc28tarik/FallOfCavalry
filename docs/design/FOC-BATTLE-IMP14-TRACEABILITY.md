@@ -4,13 +4,13 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 
 | ID | İşlev | KISS kararı | Uygulama karşılığı / durum |
 |---|---|---|---|
-| 01.01 | Savaşın nedeni ve tarafları — K/Ö | Koru | Açık / koşullu; tamamlanmış sayılmaz |
+| 01.01 | Savaşın nedeni ve tarafları — K/Ö | Koru | Kod karşılığı (kısmi/QA açık): 11: gerçek test tarafları ve bağımsız karşılaşma bağlamı; kampanya nedeni yok |
 | 01.02 | Savaş hedefi ve bitiş koşulu — Ö/A | Birleştir | Kod karşılığı (kısmi/QA açık): 12: gerçek toplam eşik |
 | 01.03 | Kendi ordusunun mevcudu ve bileşimi — K/M | Bağlamsal | Kod karşılığı (kısmi/QA açık): 11: gerçek dost grup listesi |
 | 01.04 | Bilinen düşman gücü — Ö/A | Bağlamsal | Kod karşılığı (kısmi/QA açık): 11: bilinmiyor, keşif yok |
-| 01.05 | Araziyi keşfetme — Ö | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
+| 01.05 | Araziyi keşfetme — Ö | Birleştir | Kod karşılığı (kısmi/QA açık): 08/11: mevcut taktik harita hazırlıkta sektör ve taslak dost konumlarıyla çalışır; keşif/3D inceleme ayrı |
 | 01.06 | Başlangıçtaki silah ve erzak durumu — K/A | Bağlamsal | Kod karşılığı (kısmi/QA açık): 11: gerçek başlangıç silah listesi; erzak ve mühimmat miktarı açık |
-| 01.07 | Çatışmaya girme veya vazgeçme — Ö/A | Koru | Açık / koşullu; tamamlanmış sayılmaz |
+| 01.07 | Çatışmaya girme veya vazgeçme — Ö/A | Koru | Kod karşılığı (kısmi/QA açık): 11: hazırlıktan onaylı vazgeçme, savaşı başlatmaz ve hazırlığa dönüş; kampanya sonucu yok |
 | 01.08 | Hazır olma ve geçiş — K/M/E | Koru | Kod karşılığı (kısmi/QA açık): 11: hazır kontrolü |
 | 02.01 | Sektör sayısı — K/A | Koru | Kod karşılığı (kısmi/QA açık): 11: sabit üç sektör açıklaması; değişken sektör sayısı açık |
 | 02.02 | Sektöre grup atama — K/E | Koru | Kod karşılığı (kısmi/QA açık): 11: sektör atama |
@@ -29,25 +29,25 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 03.06 | Seçimi temizleme — Ö/M | Koru | Kod karşılığı (kısmi/QA açık): 02/06: seçim/iptal |
 | 03.07 | Kontrol grupları — M/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): 02: kontrol grupları |
 | 03.08 | Birlik türüne göre bulma/seçme — Ö | Birleştir | Kod karşılığı (kısmi/QA açık): 07: tür filtresi ve seçme |
-| 03.09 | Düşmanı inceleme ve yanlış seçimi engelleme — Ö/E | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
+| 03.09 | Düşmanı inceleme ve yanlış seçimi engelleme — Ö/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): 02/07: ekran izdüşümüyle tıklanan rakip türü/donanımı, dost emir seçimine katılmaz; örtülme testi açık |
 | 04.01 | İlerle — M/E | Koru | Kod karşılığı (kısmi/QA açık): 03/04/06: hareket |
 | 04.02 | Saldır/Odaklan — K/E | Koru | Kod karşılığı (kısmi/QA açık): 03/06: gerçek hedef |
 | 04.03 | Konumu koru — K/M/E | Koru | Kod karşılığı (kısmi/QA açık): 03: tut |
 | 04.04 | Saldırarak ilerle — M/E | Birleştir | Kod karşılığı (kısmi/QA açık): 03: saldırarak ilerle |
 | 04.05 | Geri çekil — K/M/E | Koru | Kod karşılığı (kısmi/QA açık): 03: geri çekil; güvenli rota eksik |
 | 04.06 | Toplan — M/E | Koru | Kod karşılığı (kısmi/QA açık): 03/04: toplan |
-| 04.07 | Taciz et, uzaktan vur — K/E | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
+| 04.07 | Taciz et, uzaktan vur — K/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): 03: yalnız menzilli grupta taciz, hedefe göre yaklaşma ve uzaklaşma |
 | 04.08 | Dur/emri iptal et — Ö | Birleştir | Kod karşılığı (kısmi/QA açık): 03: tut ile iptal |
 | 04.09 | Takip veya destek — Ö/A | Ertele | Ertelendi — Dost takip/destek; gerçek takip mekanizması onayı bekler. |
-| 05.01 | Mesafeden tut — K/E | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
+| 05.01 | Mesafeden tut — K/E | Birleştir | Kod karşılığı (kısmi/QA açık): 03: taciz ile gerçek menzil bandını koruma |
 | 05.02 | Yakın savaşa hazırlan — K/E | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
 | 05.03 | Serbest ateş — K/M/E | Birleştir | Kod karşılığı (kısmi/QA açık): 03: ateş politikası |
 | 05.04 | Ateşi kes — M/E | Birleştir | Kod karşılığı (kısmi/QA açık): 03: ateş politikası |
 | 05.05 | Toplu ateş — Ö/A | Ertele | Ertelendi — Toplu ateş; gerçek salvo/doldurma mekanizması bekler. |
-| 05.06 | At-geri çekil — K/E | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
-| 05.07 | Süvari karşıtı mızrak — K/M/E | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
-| 05.08 | Süvari hücumu — M/E/Ö | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
-| 05.09 | Hücumdan ayrıl, yeniden toplan — Ö | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
+| 05.06 | At-geri çekil — K/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): 03: yalnız atlı menzilli için at ve geri çekil davranışı; mevcut dost donanımında uygun grup yok, QA açık |
+| 05.07 | Süvari karşıtı mızrak — K/M/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): 03: gerçek mızraklı piyade ile süvariye karşı hazırlık, mevcut karşı hasar sistemi |
+| 05.08 | Süvari hücumu — M/E/Ö | Bağlamsal | Kod karşılığı (kısmi/QA açık): 03: atlı yakın dövüşe özel hücum yaklaşımı; doğal denge QA açık |
+| 05.09 | Hücumdan ayrıl, yeniden toplan — Ö | Birleştir | Kod karşılığı (kısmi/QA açık): 03: saldırıyı iptal edip yeniden toplanma, otomatik çekilme+toplanma sırası açık |
 | 05.10 | Özel ekipman kullanımı — K/A | Ertele | Ertelendi — Özel ekipman; mekanik ve arketip bazında sonra. |
 | 06.01 | Hat — K/M/E | Koru | Kod karşılığı (kısmi/QA açık): 04: hat |
 | 06.02 | Kol — K/M/E | Koru | Kod karşılığı (kısmi/QA açık): 04: kol |
@@ -74,7 +74,7 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 08.04 | Sarsılma, kaçma, bozgun — K/E/A | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
 | 08.05 | Silah ve aktif ekipman — K/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): 07: silah |
 | 08.06 | Menzil ve görüş hattı — M/E | Birleştir | Kod karşılığı (kısmi/QA açık): 07: menzil; görüş eksik |
-| 08.07 | Mühimmat ve doldurma — K/A/E | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
+| 08.07 | Mühimmat ve doldurma — K/A/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): 07: gerçek saldırı bekleme süresi ilerleme yüzdesi; mühimmat stok sistemi yok |
 | 08.08 | Zırh ve karşılaşma uyumu — K/M/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): 07: zırh listesi |
 | 08.09 | Hız, yorgunluk ve hücum hazırlığı — M/Ö/A | Bağlamsal | Kod karşılığı (kısmi/QA açık): 07: anlık hareket/hücum durumu ve motorla aynı hız hesabı; yorgunluk açık |
 | 08.10 | Sıkışma, diziliş bozulması ve yeniden oluşma — M/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): 04: gerçek konuma göre yumuşak ayrışma, çakışan nokta ve sınır koruması; düzen bozulma raporu açık |
@@ -89,7 +89,7 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 10.02 | Diğer sektörlerin simülasyonu — K/E | Otomatik | Kod karşılığı (kısmi/QA açık): 09: ortak zaman |
 | 10.03 | Sektör raporu — K/Ö/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): 09: dost raporu |
 | 10.04 | Haberci ve emir gecikmesi — K/A/E | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
-| 10.05 | Komutanın yetkisi ve görevleri — K/A/E | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
+| 10.05 | Komutanın yetkisi ve görevleri — K/A/E | Birleştir | Kod karşılığı (kısmi/QA açık): 09: mevcut oyuncu/otomatik sektör planı yetki ve görev ayrımı; karakter komutanı yok |
 | 10.06 | Komutan kaybı — K/A/E | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
 | 10.07 | Yedeklerin otomatik tamamlaması — M/E | Otomatik | Kod karşılığı (kısmi/QA açık): 09: kapasite yedeği |
 | 10.08 | Taktik yedekleri savaşa sokma — Ö/A | Bağlamsal | Kod karşılığı (kısmi/QA açık): 09: kendi sektörü yedek çıkarma |
@@ -119,20 +119,20 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 13.02 | Önceki/sonraki grup | Bağlamsal | Kod karşılığı (kısmi/QA açık): 13: önceki/sonraki grup |
 | 13.03 | Karma seçimde türler arası geçiş | Bağlamsal | Kod karşılığı (kısmi/QA açık): 07: karma seçimde tür filtresi, bütün grup korunur |
 | 13.04 | Görünür aynı tür grupları seç | Bağlamsal | Kod karşılığı (kısmi/QA açık): 07: aktif sektör, ekran izdüşümü içindeki aynı tür dost gruplar; örtülme testi yok |
-| 13.05 | Emirsiz birlikleri bul | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
+| 13.05 | Emirsiz birlikleri bul | Birleştir | Kod karşılığı (kısmi/QA açık): 07: henüz açık hareket/savunma emri almamış gruplar filtresi; açık savunma emri emirsiz sayılmaz |
 | 13.06 | Hızlı kamera kaydırma | Birleştir | Kod karşılığı (kısmi/QA açık): 13: Shift + kamera hareketi 1,75 kat |
 | 13.07 | Kamera yönünü sıfırla | Bağlamsal | Kod karşılığı (kısmi/QA açık): 13: ayarlarda yön/eğim sıfırlama, konum ve zoom korunur |
 | 13.08 | Taktik genel görünüm | Birleştir | Kod karşılığı (kısmi/QA açık): 08: geniş harita |
 | 13.09 | Kamera noktası kaydet | Ertele | Ertelendi — Kamera konumu kaydetme; sektör ve grup odak yeterliliği test edilir. |
 | 13.10 | Son olaya odaklan | Birleştir | Kod karşılığı (kısmi/QA açık): 10: olay odak |
 | 14.01 | Yürü/koş | Bağlamsal | Kod karşılığı (kısmi/QA açık): 03/07: normal, yürüyüş ve koşu tempo çarpanı; yorgunluk modeli yok |
-| 14.02 | Düzenli yaklaş / doğrudan hücum | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
+| 14.02 | Düzenli yaklaş / doğrudan hücum | Birleştir | Kod karşılığı (kısmi/QA açık): 03: düzenli yaklaşmada ortak tempo ve şok hücumu kapalı, süvari hücumu farklı; temas dizilişi QA açık |
 | 14.03 | Takibi kes | Birleştir | Kod karşılığı (kısmi/QA açık): 03/07: takibi kes ve konumu koru, hareket ve takip hedefi iptal |
 | 14.04 | Sınırlı karşılık | Birleştir | Kod karşılığı (kısmi/QA açık): 03/07: 4 m sınırında takip, hedef uzaklaşınca geri dön |
 | 14.05 | Agresif takip | Birleştir | Kod karşılığı (kısmi/QA açık): 03/07: isteğe bağlı 12 m sınırlı agresif takip |
-| 14.06 | Kontrollü geri adım | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
+| 14.06 | Kontrollü geri adım | Bağlamsal | Kod karşılığı (kısmi/QA açık): 03: 2 m cepheyi koruyan yarım hızlı geri adım; ayrı geri yürüme animasyonu yok |
 | 14.07 | İleri baskı | Ertele | Ertelendi — İleri baskı; hat teması fiziği doğrulanmadan ekleme. |
-| 14.08 | Menzilli tehdide karşı korun | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
+| 14.08 | Menzilli tehdide karşı korun | Bağlamsal | Kod karşılığı (kısmi/QA açık): 03: gerçek kalkan donanımına bağlı sabit cephe koruması ve yönlü hasar azaltımı; doğal denge açık |
 | 14.09 | Dengeli davranış | Birleştir | Kod karşılığı (kısmi/QA açık): 03/07: dengeli varsayılan takip yok, özel duruş sıfırlanır |
 | 14.10 | Devriye | Ertele | Ertelendi — Devriye; iki noktalı görev ihtiyacı ve motoru sonra. |
 | 14.11 | Alanı koru | Birleştir | Kod karşılığı (kısmi/QA açık): 03/07: 8 m hareket sınırı ile alan koruma; ayrı hedef bölgeleri açık |
@@ -141,14 +141,14 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 14.14 | At in/bin | Ertele | Ertelendi — Attan in/bin; gerçek at ve kimlik yönetimi bekler. |
 | 15.01 | Çoklu grup dizilişini kilitle | Bağlamsal | Kod karşılığı (kısmi/QA açık): 04/07: seçili çoklu grup düzenini kilitle/çöz, göreli hedef konumları korunur ve düz hareket ortak tempo |
 | 15.02 | Geçici komuta grubu oluştur/çöz | Birleştir | Kod karşılığı (kısmi/QA açık): 02/07: mevcut kontrol grubu sistemi içinde kaydet/seç/çöz, asker ve grup kimliği korunur |
-| 15.03 | Fareyle cephe çiz | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
+| 15.03 | Fareyle cephe çiz | Birleştir | Kod karşılığı (kısmi/QA açık): 04/06: tek hat grubunda sağ fare sürükleme ile cephe/yön/saf, gerçek hedef önizlemesi |
 | 15.04 | Saf sayısını ayarla | Birleştir | Kod karşılığı (kısmi/QA açık): 04/07: hat dizilişinde 1–4 saf ayarı |
 | 15.05 | Kısa ileri/geri adım | Birleştir | Kod karşılığı (kısmi/QA açık): 03/07: cephe yönünde 2 m ileri/geri kısa hareket, sınır denetimi |
 | 15.06 | Küçük açılı dönüş | Birleştir | Kod karşılığı (kısmi/QA açık): 04/06: ortak yön belirleme aracı ile küçük açı dahil serbest dönüş |
 | 15.07 | Kare diziliş | Ertele | Ertelendi — Kare; çemberle mekanik farkı ve tarihsel uygunluk kanıtlanana kadar. |
-| 15.08 | Kalkan duvarı | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
+| 15.08 | Kalkan duvarı | Bağlamsal | Kod karşılığı (kısmi/QA açık): 03/04: yalnız kalkanlı piyadede iki saflı düzen ve sabit cephe koruması; mevcut dost kadrosunda uygun piyade yok, görsel animasyon açık |
 | 15.09 | Avcı alt grubu ayır/geri birleştir | Ertele | Ertelendi — Avcı ayır/birleştir; kalıcı kimlik/organizasyon kararı bekler. |
-| 15.10 | Eksilen safları tamamla | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
+| 15.10 | Eksilen safları tamamla | Birleştir | Kod karşılığı (kısmi/QA açık): 04/09: aynı gruptaki kapasite yedeğini boş yerle sınırlı kat ve safı yeniden oluştur; taktik yedek değişmez |
 | 15.11 | Üst komuta grubu oluştur | Ertele | Ertelendi — Üst komuta grubu; gerçek organizasyon/kimlik yetkisi bekler. |
 | 15.12 | Savunma hattı çiz | Ertele | Ertelendi — Çoklu savunma hattı; ortak grup planlama ve slot motoru doğrulanınca. |
 | 16.01 | Mevcut emirleri geçici göster | Bağlamsal | Kod karşılığı (kısmi/QA açık): 08: isteğe bağlı haritada aktif hedef doğrultuları |
@@ -156,14 +156,14 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 16.03 | Etkili ateş alanı | Birleştir | Kod karşılığı (kısmi/QA açık): 08: temel silah menzili katmanı; etkili görüş/engel alanı açık |
 | 16.04 | Emir kuyruğunu incele/tek adımı sil | Birleştir | Kod karşılığı (kısmi/QA açık): 07: gerçek bekleyen hareket hedefleri listesi ve tek adım silme |
 | 16.05 | Yorgunluk nedeni ve dinlenme | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
-| 16.06 | Etkinlik değişimi nedenleri | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
+| 16.06 | Etkinlik değişimi nedenleri | Birleştir | Kod karşılığı (kısmi/QA açık): 07: gerçek arazi/tempo/hücum/mızrak/kalkan/geri adım nedenleri |
 | 16.07 | Ateş edememe nedeni | Otomatik | Kod karşılığı (kısmi/QA açık): 07: gerçek ateş politikası, intikal, hedef, menzil, bekleme süresi |
-| 16.08 | Kanat/arka tehdit uyarısı | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
+| 16.08 | Kanat/arka tehdit uyarısı | Bağlamsal | Kod karşılığı (kısmi/QA açık): 10/13: gerçek kanat/arka isabeti uyarısı, grup başına 8 sn sınırlama |
 | 16.09 | Birlik karşılaştırması | Ertele | Ertelendi — Ayrı karşılaştırma ekranı; temel bilgi yetersiz kalırsa değerlendir. |
 | 16.10 | Son bilinen düşman konumu | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
 | 16.11 | Saha engeli ve korunma bilgisi | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
 | 16.12 | Tahmini varış | Ertele | Ertelendi — Varış tahmini; rota/hız hesabı doğrulanmadan sayı yok. |
-| 17.01 | Yetkiye göre komuta devral | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
+| 17.01 | Yetkiye göre komuta devral | Birleştir | Kod karşılığı (kısmi/QA açık): 09: seçili dost grupları gerçek manuel öncelikle devral; karakter yetkisi açık |
 | 17.02 | Birlik komutanına görev devret | Ertele | Ertelendi — Komutana görev devri; yetki ve otomasyon kuralı bekler. |
 | 17.03 | Keşif görevi | Ertele | Ertelendi — Keşif görevi; gerçek keşif/rapor sistemi bekler. |
 | 17.04 | Saha ikmalini koru/yenile | Ertele | Ertelendi — Saha ikmali; onaylı lojistik sistemi bekler. |
@@ -200,13 +200,13 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 20.05 | Yön ve cephe oku | Otomatik | Kod karşılığı (kısmi/QA açık): 06: gerçek grupYaw ile geçici cephe oku |
 | 20.06 | Ateş yayı ve menzil katmanı | Bağlamsal | Kod karşılığı (kısmi/QA açık): 08: temel silah menzili; gerçek ateş yayı/görüş açık |
 | 20.07 | Komutan etki alanı | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
-| 20.08 | Engel arkasında seçili birliği görme | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
+| 20.08 | Engel arkasında seçili birliği görme | Bağlamsal | Kod karşılığı (kısmi/QA açık): 06/07: isteğe bağlı 4 sn seçili dost grup zemin sınırı ekran üstünde, gerçek model silueti/örtülme testi açık |
 | 20.09 | Bitki örtüsünü geçici gizleme | Ertele | Ertelendi — Bitki gizleme; kamera/görüş ayrımı doğrulanana kadar. |
 | 20.10 | Sinematik görünüm | Birleştir | Kod karşılığı (kısmi/QA açık): 13: HUD gizleme ve Esc dönüş |
 | 20.11 | Geçici katman seçenekleri | Birleştir | Kod karşılığı (kısmi/QA açık): 08: geçici emir, menzil, hareket arazisi katmanları |
 | 20.12 | Hedefleme sırasında fare işaretçisi değişimi | Otomatik | Kod karşılığı (kısmi/QA açık): 06: hedef geçerliliği imleç ve metin, iptalde sıfırla |
 | 20.13 | Akıllı hedef bilgisi | Birleştir | Kod karşılığı (kısmi/QA açık): 06: geçerli hedef ve ret gerekçesi; engel/menzil ayrıntısı açık |
-| 20.14 | Kritik durumun görsel vurgusu | Otomatik | Açık / koşullu; tamamlanmış sayılmaz |
+| 20.14 | Kritik durumun görsel vurgusu | Otomatik | Kod karşılığı (kısmi/QA açık): 06/13: gerçek konumlu kritik olay 2.6 sn geçici zemin vurgusu, kalıcı simge yok |
 | 21.01 | Kamera görüş alanı ve yönü | Otomatik | Kod karşılığı (kısmi/QA açık): 08: kamera yönü |
 | 21.02 | Harita ölçeği ve yakınlaştırma | Birleştir | Kod karşılığı (kısmi/QA açık): 08: 1/2/4 ölçek, harita tıklaması doğru dünya koordinatı |
 | 21.03 | Taktik haritaya geçiş ve geri dönüş | Birleştir | Kod karşılığı (kısmi/QA açık): 08: genişlet/kapat |
