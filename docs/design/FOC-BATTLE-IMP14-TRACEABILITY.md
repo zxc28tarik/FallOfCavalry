@@ -80,8 +80,8 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 08.10 | Sıkışma, diziliş bozulması ve yeniden oluşma — M/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): 04: gerçek konuma göre yumuşak ayrışma, çakışan nokta ve sınır koruması; düzen bozulma raporu açık |
 | 09.01 | Yükseklik — M/E | Birleştir | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: Render ve simülasyon aynı yükseklik kaynağı; yükselti hasar etkisi |
 | 09.02 | Yol, açık alan, engebe — M/E | Birleştir | Kod karşılığı (kısmi/QA açık): 07: hareket çarpanı |
-| 09.03 | Orman ve görüş — Ö/A | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
-| 09.04 | Nehir, köprü, geçit — Ö/A | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
+| 09.03 | Orman ve görüş — Ö/A | Birleştir | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: İsteğe bağlı gerçek ağaç geometrisi, gövde çarpışması, görüş engeli ve orman hareketi |
+| 09.04 | Nehir, köprü, geçit — Ö/A | Birleştir | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: İsteğe bağlı nehir ve gerçek köprü geçidi; geçilemez su ve köprüye yönelme |
 | 09.05 | Harita sınırı ve güvenli çıkış — Ö/E | Otomatik | Kod karşılığı (kısmi/QA açık): 06: sınır |
 | 09.06 | Birlikler arası fiziksel engel — M/E | Otomatik | Kod karşılığı (kısmi/QA açık): 04: uzamsal komşu ayrışması ve sektör sınırı; sert çarpışma/engel rotası açık |
 | 09.07 | Kuşatma ve özel savaş hedefleri — Ö/A | Ertele | Ertelendi — Özel savaş türü; kapsamı onaylanmadan yeni arayüz yok. |
@@ -109,9 +109,9 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 12.01 | Zafer/yenilgi/çekilme ve sebep — K/M/E | Koru | Kod karşılığı (kısmi/QA açık): 12: sonuç |
 | 12.02 | Sektörlere göre sonuç — K/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): 12: sektör dökümü |
 | 12.03 | Kayıp, sağ kalan, yaralı — K/E | Koru | Kod karşılığı (kısmi/QA açık): 12: kayıp/kalan; yaralı ayrımı yok |
-| 12.04 | Esirler ve kaderi — K/A/E | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
+| 12.04 | Esirler ve kaderi — K/A/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: Sahada izole bozgun askerinin esir düşmesi; gerçek esir listesi ve tut/serbest bırak kararı; kampanya fidye/takas/hapis açık |
 | 12.05 | Karakter sonucu ve komuta boşluğu — K/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: Saha komuta taşıyıcısı durum kaydı; kampanya karakter sonucu açık |
-| 12.06 | Ganimet, altın ve mal — K/E | Bağlamsal | Açık / koşullu; tamamlanmış sayılmaz |
+| 12.06 | Ganimet, altın ve mal — K/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: Kontrol edilen sahada ölü düşmanın gerçek silah/zırh kaydı; yerel tekil sonuç envanteri, kampanya hazinesi/altın aktarımı açık |
 | 12.07 | Nam, deneyim ve savaş skoru — K/E | Bağlamsal | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: Gerçek isabet ve etkisiz bırakmaya bağlı savaş katkısı; kampanya namı/deneyimi açık |
 | 12.08 | Savaş sonrası ordu durumu — K/Ö/E | Birleştir | Kod karşılığı (kısmi/QA açık): 12: kalan ordu |
 | 12.09 | Kampanyaya dönüş ve kayıt — K/Ö/E | Koru | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: Benzersiz savaş ID ve gerçek sonuç JSON dışa aktarımı; kampanya tüketicisi açık |
@@ -161,7 +161,7 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 16.08 | Kanat/arka tehdit uyarısı | Bağlamsal | Kod karşılığı (kısmi/QA açık): 10/13: gerçek kanat/arka isabeti uyarısı, grup başına 8 sn sınırlama |
 | 16.09 | Birlik karşılaştırması | Ertele | Ertelendi — Ayrı karşılaştırma ekranı; temel bilgi yetersiz kalırsa değerlendir. |
 | 16.10 | Son bilinen düşman konumu | Bağlamsal | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: Saha gözlem mesafesi ve yükseklik görüşünden son konum ile kayıt yaşı |
-| 16.11 | Saha engeli ve korunma bilgisi | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
+| 16.11 | Saha engeli ve korunma bilgisi | Birleştir | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: Geçilemez nehir/ağaç gövdesi, yönlü kısmi arazi koruması ve harita/konum açıklaması |
 | 16.12 | Tahmini varış | Ertele | Ertelendi — Varış tahmini; rota/hız hesabı doğrulanmadan sayı yok. |
 | 17.01 | Yetkiye göre komuta devral | Birleştir | Kod karşılığı (kısmi/QA açık): 09: seçili dost grupları gerçek manuel öncelikle devral; karakter yetkisi açık |
 | 17.02 | Birlik komutanına görev devret | Ertele | Ertelendi — Komutana görev devri; yetki ve otomasyon kuralı bekler. |
@@ -186,7 +186,7 @@ Kaynak: ana envanter ve KISS 3.1/3.2. Uygulama eşlemesi yalnız kod kapsamına 
 | 19.05 | Verilen ve alınan kayıplar | Bağlamsal | Kod karşılığı (kısmi/QA açık): 07: alınan kayıp; verilen eksik |
 | 19.06 | Moral değişiminin yönü | Birleştir | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: Moral değişim yönü ve değerinin bağlamsal gösterimi |
 | 19.07 | Doldurma ilerlemesi ve hazır silahlar | Birleştir | Kod karşılığı (kısmi/QA açık): 07: gerçek saldırı cooldown, mühimmat ayrı eksik |
-| 19.08 | Mevcut arazi koruması | Birleştir | Açık / koşullu; tamamlanmış sayılmaz |
+| 19.08 | Mevcut arazi koruması | Birleştir | Kod karşılığı (kısmi/QA açık): IMP-15/son paket: Ağaç yakınındaki gerçek asker sayısı ve yönlü menzilli hasar azaltımı |
 | 19.09 | Saldırı ve savunma özellikleri | Birleştir | Kod karşılığı (kısmi/QA açık): 07: temel hasar/menzil; savunma etkisi eksik |
 | 19.10 | Temel özellik ve anlık etkinlik ayrımı | Birleştir | Kod karşılığı (kısmi/QA açık): 07: temel hasar/menzil ve anlık hareket/ateş durumu; etkinlik hesabı açık |
 | 19.11 | Birlik kartı/listesi alternatif erişimi | Bağlamsal | Kod karşılığı (kısmi/QA açık): 07: grup listesi |

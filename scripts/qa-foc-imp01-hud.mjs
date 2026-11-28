@@ -193,6 +193,8 @@ try {
   for(const [name,passed] of Object.entries(special))check('KISS special tactics '+name,passed);
   const condition=await page.evaluate(()=>{const b=window.focBattleEngine,s=b.activeSector,u=b.orderTargets()[0],g=s.playerGroups.find(g=>g.id===u.groupId);const old=u.fatigue;u.fatigue=.5;const slower=b.movementSpeed(u);u.fatigue=0;const normal=b.movementSpeed(u);u.fatigue=old;const command=b.setCommander(s.index,u.id)&&b.commanderStatus(s).available&&!b.setArmyCommander(u.id);b.setCommander(s.index,null);return {fatigue:slower<normal,command,morale:b.groupCondition(g).morale>=0,terrain:b.fieldLine({x:0,z:0},{x:20,z:20})};});
   for(const [name,passed] of Object.entries(condition))check('KISS battle condition '+name,passed);
+  const terrain=await page.evaluate(()=>{const b=window.focBattleEngine,C=b.constructor,t=C.terrainSpec(2,true),f=C.terrainSpec(1,true);return {bridge:C.passable(t,0,0),water:!C.passable(t,0,20),forest:!C.passable(f,-13,-8),plain:C.passable(C.terrainSpec(0,false),0,20)};});
+  for(const [name,passed] of Object.entries(terrain))check('KISS terrain rules '+name,passed);
   await page.mouse.click(battlefield.x,battlefield.y,{button:'right'});
   await page.screenshot({path:resolve(output,'context-root.png')});
   await page.locator('#focMenuOrders').click();

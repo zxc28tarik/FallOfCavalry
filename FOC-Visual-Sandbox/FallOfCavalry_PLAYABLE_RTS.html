@@ -18556,6 +18556,7 @@ function createSoldierPartTemplates() {
                     if(!this.settings.contextDetails)continue;
                     const condition=e.groupCondition(g.group||{soldiers:g.members});this.node('p','Moral: '+Math.round(condition.morale*100)+'% · '+condition.state+' · '+(condition.trend<-.00001?'düşüyor':condition.trend>.00001?'toparlanıyor':'sabit')+' · yorgunluk '+Math.round(condition.fatigue*100)+'% · savaş deneyimi '+condition.experience.toFixed(1),body);
                     this.node('p','Yorgunluk hareketi ve saldırı aralığını etkiler. Dinlenme yalnız çatışma dışında tam etkilidir. Kıdem kampanyaya bağlı değil.',body);
+                    this.node('p','Arazi korunması: '+g.members.filter(u=>e.terrainCover(u.position)).length+'/'+g.members.length+' asker ağaç yakınında; korunma atış yönüne bağlıdır.',body);
                     this.node('p','Zırh: '+shared(g.members.flatMap(u=>u.armorLoadout||[])),body);
                     this.node('p','Temel hasar: '+shared(props.map(p=>p.baseDmgMin+'–'+p.baseDmgMax))+' · saldırı aralığı: '+shared(props.map(p=>p.cooldown+' sn')),body);
                     this.node('p','Etkinlik nedenleri: '+shared(g.members.map(u=>e.effectDescription(u))),body);
@@ -18580,7 +18581,7 @@ function createSoldierPartTemplates() {
                 }
                 this.node('h3','Arazi — kamera merkezi',body);
                 const c=e.controller.renderer?.cameraController?.desired;
-                if(c){this.node('p',e.terrainDescription(c.targetX,c.targetZ),body);if(selected.length){const from=e.formationCenter(selected);this.node('p','Seçili birlikten kamera merkezine arazi görüşü: '+(e.fieldLine(from,{x:c.targetX,z:c.targetZ})?'açık':'kapalı')+' · sabit siper geometrisi yok',body);}}
+                if(c){this.node('p',e.terrainDescription(c.targetX,c.targetZ),body);if(selected.length){const from=e.formationCenter(selected);this.node('p','Seçili birlikten kamera merkezine arazi görüşü: '+(e.fieldLine(from,{x:c.targetX,z:c.targetZ})?'açık':'kapalı')+' · '+(e.terrainCover({x:c.targetX,z:c.targetZ})?'ağaç yakınında kısmi korunma':'arazi siperi yok'),body);}}
                 this.node('p','Moral ve yorgunluk savaş simülasyonundan gelir. Gerçek mühimmat stoku ve kampanya kıdemi bağlı değil.',body);
             }
             focus(pos){const c=this.e.controller.renderer?.cameraController;if(c&&pos){c.desired.targetX=pos.x;c.desired.targetZ=pos.z;}}
@@ -18606,7 +18607,7 @@ function createSoldierPartTemplates() {
                 canvas.addEventListener('contextmenu',ev=>ev.preventDefault());
                 const terrain=this.node('p',this.inspectedTerrain&&this.inspectedTerrain.sector===(this.preparationMap?'prep:'+this.prepSector:this.e.activeSector?.sectorId)?this.e.terrainDescription(this.inspectedTerrain.x,this.inspectedTerrain.z):'Haritada konum seçerek araziyi incele.',body);canvas.addEventListener('click',ev=>{const r=canvas.getBoundingClientRect(),b=this.mapBounds();const x=b.minX+(ev.clientX-r.left)/r.width*(b.maxX-b.minX),z=b.minZ+(ev.clientY-r.top)/r.height*(b.maxZ-b.minZ);this.inspectedTerrain={sector:this.preparationMap?'prep:'+this.prepSector:this.e.activeSector?.sectorId,x,z};terrain.textContent=this.e.terrainDescription(x,z);if(!this.preparationMap)this.focus({x,z});});
                 this.node('p',this.preparationMap?'Hazırlık yerleşimi ve hareket arazisi; rakip keşif verisi yok. Harita emir vermez.':'Dost gruplar ve kamera yönü. Son saha gözlemi katmanı yalnız gözlemlenen rakip konumlarını ve kayıt yaşını gösterir. Harita emir vermez.',body);
-                this.node('p','Kesikli çizgi: hedef doğrultusu, hesaplanmış rota değil. Menzil: temel silah değeri, görüş/engel garantisi değil. Arazi: yol +%20, engebe −%15.',body);
+                this.node('p','Kesikli çizgi: hedef doğrultusu, hesaplanmış rota değil. Menzil: temel silah değeri, görüş/engel garantisi değil. Arazi senaryosunda orman yavaşlatır, nehir yalnız köprüden geçilir.',body);
                 this.node('p',RTSBattleEngine.battleGoalText(),body);if(!this.preparationMap){const objective=this.node('p',this.e.objectiveText(),body);objective.id='focObjectiveInfo';}this.drawMap();
             }
             drawMap(){
@@ -18615,6 +18616,9 @@ function createSoldierPartTemplates() {
                 const x=v=>(v-b.minX)/(b.maxX-b.minX)*w,z=v=>(v-b.minZ)/(b.maxZ-b.minZ)*h;
                 ctx.clearRect(0,0,w,h);ctx.fillStyle='#30372b';ctx.fillRect(0,0,w,h);ctx.fillStyle='#626653';ctx.fillRect(x(-4.5),0,x(4.5)-x(-4.5),h);
                 if(this.mapLayer==='terrain'){const clip=v=>Math.max(0,Math.min(h,v));ctx.fillStyle='#555147';ctx.fillRect(0,0,w,clip(z(-45)));ctx.fillRect(0,clip(z(45)),w,h-clip(z(45)));ctx.fillStyle='#626653';ctx.fillRect(x(-4.5),0,x(4.5)-x(-4.5),h);}
+                const spec=this.preparationMap?RTSBattleEngine.terrainSpec(this.prepSector,this.terrainMode==='landscape'):e.terrainFor();
+                if(spec.kind==='forest'){ctx.fillStyle='#496b42';for(const p of spec.trees){ctx.beginPath();ctx.ellipse(x(p.x),z(p.z),4.2*w/(b.maxX-b.minX),4.2*h/(b.maxZ-b.minZ),0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#6d4f34';ctx.fillRect(x(p.x)-2,z(p.z)-2,4,4);ctx.fillStyle='#496b42';}}
+                if(spec.kind==='river'){ctx.fillStyle='#517f91';ctx.fillRect(x(-spec.half),0,x(spec.half)-x(-spec.half),h);ctx.fillStyle='#a48557';ctx.fillRect(x(-spec.half-.7),z(-spec.bridge),x(spec.half+.7)-x(-spec.half-.7),z(spec.bridge)-z(-spec.bridge));}
                 if(this.preparationMap){for(const g of this.draft||[])if(g.sector===this.prepSector&&!g.reserve&&Number.isFinite(g.x)&&Number.isFinite(g.z)){ctx.fillStyle='#e6d09b';ctx.fillRect(x(g.x)-4,z(g.z)-4,8,8);}return;}
                 const selected=e.formationGroups(e.orderTargets());
                 for(const g of selected){
@@ -18653,7 +18657,7 @@ function createSoldierPartTemplates() {
                     this.button(body,'Planı uygula',()=>{if(e.sendSectorOrder(s.index,select.value))this.refresh(true);else dispatchStatus.textContent='Uzak sektör için görevde komuta taşıyıcısı gerekir.';});const dispatchStatus=this.node('span','',body);
                     if(s.manualGroups?.size)this.button(body,'Manuel öncelikleri sıfırla',()=>{if(window.confirm('Bu sektörde manuel devralınan grupları yeniden plana bağla?')){s.manualGroups.clear();e.setSectorPlan(s.index,s.plan);this.refresh(true);}});
                     for(const g of s.playerGroups){
-                        const living=g.soldiers.filter(u=>u.alive&&u.hp>0),tactical=living.filter(u=>u.tacticalReserve).length,capacity=living.filter(u=>u.isReserve&&!u.tacticalReserve&&!u.withdrawn).length;
+                        const living=g.soldiers.filter(u=>u.alive&&u.hp>0),tactical=living.filter(u=>u.tacticalReserve).length,capacity=living.filter(u=>u.isReserve&&!u.tacticalReserve&&!u.withdrawn&&!u.capturedBy).length;
                         if(tactical||capacity)this.node('p',g.id+' · taktik yedek '+tactical+' · kapasite yedeği '+capacity,body);
                         if(g.tacticalReserve&&tactical)this.button(body,g.id+' · yedekten çıkar',()=>{e.releaseTacticalReserve(s.index,g.id);this.refresh(true);});
                     }
@@ -18723,6 +18727,7 @@ function createSoldierPartTemplates() {
                     const label=this.node('label','Yedek ',row),i=this.node('input',null,label);i.type='checkbox';i.checked=g.reserve;i.addEventListener('change',()=>{g.reserve=i.checked;updateTotals();});
                     const y=this.select(row,[[Math.PI/2,'Doğuya'],[-Math.PI/2,'Batıya'],[0,'Güneye'],[Math.PI,'Kuzeye']],g.yaw,v=>{g.yaw=Number(v);});y.setAttribute('aria-label',g.id+' yön');
                 }
+                const terrainChoice=this.node('label','Saha senaryosu ',box);this.select(terrainChoice,[['plain','Mevcut açık saha'],['landscape','Orman ve nehir geçidi']],this.terrainMode||'plain',v=>{this.terrainMode=v;});
                 const goalChoice=this.node('label','Deneme savaş hedefi ',box);this.select(goalChoice,[['standard','Kuvvet eşiği'],['hold','180 sn merkez hedefi']],this.objectiveMode||'standard',v=>{this.objectiveMode=v;});
                 this.button(box,'Başlangıç düzenini sıfırla',()=>{if(window.confirm('Tüm konuşlanma değişiklikleri sıfırlansın mı?')){this.draft=this.defaults();this.deployFilter='all';this.renderDeployment();}});
                 this.deployStatus('');
@@ -18741,6 +18746,7 @@ function createSoldierPartTemplates() {
                     if(changed&&slots.some(s=>Math.abs(g.x+s.dx)>55||Math.abs(g.z+s.dz)>55))return {ok:false,reason:g.id+': diziliş alan dışına taşıyor'};
                     const originalGroup=originalGroups.find(u=>u.id===g.id);
                     const positions=changed?slots.map(s=>({x:g.x+s.dx,z:g.z+s.dz})):originalGroup.soldiers.map(s=>({x:s.position.x,z:s.position.z}));
+                    if(this.terrainMode==='landscape'&&positions.some(p=>!RTSBattleEngine.passable(RTSBattleEngine.terrainSpec(g.sector,true),p.x,p.z)))return {ok:false,reason:g.id+': başlangıç yeri ağaç veya nehirle çakışıyor'};
                     plans.push({...g,changed,slots,positions});
                 }
                 for(let i=0;i<plans.length;i++)for(let j=i+1;j<plans.length;j++){
@@ -18770,7 +18776,7 @@ function createSoldierPartTemplates() {
             static OUTCOME_THRESHOLD=10;
             static FIELD_CAPACITY=150;
             static orderFeedback(reason){return ({no_selection:'Önce bir dost grup seç',invalid_ground:'Saha içinde geçerli zemin seç',invalid_enemy:'Yaşayan düşman grubu seç',selection_changed:'Seçim değişti; emri yeniden seç',formation_no_space:'Daha geniş bir konum veya farklı diziliş seç',unknown_order:'Geçersiz emir',unknown_formation:'Geçersiz diziliş',no_pending_order:'Önce hedef isteyen bir emir seç',face_busy:'Saldırı veya çekilme sürüyor; önce konumu koru',face_same_point:'Yön için merkezden farklı bir nokta seç',queue_unavailable:'Sıra için tek grup seç; en fazla 8 hareket hedefi',equipment_required:'Seçili bütün askerler uygun donanıma sahip olmalı',frontage_invalid:'Tek hat grubu seç ve geçerli bir cephe çiz'})[reason]||'Emir uygulanamadı';}
-            static battleGoalText(){const n=this.OUTCOME_THRESHOLD;return 'Zafer: karşı tarafın tüm sektörlerdeki toplam savaşabilir askeri (yedekler dahil; çekilenler hariç) '+n+' veya altına iner. İki taraf aynı sonuç kontrolünde bu eşiğe inerse beraberlik.';}
+            static battleGoalText(){const n=this.OUTCOME_THRESHOLD;return 'Zafer: karşı tarafın tüm sektörlerdeki toplam savaşabilir askeri (yedekler dahil; çekilenler ve esirler hariç) '+n+' veya altına iner. İki taraf aynı sonuç kontrolünde bu eşiğe inerse beraberlik.';}
             constructor(previewController) {
                 this.controller = previewController;
                 this.audio = new RTSAudioEngine();
@@ -18883,7 +18889,7 @@ function createSoldierPartTemplates() {
                 if(e.maxX-e.minX>b.maxX-b.minX||e.maxZ-e.minZ>b.maxZ-b.minZ)return null;
                 const dx=Math.max(b.minX-e.minX,Math.min(0,b.maxX-e.maxX));
                 const dz=Math.max(b.minZ-e.minZ,Math.min(0,b.maxZ-e.maxZ));
-                return points.map(p=>({...p,x:p.x+dx,z:p.z+dz}));
+                const fitted=points.map(p=>({...p,x:p.x+dx,z:p.z+dz}));return fitted.every(p=>this.validOrderPoint(p.x,p.z))?fitted:null;
             }
 
             makeFormation(group,anchor,form=group.form,yaw=group.yaw) {
@@ -18991,12 +18997,12 @@ function createSoldierPartTemplates() {
 
             validOrderPoint(x,z) {
                 const b=this.orderBounds();
-                return Number.isFinite(x)&&Number.isFinite(z)&&x>=b.minX&&x<=b.maxX&&z>=b.minZ&&z<=b.maxZ;
+                return Number.isFinite(x)&&Number.isFinite(z)&&x>=b.minX&&x<=b.maxX&&z>=b.minZ&&z<=b.maxZ&&RTSBattleEngine.passable(this.terrainFor(),x,z);
             }
 
             clampOrderPoint(x,z) {
                 const b=this.orderBounds();
-                return {x:Math.max(b.minX,Math.min(b.maxX,x)),z:Math.max(b.minZ,Math.min(b.maxZ,z))};
+                return RTSBattleEngine.dryPoint(this.terrainFor(),Math.max(b.minX,Math.min(b.maxX,x)),Math.max(b.minZ,Math.min(b.maxZ,z)));
             }
 
             enemyGroupMembers(id) {
@@ -19402,10 +19408,113 @@ function createSoldierPartTemplates() {
             }
 
             // AJAN 07: Arazi Hız Çarpanı & Yükseklik Avantajı
+            static terrainSpec(index,enabled){
+                if(!enabled)return {kind:'plain',trees:[]};
+                if(index===1)return {kind:'forest',trees:[[-13,-8],[-5,-7],[3,-8],[11,-6],[-11,0],[-3,2],[5,0],[13,3],[-13,10],[-5,11],[3,10],[11,12],[-9,19],[-1,19],[7,20]].map(([x,z])=>({x,z,r:.48}))};
+                if(index===2)return {kind:'river',half:2.6,bridge:6,trees:[]};
+                return {kind:'plain',trees:[]};
+            }
+            terrainFor(s=this.simulationSector||this.activeSector){return s?.terrainSpec||RTSBattleEngine.terrainSpec(-1,false);}
+            static segmentDistance(a,b,p){const dx=b.x-a.x,dz=b.z-a.z,len=dx*dx+dz*dz,t=len?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/len)):0;return Math.hypot(a.x+dx*t-p.x,a.z+dz*t-p.z);}
+            static passable(t,x,z){
+                if(!Number.isFinite(x)||!Number.isFinite(z))return false;
+                if(t.kind==='river'&&Math.abs(x)<t.half+.2&&Math.abs(z)>t.bridge-.45)return false;
+                return !t.trees.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.34);
+            }
+            static dryPoint(t,x,z){
+                if(t.kind==='river'&&Math.abs(x)<t.half+.2&&Math.abs(z)>t.bridge-.45)x=(x<0?-1:1)*(t.half+.3);
+                for(const p of t.trees){const dx=x-p.x,dz=z-p.z,len=Math.hypot(dx,dz);if(len<p.r+.34){const r=p.r+.4;x=p.x+(len?dx/len:1)*r;z=p.z+(len?dz/len:0)*r;}}
+                return {x,z};
+            }
+            static terrainRoute(t,a,b){
+                if(t.kind==='river'){
+                    const bank=t.half+.6,limit=t.bridge-1,clamp=z=>Math.max(-limit,Math.min(limit,z)),sign=x=>x<0?-1:1;
+                    if(Math.abs(a.x)<bank-.03){
+                        if(Math.abs(b.x)<bank&&Math.abs(a.z)<=limit&&Math.abs(b.z)<=limit)return b;
+                        return {x:sign(b.x)*bank,z:clamp(a.z)};
+                    }
+                    if(Math.abs(b.x)<bank&&Math.abs(a.x)>=bank-.03){
+                        if(Math.abs(a.x-sign(a.x)*bank)>.06||Math.abs(a.z-clamp(b.z))>.06)return {x:sign(a.x)*bank,z:clamp(b.z)};
+                        return b;
+                    }
+                    if(a.x*b.x<0){
+                        const near=sign(a.x)*bank,far=sign(b.x)*bank;
+                        if(Math.abs(a.x-near)<=.06&&Math.abs(a.z)<=limit+.06)return {x:far,z:clamp(a.z)};
+                        return {x:near,z:clamp((a.z+b.z)*.5)};
+                    }
+                }
+                for(const p of t.trees){
+                    const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<.1)break;
+                    const along=((p.x-a.x)*dx+(p.z-a.z)*dz)/len;
+                    if(along<=0||along>=len||RTSBattleEngine.segmentDistance(a,b,p)>p.r+.4)continue;
+                    const side=(a.x-p.x)*(-dz)+(a.z-p.z)*dx>=0?1:-1,off=p.r+1.05;
+                    return {x:p.x-side*dz/len*off,z:p.z+side*dx/len*off};
+                }return b;
+            }
+            terrainAt(x,z,s=this.simulationSector||this.activeSector){
+                const t=this.terrainFor(s);
+                if(t.kind==='river'&&Math.abs(x)<=t.half+.2)return Math.abs(z)<=t.bridge-.45?'Köprü':'Nehir — geçilemez';
+                if(t.kind==='forest'&&t.trees.some(p=>Math.hypot(x-p.x,z-p.z)<=4.2))return 'Orman';return null;
+            }
+            terrainCover(p,s=this.simulationSector||this.activeSector){return this.terrainFor(s).trees.some(tree=>Math.hypot(p.x-tree.x,p.z-tree.z)<=2.1);}
+            coverDamage(att,def,s){return this.terrainFor(s).trees.some(p=>Math.hypot(def.x-p.x,def.z-p.z)<=2.1&&RTSBattleEngine.segmentDistance(att,def,p)<1.2)?.85:1;}
+            renderTerrain(){
+                const r=this.controller.renderer,s=this.activeSector;if(!r?.scene||!r.disposables)return;
+                const scene=r.scene;if(!scene.focTerrainDecor)scene.focTerrainDecor=new Map();
+                for(const node of scene.focTerrainDecor.values())node.visible=false;
+                const t=this.terrainFor(s);if(this.gameState!=='IN_BATTLE'||t.kind==='plain')return;
+                const key=s.index+':'+t.kind;if(scene.focTerrainDecor.has(key)){scene.focTerrainDecor.get(key).visible=true;return;}
+                const root=new FOC_THREE.SceneNode();scene.add(root);scene.focTerrainDecor.set(key,root);
+                const box=FOC_THREE.PrimitiveGeometries.createUnitBox(),trunk=FOC_THREE.PrimitiveGeometries.createUnitCylinder(8),crown=FOC_THREE.PrimitiveGeometries.createUnitSphere(5,8);
+                r.disposables.geometries.push(box,trunk,crown);
+                const materials=new Map(),mesh=(geo,color,x,y,z,w,height,depth)=>{if(!materials.has(color)){const mat=new FOC_THREE.Material({color});materials.set(color,mat);r.disposables.materials.push(mat);}const n=new FOC_THREE.Mesh(geo,materials.get(color));n.position.set(x,y,z);n.scale.set(w,height,depth);root.add(n);};
+                if(t.kind==='forest')for(const p of t.trees){mesh(trunk,0x5b4430,p.x,1.5,p.z,p.r*2,3,p.r*2);mesh(crown,0x476044,p.x,3.3,p.z,4.1,3.6,4.1);}
+                if(t.kind==='river'){
+                    const b=s.battleBounds,depth=b.maxZ-b.minZ,mid=(b.maxZ+b.minZ)/2;
+                    mesh(box,0x527f93,0,.035,mid,t.half*2,.055,depth);mesh(box,0x7b583c,0,.13,0,t.half*2+1.4,.22,t.bridge*2);
+                    for(let z=-t.bridge+.5;z<t.bridge;z+=1)mesh(box,0xa48357,0,.26,z,t.half*2+1.4,.035,.07);
+                }
+            }
+            updateCaptures(s){
+                let changed=false;
+                for(const [side,groups,opponents] of [['player',s.playerGroups,s.enemyGroups],['enemy',s.enemyGroups,s.playerGroups]]){
+                    const active=groups.flatMap(g=>g.soldiers).filter(u=>u.alive&&u.hp>0&&!u.isReserve&&!u.routing&&!u.withdrawing);
+                    const hostile=opponents.flatMap(g=>g.soldiers).filter(u=>u.alive&&u.hp>0&&!u.isReserve&&!u.routing&&!u.withdrawing);
+                    for(const g of groups){if(!g.routing)continue;
+                        for(const u of g.soldiers){if(!u.alive||u.hp<=0||u.isReserve||!u.routing)continue;
+                            if(hostile.some(v=>Math.hypot(v.position.x-u.position.x,v.position.z-u.position.z)<=2.5)&&!active.some(v=>Math.hypot(v.position.x-u.position.x,v.position.z-u.position.z)<=6)){
+                                u.capturedBy=side==='player'?'enemy':'player';u.isReserve=true;u.withdrawing=false;u.routing=false;u.tacticalReserve=false;this.clearOrderMotion(u);u.currentOrder='captured';changed=true;
+                                this.addEvent('capture',g.id+' bir askeri esir düştü',s.sectorId,'normal');
+                            }
+                        }
+                    }
+                }if(changed)this.syncLivingSoldiersToRenderer();
+            }
+            static battleSpoils(result,controlledSectors){
+                if(result.winner!=='player')return [];
+                const seen=new Set(),out=[];
+                for(const u of result.roster){if(u.side!=='enemy'||u.alive||!controlledSectors.includes(u.sectorId)||seen.has(u.id))continue;seen.add(u.id);
+                    for(const [kind,items] of [['weapon',u.weaponLoadout],['armor',u.armorLoadout]])for(let i=0;i<items.length;i++)out.push({id:u.id+':'+kind+':'+i,sourceSoldierId:u.id,kind,item:items[i]});
+                }return out;
+            }
+            choosePrisoner(id,choice){
+                const r=this.result;if(!r||r.saved||!['hold','release'].includes(choice)||!r.prisoners.some(p=>p.id===id&&p.capturedBy==='player'))return false;
+                r.prisonerDecisions[id]=choice;return true;
+            }
+            saveBattleRecord(storage=globalThis.localStorage){
+                const r=this.result;if(!r?.battleId||!storage)return {ok:false,reason:'Sonuç veya kayıt deposu yok'};
+                const key='foc.battle.record.'+r.battleId;
+                try{const existing=storage.getItem(key);
+                    if(existing){const parsed=JSON.parse(existing);if(parsed.battleId!==r.battleId||parsed.winner!==r.winner||parsed.roster.length!==r.roster.length)return {ok:false,reason:'Kayıt uyuşmazlığı'};r.saved=true;return {ok:true,duplicate:true};}
+                    const ids=new Set(r.roster.map(u=>u.id));if(ids.size!==r.roster.length||r.roster.length!==r.stats.initialPlayer+r.stats.initialEnemy)return {ok:false,reason:'Asker kimliği / toplamı tutarsız'};
+                    storage.setItem(key,JSON.stringify({...r,saved:true}));r.saved=true;return {ok:true,duplicate:false};
+                }catch{return {ok:false,reason:'Yerel kayıt yazılamadı; JSON indirilebilir'};}
+            }
             static clamp01(v){return Math.max(0,Math.min(1,v));}
             static groundHeight(x,z){const dist=Math.hypot(x,z);if(dist<=74)return 0;const t=Math.min(1,(dist-74)/48);return (Math.sin(x*.065)*Math.cos(z*.065)+1.05)*2.5*t*t;}
             fieldLine(a,b){
                 const length=Math.hypot(b.x-a.x,b.z-a.z);if(!Number.isFinite(length))return false;
+                const t=this.terrainFor();if(t.trees.some(p=>Math.hypot(p.x-a.x,p.z-a.z)>.7&&Math.hypot(p.x-b.x,p.z-b.z)>.7&&RTSBattleEngine.segmentDistance(a,b,p)<p.r))return false;
                 if(Math.hypot(a.x,a.z)<=74&&Math.hypot(b.x,b.z)<=74)return true;
                 const ay=RTSBattleEngine.groundHeight(a.x,a.z)+1.55,by=RTSBattleEngine.groundHeight(b.x,b.z)+1.55;
                 const steps=Math.max(1,Math.ceil(length/3));
@@ -19467,13 +19576,13 @@ function createSoldierPartTemplates() {
             retreatPoint(u,g,s){
                 const b=s.battleBounds,home=g.homeAnchor||g.anchor||u.position;
                 const distances=[['x',b.minX,Math.abs(home.x-b.minX)],['x',b.maxX,Math.abs(home.x-b.maxX)],['z',b.minZ,Math.abs(home.z-b.minZ)],['z',b.maxZ,Math.abs(home.z-b.maxZ)]].sort((a,b)=>a[2]-b[2]);
-                const p={x:Math.max(b.minX+.1,Math.min(b.maxX-.1,u.position.x)),z:Math.max(b.minZ+.1,Math.min(b.maxZ-.1,u.position.z))};p[distances[0][0]]=distances[0][1];return p;
+                const p={x:Math.max(b.minX+.1,Math.min(b.maxX-.1,u.position.x)),z:Math.max(b.minZ+.1,Math.min(b.maxZ-.1,u.position.z))};p[distances[0][0]]=distances[0][1];return RTSBattleEngine.dryPoint(this.terrainFor(s),p.x,p.z);
             }
             beginGroupWithdrawal(g,s,rout=false){
                 if(g.withdrawn||g.withdrawing)return false;
                 g.routing=!!rout;g.withdrawing=true;g.orderQueue=[];g.tacticalReserve=false;
                 if(g.side==='player')s.manualGroups.add(g.id);
-                for(const u of g.soldiers){if(!u.alive||u.hp<=0||u.withdrawn)continue;
+                for(const u of g.soldiers){if(!u.alive||u.hp<=0||u.withdrawn||u.capturedBy)continue;
                     this.clearOrderMotion(u);u.routing=!!rout;u.withdrawing=true;u.currentOrder='retreat';
                     if(u.isReserve){u.withdrawn=true;u.withdrawing=false;u.routing=false;u.tacticalReserve=false;continue;}
                     u.targetPos=this.retreatPoint(u,g,s);
@@ -19488,7 +19597,7 @@ function createSoldierPartTemplates() {
             updateGroupCondition(s,dt){
                 const leader=this.commanderStatus(s),pos=leader.available?leader.unit.position:null;
                 for(const g of [...s.playerGroups,...s.enemyGroups]){
-                    const living=g.soldiers.filter(u=>u.alive&&u.hp>0&&!u.withdrawn),field=living.filter(u=>!u.isReserve);
+                    const living=g.soldiers.filter(u=>u.alive&&u.hp>0&&!u.withdrawn&&!u.capturedBy),field=living.filter(u=>!u.isReserve);
                     if(g.withdrawing){if(!living.length){g.withdrawn=true;g.withdrawing=false;}continue;}
                     if(!field.length)continue;
                     const lost=Math.max(0,(g.lastLiving??living.length)-living.length);g.lastLiving=living.length;
@@ -19529,8 +19638,9 @@ function createSoldierPartTemplates() {
                 if(o.state==='player'||o.state==='enemy')o[o.state]+=Math.min(dt,Math.max(0,o.limit-(this.battleTime-dt)));
             }
             movementSpeed(u){const tempo=u.side==='player'?({walk:.65,run:1.2}[u.movementTempo]||1):1;return (u.mountType!=='foot'?6.5:3.5)*this.getTerrainSpeedModifier(u.position.x,u.position.z)*(u.isCharging?1.45:1)*tempo*(1-.3*(u.fatigue||0));}
-            terrainDescription(x,z){const m=this.getTerrainSpeedModifier(x,z);return (m===1.2?'Yol':m===.85?'Engebe':'Çayır')+' · hareket '+Math.round(m*100)+'% · X '+x.toFixed(1)+' / Z '+z.toFixed(1)+' · yükseklik '+RTSBattleEngine.groundHeight(x,z).toFixed(1)+' m · sabit arazi siperi yok';}
+            terrainDescription(x,z){const m=this.getTerrainSpeedModifier(x,z),name=this.terrainAt(x,z);return (name||(m===1.2?'Yol':m===.85?'Engebe':'Çayır'))+' · hareket '+Math.round(m*100)+'% · X '+x.toFixed(1)+' / Z '+z.toFixed(1)+' · yükseklik '+RTSBattleEngine.groundHeight(x,z).toFixed(1)+' m · '+(this.terrainCover({x,z})?'ağaç yakınında yönlü kısmi korunma':'arazi siperi yok');}
             getTerrainSpeedModifier(x, z) {
+                const terrain=this.terrainAt(x,z);if(terrain==='Orman')return .78;if(terrain==='Köprü')return .9;if(terrain==='Nehir — geçilemez')return 0;
                 if (Math.abs(x) < 4.5) return 1.20; // Yol
                 if (Math.abs(z) > 45) return 0.85; // Bataklık / engebe
                 return 1.0; // Normal çayır
@@ -19703,7 +19813,7 @@ function createSoldierPartTemplates() {
                 this.pendingOrder=null;this.lastOrderResult=null;this.clearTargetPreview();
                 this.hud.closeMenu();this.utilities.close();
                 this.controller?.renderer?.selectionManager?.reset();
-                this.gameState = 'PRE_BATTLE';
+                this.gameState = 'PRE_BATTLE';this.renderTerrain();
                 this.isPaused = false;
                 const preOverlay = document.getElementById('rtsPreBattleOverlay');
                 if (preOverlay) preOverlay.style.display = 'flex';
@@ -19743,7 +19853,7 @@ function createSoldierPartTemplates() {
                     this.controller.activeSectorIdx=0;
                     this.controller._buildSectorManager('test');
                     this.utilities.applyDeployment(draft);
-                    this.initSoldierInstances();
+                    this.initSoldierInstances();this.renderTerrain();
                     this.armyCommanderId=null;this.battleObjective=this.utilities.objectiveMode==='hold'?{x:0,z:0,radius:12,limit:180,state:'neutral',player:0,enemy:0}:null;
                     this.battleId=globalThis.crypto?.randomUUID?.()||('battle-'+Date.now()+'-'+Math.random());
                     this.refreshReports();
@@ -19765,13 +19875,13 @@ function createSoldierPartTemplates() {
                 const sm=this.controller.sectorManager;
                 if(!sm)return;
                 for(const sector of sm.sectors){
-                    sector.plan='manual';sector.manualGroups=new Set();sector.layoutLocks=new Set();sector.report=null;sector.commanderId=null;sector.pendingDispatch=null;sector.commanderUnavailable=false;sector.recon=new Map();
+                    sector.plan='manual';sector.manualGroups=new Set();sector.layoutLocks=new Set();sector.report=null;sector.commanderId=null;sector.pendingDispatch=null;sector.commanderUnavailable=false;sector.recon=new Map();sector.terrainSpec=RTSBattleEngine.terrainSpec(sector.index,this.utilities.terrainMode==='landscape');
                     const initial=sector.getAllSoldiers(),derived=deriveSectorViewBounds({soldiers:initial}).bounds;
                     sector.battleBounds={minX:Math.min(DEFAULT_SECTOR_BOUNDS.minX,derived.minX,...initial.map(u=>u.position.x)),maxX:Math.max(DEFAULT_SECTOR_BOUNDS.maxX,derived.maxX,...initial.map(u=>u.position.x)),minZ:Math.min(DEFAULT_SECTOR_BOUNDS.minZ,derived.minZ,...initial.map(u=>u.position.z)),maxZ:Math.max(DEFAULT_SECTOR_BOUNDS.maxZ,derived.maxZ,...initial.map(u=>u.position.z))};
                     for(const [side,groups] of [['player',sector.playerGroups],['enemy',sector.enemyGroups]]){
                         let active=0;
                         for(const grp of groups)for(const s of grp.soldiers){
-                            s.hp=s.maxHp||100;s.alive=true;s.state='ready';s.isCombatActing=false;s.fatigue=0;s.battleXP=0;s.battleKills=0;s.routing=false;s.withdrawing=false;s.withdrawn=false;s.resting=false;s.meleeReady=false;
+                            s.hp=s.maxHp||100;s.alive=true;s.state='ready';s.isCombatActing=false;s.fatigue=0;s.battleXP=0;s.battleKills=0;s.routing=false;s.withdrawing=false;s.withdrawn=false;s.resting=false;s.meleeReady=false;s.capturedBy=null;
                             grp.morale=1;grp.moraleTrend=0;grp.lastLiving=grp.soldiers.length;grp.routing=false;grp.withdrawing=false;grp.withdrawn=false;grp.homeAnchor={...grp.anchor};
                             s.timeSinceLastAttack=Math.random()*2;s.targetPos=null;s.targetWaypoints=[];s.moveCohort=null;
                             s.isCharging=false;s.isBraced=false;s.shieldGuard=false;s.controlledBackstep=false;s.attackMode=null;s.attackGroupId=null;s.formationYaw=null;
@@ -19846,7 +19956,7 @@ function createSoldierPartTemplates() {
                 }
             }
 
-            refillSelectedRanks(){const units=this.orderTargets(),sector=this.activeSector;if(!units.length||!sector)return this.orderResult(false,'no_selection');const groups=this.formationGroups(units),plans=[];let capacity=Math.max(0,RTSBattleEngine.FIELD_CAPACITY-sector.playerGroups.flatMap(g=>g.soldiers).filter(u=>u.alive&&u.hp>0&&!u.isReserve).length);for(const g of groups){const waiting=(g.group?.soldiers||[]).filter(u=>u.alive&&u.hp>0&&u.isReserve&&!u.tacticalReserve&&!u.withdrawn&&!u.withdrawing),extra=waiting.slice(0,capacity);capacity-=extra.length;const expanded={...g,members:[...g.members,...extra]},points=this.fitFormation(this.makeFormation(expanded,g.center,g.form,g.yaw));if(!points)return this.orderResult(false,'formation_no_space');plans.push({g,extra,points,waiting:waiting.length-extra.length});}this.markManual(units);this.assignExplicitOrder(units);this.clearQueuedMoves(units);for(const p of plans){for(const u of p.extra){u.isReserve=false;u.movementTempo=p.g.group?.tempo||'normal';}for(const q of p.points)this.applyFormationPoint(q,'regroup');if(p.extra.length||p.waiting)this.addEvent('reserve',p.g.id+': '+p.extra.length+' yedek katıldı, '+p.waiting+' kapasite bekliyor',sector.sectorId,'normal');}this.pendingOrder=null;this.audio.playOrderHorn();this.syncLivingSoldiersToRenderer();return this.orderResult(true,'accepted',plans.reduce((n,p)=>n+p.points.length,0));}
+            refillSelectedRanks(){const units=this.orderTargets(),sector=this.activeSector;if(!units.length||!sector)return this.orderResult(false,'no_selection');const groups=this.formationGroups(units),plans=[];let capacity=Math.max(0,RTSBattleEngine.FIELD_CAPACITY-sector.playerGroups.flatMap(g=>g.soldiers).filter(u=>u.alive&&u.hp>0&&!u.isReserve).length);for(const g of groups){const waiting=(g.group?.soldiers||[]).filter(u=>u.alive&&u.hp>0&&u.isReserve&&!u.tacticalReserve&&!u.withdrawn&&!u.withdrawing&&!u.capturedBy),extra=waiting.slice(0,capacity);capacity-=extra.length;const expanded={...g,members:[...g.members,...extra]},points=this.fitFormation(this.makeFormation(expanded,g.center,g.form,g.yaw));if(!points)return this.orderResult(false,'formation_no_space');plans.push({g,extra,points,waiting:waiting.length-extra.length});}this.markManual(units);this.assignExplicitOrder(units);this.clearQueuedMoves(units);for(const p of plans){for(const u of p.extra){u.isReserve=false;u.movementTempo=p.g.group?.tempo||'normal';}for(const q of p.points)this.applyFormationPoint(q,'regroup');if(p.extra.length||p.waiting)this.addEvent('reserve',p.g.id+': '+p.extra.length+' yedek katıldı, '+p.waiting+' kapasite bekliyor',sector.sectorId,'normal');}this.pendingOrder=null;this.audio.playOrderHorn();this.syncLivingSoldiersToRenderer();return this.orderResult(true,'accepted',plans.reduce((n,p)=>n+p.points.length,0));}
             releaseTacticalReserve(index,id) {
                 const s=this.controller.sectorManager?.sectors[index],g=s?.playerGroups.find(g=>g.id===id);
                 if(this.gameState!=='IN_BATTLE'||!g?.tacticalReserve||g.withdrawing||g.withdrawn)return false;
@@ -19968,7 +20078,7 @@ function createSoldierPartTemplates() {
                     this.simulationSector=sector;
                     try{
                         this.updateDispatch(sector);if(ai){this.updateSectorPlan(sector);this.updateEnemyAI();}
-                        this.dispatchQueuedMoves(sector);this.updateHoldBehavior(sector);this.updatePlayerOrderTargets();this.updateMovement(dt);this.updateCombat(dt);this.updateGroupCondition(sector,dt);if(ai)this.updateRecon(sector);
+                        this.dispatchQueuedMoves(sector);this.updateHoldBehavior(sector);this.updatePlayerOrderTargets();this.updateMovement(dt);this.updateCombat(dt);this.updateGroupCondition(sector,dt);if(ai){this.updateCaptures(sector);this.updateRecon(sector);}
                     }finally{this.simulationSector=null;}
                 }
                 this.updateObjective(dt);this.updateTracers(dt);
@@ -19999,7 +20109,7 @@ function createSoldierPartTemplates() {
                         shifts[i].x-=nx*push;shifts[i].z-=nz*push;shifts[j].x+=nx*push;shifts[j].z+=nz*push;
                     }
                 }
-                for(let i=0;i<units.length;i++){const p=units[i].position,v=shifts[i],len=Math.hypot(v.x,v.z),scale=len>.35?.35/len:1,x=Math.max(bounds.minX,Math.min(bounds.maxX,p.x+v.x*scale)),z=Math.max(bounds.minZ,Math.min(bounds.maxZ,p.z+v.z*scale));if(x!==p.x||z!==p.z){p.x=x;p.z=z;changed=true;}}
+                for(let i=0;i<units.length;i++){const p=units[i].position,v=shifts[i],len=Math.hypot(v.x,v.z),scale=len>.35?.35/len:1,x=Math.max(bounds.minX,Math.min(bounds.maxX,p.x+v.x*scale)),z=Math.max(bounds.minZ,Math.min(bounds.maxZ,p.z+v.z*scale));if((x!==p.x||z!==p.z)&&RTSBattleEngine.passable(this.terrainFor(),x,z)){p.x=x;p.z=z;p.y=RTSBattleEngine.groundHeight(x,z);changed=true;}}
                 return changed;
             }
             updateMovement(dt) {
@@ -20027,18 +20137,16 @@ function createSoldierPartTemplates() {
                             if(s.isMoving)anyMoved=true;
                             s.isMoving=false;s.walkBlend=0;s.isCharging=false;
                         } else if (s.targetPos && (Math.abs(s.targetPos.x - s.position.x) > 0.08 || Math.abs(s.targetPos.z - s.position.z) > 0.08)) {
-                            const dx = s.targetPos.x - s.position.x;
-                            const dz = s.targetPos.z - s.position.z;
-                            const dist = Math.hypot(dx, dz);
+                            const terrain=this.terrainFor(activeSector);if(!RTSBattleEngine.passable(terrain,s.targetPos.x,s.targetPos.z))s.targetPos=RTSBattleEngine.dryPoint(terrain,s.targetPos.x,s.targetPos.z);const final=s.targetPos,way=RTSBattleEngine.terrainRoute(terrain,s.position,final);
+                            const dx = way.x - s.position.x,dz = way.z - s.position.z,dist = Math.hypot(dx, dz);if(dist<.001)continue;
 
                             // AJAN 07: Arazi Hız Çarpanı (Yolda 1.20x)
                             const speed = (pace.get(s)??this.movementSpeed(s))*(s.controlledBackstep?.5:1);
                             const step = Math.min(dist, speed * dt);s.actualMovementSpeed=dt>0?step/dt:0;
 
-                            s.position.x += (dx / dist) * step;
-                            s.position.z += (dz / dist) * step;
+                            const nx=s.position.x+(dx/dist)*step,nz=s.position.z+(dz/dist)*step;if(RTSBattleEngine.passable(terrain,nx,nz)){s.position.x=nx;s.position.z=nz;}else{s.isMoving=false;s.walkBlend=0;s.actualMovementSpeed=0;continue;}
                             s.position.y=RTSBattleEngine.groundHeight(s.position.x,s.position.z);
-                            if(s.withdrawing&&dist-step<=.08){s.withdrawn=true;s.withdrawing=false;s.routing=false;s.isReserve=true;s.targetPos=null;s.isMoving=false;s.walkBlend=0;anyMoved=true;continue;}
+                            if(s.withdrawing&&Math.hypot(s.position.x-final.x,s.position.z-final.z)<=.08){s.withdrawn=true;s.withdrawing=false;s.routing=false;s.isReserve=true;s.targetPos=null;s.isMoving=false;s.walkBlend=0;anyMoved=true;continue;}
                             if(!s.controlledBackstep)s.facingYaw = Math.atan2(dx, dz);
                             s.isMoving = true;
                             s.walkBlend = 1.0;
@@ -20195,7 +20303,7 @@ function createSoldierPartTemplates() {
 
                     const targetGroups=target.side==='player'?activeSector.playerGroups:activeSector.enemyGroups;
                     const same=targetGroups.find(g=>g.id===target.groupId);
-                    const eligible=s=>s.alive&&s.hp>0&&s.isReserve&&!s.tacticalReserve&&!s.withdrawn&&!s.withdrawing;
+                    const eligible=s=>s.alive&&s.hp>0&&s.isReserve&&!s.tacticalReserve&&!s.withdrawn&&!s.withdrawing&&!s.capturedBy;
                     const nextReserve=same?.soldiers.find(eligible)||targetGroups.flatMap(g=>g.soldiers).find(eligible);
                     if(nextReserve){
                         nextReserve.isReserve=false;
@@ -20245,7 +20353,7 @@ function createSoldierPartTemplates() {
                             }
                         }
 
-                        if (target && minDist <= range && (!isRanged||this.fieldLine(att.position,target.position))) {
+                        if (target && minDist <= range && this.fieldLine(att.position,target.position)&& (isRanged||this.terrainFor(activeSector).kind!=='river'||!(Math.abs(att.position.x)>2.6&&Math.abs(target.position.x)>2.6&&att.position.x*target.position.x<0&&Math.abs((att.position.z+target.position.z)*.5)>5.55))) {
                             const dx = target.position.x - att.position.x;
                             const dz = target.position.z - att.position.z;
                             att.facingYaw = Math.atan2(dx, dz);
@@ -20297,7 +20405,7 @@ function createSoldierPartTemplates() {
                                 }
 
                                 const elevation=this.getElevationAdvantage(att.position.x,att.position.z,target.position.x,target.position.z);
-                                dmg=Math.max(1,Math.round(dmg*this.shieldDamageMultiplier(target,isRanged,att)*(1-.25*(att.fatigue||0))*elevation.damageBonus*(!isRanged&&att.meleeReady?1.1:1)));
+                                dmg=Math.max(1,Math.round(dmg*this.shieldDamageMultiplier(target,isRanged,att)*(1-.25*(att.fatigue||0))*elevation.damageBonus*(isRanged?this.coverDamage(att.position,target.position,activeSector):1)*(!isRanged&&att.meleeReady?1.1:1)));
                                 att.meleeReady=false;att.resting=false;att.battleXP=(att.battleXP||0)+1;
                                 if(target.side==='player')this.recordFlankThreat(activeSector,target,att);
                                 target.hp -= dmg;
@@ -20339,7 +20447,7 @@ function createSoldierPartTemplates() {
                 this.aggregateBattleStats();
                 const threshold=RTSBattleEngine.OUTCOME_THRESHOLD;
                 const sectors=this.controller.sectorManager.sectors;
-                const ready=side=>sectors.reduce((n,s)=>n+s[side+'Groups'].reduce((k,g)=>k+g.soldiers.filter(u=>u.alive&&u.hp>0&&!u.withdrawn).length,0),0);
+                const ready=side=>sectors.reduce((n,s)=>n+s[side+'Groups'].reduce((k,g)=>k+g.soldiers.filter(u=>u.alive&&u.hp>0&&!u.withdrawn&&!u.capturedBy).length,0),0);
                 const p=ready('player')<=threshold,e=ready('enemy')<=threshold;
                 if(!p&&!e&&this.battleObjective&&this.battleTime>=this.battleObjective.limit){const o=this.battleObjective;return this.finishBattle(Math.abs(o.player-o.enemy)<.001?'draw':o.player>o.enemy?'player':'enemy','Süreli merkez hedefi sonuçlandı.');}
                 if(!p&&!e)return false;
@@ -20350,12 +20458,14 @@ function createSoldierPartTemplates() {
                 if(this.result||this.gameState!=='IN_BATTLE')return false;
                 this.aggregateBattleStats();this.gameState='POST_BATTLE';this.stats.winner=winner;
                 this.pendingOrder=null;this.clearTargetPreview();this.utilities.close();
-                this.result={battleId:this.battleId,winner,reason,duration:this.battleTime,stats:{...this.stats},objective:this.battleObjective?{...this.battleObjective}:null,armyCommanderId:this.armyCommanderId,commanders:this.controller.sectorManager.sectors.map(s=>({sector:s.sectorId,id:s.commanderId,status:this.commanderStatus(s).available?'available':'unavailable'})),roster:this.controller.sectorManager.sectors.flatMap(s=>s.getAllSoldiers().map(u=>({id:u.id,groupId:u.groupId,side:u.side,hp:u.hp,maxHp:u.maxHp,alive:u.alive,withdrawn:!!u.withdrawn,withdrawing:!!u.withdrawing,weaponLoadout:[...u.weaponLoadout],armorLoadout:[...u.armorLoadout],battleXP:u.battleXP||0,battleKills:u.battleKills||0}))),sectors:this.controller.sectorManager.sectors.map(s=>({
+                this.result={battleId:this.battleId,winner,reason,duration:this.battleTime,stats:{...this.stats},objective:this.battleObjective?{...this.battleObjective}:null,armyCommanderId:this.armyCommanderId,commanders:this.controller.sectorManager.sectors.map(s=>({sector:s.sectorId,id:s.commanderId,status:this.commanderStatus(s).available?'available':'unavailable'})),roster:this.controller.sectorManager.sectors.flatMap(s=>s.getAllSoldiers().map(u=>({id:u.id,groupId:u.groupId,side:u.side,hp:u.hp,maxHp:u.maxHp,alive:u.alive,sectorId:s.sectorId,withdrawn:!!u.withdrawn,withdrawing:!!u.withdrawing,capturedBy:u.capturedBy||null,weaponLoadout:[...u.weaponLoadout],armorLoadout:[...u.armorLoadout],battleXP:u.battleXP||0,battleKills:u.battleKills||0}))),sectors:this.controller.sectorManager.sectors.map(s=>({
                     label:s.label,player:s.playerGroups.reduce((n,g)=>n+g.soldiers.filter(u=>u.alive&&u.hp>0).length,0),
                     enemy:s.enemyGroups.reduce((n,g)=>n+g.soldiers.filter(u=>u.alive&&u.hp>0).length,0),
                     playerTotal:s.playerGroups.reduce((n,g)=>n+g.soldiers.length,0),enemyTotal:s.enemyGroups.reduce((n,g)=>n+g.soldiers.length,0),
                     groups:s.playerGroups.map(g=>({id:g.id,name:g.name||g.id,total:g.soldiers.length,alive:g.soldiers.filter(u=>u.alive&&u.hp>0).length}))
                 }))};
+                const controlled=this.controller.sectorManager.sectors.filter(s=>s.playerGroups.some(g=>g.soldiers.some(u=>u.alive&&u.hp>0&&!u.isReserve&&!u.withdrawing))&&!s.enemyGroups.some(g=>g.soldiers.some(u=>u.alive&&u.hp>0&&!u.isReserve&&!u.withdrawing))).map(s=>s.sectorId);
+                this.result.prisoners=this.result.roster.filter(u=>u.capturedBy).map(u=>({id:u.id,side:u.side,capturedBy:u.capturedBy}));this.result.prisonerDecisions=Object.fromEntries(this.result.prisoners.filter(u=>u.capturedBy==='player').map(u=>[u.id,'hold']));this.result.recovered=RTSBattleEngine.battleSpoils(this.result,controlled);this.result.controlledSectors=controlled;this.result.saved=false;
                 if(winner==='player')this.audio.playVictory();
                 this.showPostBattleScreen();return true;
             }
@@ -20387,7 +20497,11 @@ function createSoldierPartTemplates() {
                 if(r.objective)line('Hedef tutma süresi: dost '+Math.floor(r.objective.player)+' / rakip '+Math.floor(r.objective.enemy)+' sn');
                 for(const c of r.commanders)if(c.id)line(c.sector+' · '+c.id+' · '+c.status);
                 const exportButton=document.createElement('button');exportButton.type='button';exportButton.textContent='Savaş sonucunu JSON indir';exportButton.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='FOC-'+r.battleId+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};extra.append(exportButton);
-                line('Bağımsız savaş kaydı; kampanya, esir ve ganimet aktarımı bağlı değil.');
+                const prisoners=r.prisoners.filter(p=>p.capturedBy==='player');line('Alınan esir: '+prisoners.length+' · esir düşen dost: '+r.prisoners.filter(p=>p.capturedBy==='enemy').length);
+                if(prisoners.length){const status=document.createElement('div');status.textContent='Tutulan: '+prisoners.length;extra.append(status);for(const [choice,label] of [['hold','Esirleri tut'],['release','Esirleri serbest bırak']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=r.saved;b.onclick=()=>{if(!window.confirm(label+'?'))return;for(const p of prisoners)this.choosePrisoner(p.id,choice);status.textContent=choice==='hold'?'Esirler tutulacak':'Esirler serbest bırakılacak';};extra.append(b);}}
+                const loot=new Map();for(const item of r.recovered)loot.set(item.item,(loot.get(item.item)||0)+1);line('Kontrol edilen sahadan alınan gerçek donanım: '+([...loot].map(([k,v])=>k+' ×'+v).join(', ')||'Yok'));
+                const save=document.createElement('button'),saveStatus=document.createElement('div');save.type='button';save.textContent='Savaş kaydını sakla';save.disabled=r.saved;save.onclick=()=>{const res=this.saveBattleRecord();saveStatus.textContent=res.ok?(res.duplicate?'Bu savaş zaten kayıtlı':'Savaş bir kez kaydedildi'):res.reason;if(res.ok){save.disabled=true;for(const b of extra.querySelectorAll('button'))if(b!==exportButton)b.disabled=true;}};extra.append(save,saveStatus);
+                line('Bağımsız savaş kaydı ve donanım listesi; kampanya hazinesi, altın, fidye ve gerçek kampanya envanter aktarımı bağlı değil.');
             }
         }
 
@@ -21371,7 +21485,7 @@ function createSoldierPartTemplates() {
 
                 if(this.battleEngine?.pendingOrder)this.battleEngine.cancelOrderTarget();
                 this.sectorManager?.setActiveSector(index);
-                if(this.battleEngine){this.battleEngine.activeTracers=[];this.battleEngine.utilities?.refresh();}
+                if(this.battleEngine){this.battleEngine.activeTracers=[];this.battleEngine.renderTerrain();this.battleEngine.utilities?.refresh(true);}
                 this.renderer?.selectionManager?.context();
                 const snapshot = this._getSnapshot();
                 if (this.renderer && this.renderer.isInitialized && !this.renderer.isContextLost) {
