@@ -3858,9 +3858,10 @@
 
             for (let i = 0; i < allSoldiers.length; i++) {
                 const s = allSoldiers[i];
-                if (!s || !s.alive || s.hp <= 0 || s.tacticalReserve || s.isReserve) continue;
+                if (!s || !s.alive || s.hp <= 0) continue;
 
                 const side = s.side === 'enemy' ? 'enemy' : 'player';
+                if(s.tacticalReserve||s.isReserve){hiddenAlive[side]++;continue;}
                 if (visible[side] >= limits[side]) {
                     hiddenAlive[side]++;
                     continue;
@@ -12737,7 +12738,7 @@ function createSoldierPartTemplates() {
                 if (this.renderer && this.scene && this.cameraController) {
                     this.renderer.render(this.scene, this.cameraController.camera);
                 }
-                if(window.focBattleEngine?.controller?.renderer===this)window.focBattleEngine.renderTargetPreview(now);
+                if(window.focBattleEngine?.controller?.renderer===this){window.focBattleEngine.renderTargetPreview(now);window.focBattleEngine.utilities?.tick();}
                 return activeCount;
             }
 
@@ -18221,6 +18222,7 @@ function createSoldierPartTemplates() {
             }
             openMenu(x,y) {
                 if(!this.canUseMenu()||this.engine.pendingOrder)return false;
+                if(this.engine.utilities?.page)this.engine.utilities.close();
                 this.menuOpen=true;
                 this.menuSignature=this.engine.selectionSignature(this.engine.orderTargets());
                 this.menuAnchor={x,y};
@@ -18292,7 +18294,6 @@ function createSoldierPartTemplates() {
             render() {
                 if (this.engine.gameState !== 'IN_BATTLE') {if(this.menuOpen)this.closeMenu();return;}
                 if(this.menuOpen&&(!this.canUseMenu()||this.menuSignature!==this.engine.selectionSignature(this.engine.orderTargets())||this.engine.pendingOrder))this.closeMenu();
-                this.engine.utilities?.tick();
                 this.setText('btnPauseBattle', this.engine.isPaused ? 'Devam et' : 'Duraklat');
                 const pending=this.engine.pendingOrder;
                 const hint=document.getElementById('focOrderTargetHint');
@@ -18355,6 +18356,7 @@ function createSoldierPartTemplates() {
             tick(){
                 const toast=this.el('focEventToast');if(toast&&!toast.hidden&&Date.now()>this.toastUntil)toast.hidden=true;
                 if(!this.page||Date.now()-this.lastRefresh<500)return;
+                this.lastRefresh=Date.now();
                 if(this.page==='map')this.drawMap();
                 else if(this.page==='info'||this.page==='events')this.refresh();
             }
@@ -18419,8 +18421,10 @@ function createSoldierPartTemplates() {
                     this.node('p','Plan: '+(s.plan||'manual')+' · manuel devralınan '+(s.manualGroups?.size||0)+' grup',body);
                     this.button(body,'Sektöre git',()=>{e.controller.selectSector(s.index);this.close();});
                     const select=this.select(body,[['manual','Manuel'],['defend','Savunma'],['advance','İlerleme']],s.plan||'manual',()=>{});
-                    this.node('p','Savunma: konumu koru. İlerleme: yakındaki rakibe yönel. Manuel: otomasyonu kapat. Onay yeni planı başlatır.',body);
+                    this.node('p','Savunma: konumu koru. İlerleme: yakındaki rakibe yönel. Manuel: otomasyonu kapat. Manuel devralınmış gruplar etkilenmez.',body);
+                    this.node('p','Etkilenecek gruplar: '+(s.playerGroups.filter(g=>!g.tacticalReserve&&!s.manualGroups?.has(g.id)).map(g=>g.id).join(', ')||'Yok'),body);
                     this.button(body,'Planı uygula',()=>{e.setSectorPlan(s.index,select.value);this.refresh(true);});
+                    if(s.manualGroups?.size)this.button(body,'Manuel öncelikleri sıfırla',()=>{if(window.confirm('Bu sektörde manuel devralınan grupları yeniden plana bağla?')){s.manualGroups.clear();e.setSectorPlan(s.index,s.plan);this.refresh(true);}});
                     for(const g of s.playerGroups.filter(g=>g.tacticalReserve))this.button(body,g.id+' · yedekten çıkar',()=>{e.releaseTacticalReserve(s.index,g.id);this.refresh(true);});
                 }
                 this.node('p','Haberci, karakter yetkisi, sektörler arası aktarım ve ikmal henüz uygulanmadı.',body);
@@ -18474,6 +18478,7 @@ function createSoldierPartTemplates() {
                 const original=this.defaults(),draft=this.draft||original;
                 if(draft.length!==original.length||new Set(draft.map(g=>g.id)).size!==original.length)return {ok:false,reason:'Grup ataması eksik'};
                 const plans=[];
+                const originalGroups=createTestBattleData().playerGroups;
                 for(const g of draft){
                     const o=original.find(x=>x.id===g.id);
                     if(!o||!Number.isInteger(g.sector)||g.sector<0||g.sector>2||!Number.isFinite(g.x)||!Number.isFinite(g.z)||Math.abs(g.x)>55||Math.abs(g.z)>55||!Number.isFinite(g.yaw))return {ok:false,reason:g.id+': geçersiz yerleşim'};
@@ -18481,7 +18486,14 @@ function createSoldierPartTemplates() {
                     const slots=FormationController.slots(o.count,g.formation,o.mount!=='foot',g.yaw);
                     if(!slots.length)return {ok:false,reason:g.id+': geçersiz diziliş'};
                     if(changed&&slots.some(s=>Math.abs(g.x+s.dx)>55||Math.abs(g.z+s.dz)>55))return {ok:false,reason:g.id+': diziliş alan dışına taşıyor'};
-                    plans.push({...g,changed,slots});
+                    const originalGroup=originalGroups.find(u=>u.id===g.id);
+                    const positions=changed?slots.map(s=>({x:g.x+s.dx,z:g.z+s.dz})):originalGroup.soldiers.map(s=>({x:s.position.x,z:s.position.z}));
+                    plans.push({...g,changed,slots,positions});
+                }
+                for(let i=0;i<plans.length;i++)for(let j=i+1;j<plans.length;j++){
+                    const a=plans[i],b=plans[j];
+                    if(a.sector!==b.sector||a.reserve||b.reserve||(!a.changed&&!b.changed))continue;
+                    if(a.positions.some(p=>b.positions.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<1.25)))return {ok:false,reason:a.id+' / '+b.id+': başlangıç yerleşimleri çakışıyor'};
                 }
                 if(plans.every(g=>g.reserve))return {ok:false,reason:'En az bir grup sahada olmalı'};
                 return {ok:true,plans};
@@ -19224,6 +19236,7 @@ function createSoldierPartTemplates() {
                 this.events=[];this.result=null;this.reportClock=0;this.passiveClock=0;this.aiCooldown=0;
                 this.activeTracers=[];this.utilities.close();
                 this.pendingOrder=null;this.lastOrderResult=null;this.clearTargetPreview();
+                this.stats.duration=0;
                 this.gameState = 'IN_BATTLE';
                 this.battleTime = 0;
                 this.isPaused = false;
@@ -19310,11 +19323,16 @@ function createSoldierPartTemplates() {
             setSectorPlan(index,plan) {
                 const s=this.controller.sectorManager?.sectors[index];
                 if(this.gameState!=='IN_BATTLE'||!s||!['manual','defend','advance'].includes(plan))return false;
-                s.plan=plan;s.manualGroups=new Set();
-                for(const g of s.playerGroups)for(const u of g.soldiers){
-                    if(!u.alive||u.isReserve)continue;
-                    this.clearOrderMotion(u);u.currentOrder='hold';
+                const manual=s.manualGroups||new Set();
+                s.plan=plan;
+                for(const g of s.playerGroups){
+                    if(manual.has(g.id))continue;
+                    for(const u of g.soldiers){
+                        if(!u.alive||u.isReserve)continue;
+                        this.clearOrderMotion(u);u.currentOrder='hold';
+                    }
                 }
+                s.manualGroups=manual;
                 this.addEvent('strategy',s.label+': '+({manual:'Manuel yönetim',defend:'Savunma',advance:'İlerleme'})[plan],s.sectorId,'important');
                 return true;
             }
@@ -19323,7 +19341,7 @@ function createSoldierPartTemplates() {
                 if(!s||s.plan!=='advance')return;
                 const enemies=s.enemyGroups.flatMap(g=>g.soldiers).filter(u=>u.alive&&u.hp>0&&!u.isReserve);
                 for(const g of s.playerGroups){
-                    if(s.manualGroups.has(g.id)||g.tacticalReserve)continue;
+                    if(s.manualGroups?.has(g.id)||g.tacticalReserve)continue;
                     for(const u of g.soldiers){
                         if(!u.alive||u.isReserve)continue;
                         const hit=this.nearestLiving(u,enemies);
@@ -19349,8 +19367,8 @@ function createSoldierPartTemplates() {
 
             addEvent(type,text,sectorId,importance='normal',position=null) {
                 if(!this.events)return;
-                const last=this.events[this.events.length-1];
-                if(last&&last.type===type&&last.text===text&&last.sectorId===sectorId&&this.battleTime-last.at<=4){
+                const last=this.events.findLast(e=>e.type===type&&e.text===text&&e.sectorId===sectorId&&this.battleTime-e.at<=4);
+                if(last){
                     last.count++;last.at=this.battleTime;
                 }else{
                     this.events.push({type,text,sectorId,importance,position,at:this.battleTime,count:1});
@@ -19438,7 +19456,6 @@ function createSoldierPartTemplates() {
                 const ai=this.aiCooldown<=0;
                 if(ai)this.aiCooldown=.9;
                 const sectors=this.controller.sectorManager?.sectors||[];
-                const active=this.activeSector;
                 // Each sector consumes the same elapsed time; invisible sectors never touch the renderer or audio.
                 for(const sector of sectors){
                     this.simulationSector=sector;
@@ -19805,6 +19822,7 @@ function createSoldierPartTemplates() {
 
             checkBattleOutcome() {
                 if(this.gameState!=='IN_BATTLE'||this.result)return false;
+                this.aggregateBattleStats();
                 const p=this.stats.playerAlive<=10,e=this.stats.enemyAlive<=10;
                 if(!p&&!e)return false;
                 return this.finishBattle(p&&e?'draw':e?'player':'enemy','Tüm sektörlerin toplam mevcudu sonuç eşiğine ulaştı.');
@@ -20830,7 +20848,7 @@ function createSoldierPartTemplates() {
             }
 
             applyDataMode(mode) {
-                if(this.battleEngine?.gameState==='IN_BATTLE'&&mode!=='test')return;
+                if(this.battleEngine?.gameState==='IN_BATTLE')return;
                 this._stopAllPreviewsSilently();
                 this.currentMode = mode;
                 this.dom.btnModeTest?.classList.toggle('active', mode === 'test');
