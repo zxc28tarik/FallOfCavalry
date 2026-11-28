@@ -195,6 +195,36 @@ try {
   check('target order closes menu but waits',!(await page.locator('#focContextMenu').isVisible())&&await page.evaluate(()=>window.focBattleEngine.pendingOrder?.type==='move'));
   await page.keyboard.press('Escape');
   check('escape cancels targeting',await page.evaluate(()=>!window.focBattleEngine.pendingOrder));
+  const targeting=await page.evaluate(()=>{
+    const b=window.focBattleEngine,sm=b.controller.renderer.selectionManager;
+    const selected=sm.getSelectedBattleSoldiers();
+    const bounds=b.orderBounds(),x=(bounds.minX+bounds.maxX)/2,z=(bounds.minZ+bounds.maxZ)/2;
+    const before=JSON.stringify(selected.map(s=>[s.currentOrder,s.targetPos]));
+    b.applyOrderToSelected('move');
+    const preview=b.evaluateOrderTarget(x,z);
+    const pure=preview.ok&&JSON.stringify(selected.map(s=>[s.currentOrder,s.targetPos]))===before;
+    const invalid=!b.evaluateOrderTarget(NaN,z).ok&&!b.issueGroundOrTargetOrder(NaN,z).ok&&!!b.pendingOrder;
+    const expected=preview.points.map(p=>[p.soldier.id,p.x,p.z]);
+    const commit=b.issueGroundOrTargetOrder(x,z).ok&&expected.every(([id,px,pz])=>{const s=selected.find(s=>s.id===id);return s.targetPos.x===px&&s.targetPos.z===pz});
+    const noPending=!b.issueGroundOrTargetOrder(x,z).ok;
+    b.applyOrderToSelected('attack');
+    const enemy=b.enemySoldiers.find(s=>s.alive&&s.hp>0&&!s.isReserve);
+    const target=b.evaluateOrderTarget(null,null,enemy.groupId);
+    const attack=target.ok&&target.members.every(s=>s.groupId===enemy.groupId)&&b.issueGroundOrTargetOrder(null,null,enemy.groupId).ok&&selected.every(s=>s.attackGroupId===enemy.groupId);
+    b.applyOrderToSelected('hold');
+    b.applyOrderToSelected('move');
+    b.cancelOrderTarget();
+    const clean=!b.pendingOrder&&!b.targetPointer&&!b.targetPreview&&document.getElementById('focTargetPreview').hidden;
+    return {pure,invalid,commit,noPending,attack,clean};
+  });
+  for(const [name,passed] of Object.entries(targeting))check('IMP-06 '+name,passed);
+  await page.keyboard.press('KeyM');
+  await page.mouse.move(battlefield.x,battlefield.y);
+  await page.waitForFunction(()=>!document.getElementById('focTargetPreview').hidden);
+  await page.screenshot({path:resolve(output,'target-preview.png')});
+  check('hover preview does not issue movement',await page.evaluate(()=>!!window.focBattleEngine.pendingOrder));
+  await page.keyboard.press('Escape');
+  check('cancel removes actual preview',!(await page.locator('#focTargetPreview').isVisible()));
   const checks=await page.evaluate(()=>{
     const b=window.focBattleEngine,sm=b.controller.renderer.selectionManager;
     const current=sm.selectedGroupIds.values().next().value;

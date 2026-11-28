@@ -48,3 +48,10 @@ Chrome 46173887708, WebGL 46173887657, performans 46173887577, mesh 46173887694 
 
 ### IMP-05 — sağ tık menüsü (doğrulama açık)
 Eski konsol ve açma düğmesi DOM'dan kaldırıldı. Seçili yetkili birliğe sağ tık: yalnız Emirler/Dizilişler, ayrı alt menüler; aktif gerçek durum, klavye erişimi, ESC/dış tık/yeniden başlama/seçim değişiminde kapanma, ekran kenarlarına uyum. Hedef isteyen emir menüyü kapatır ve IMP-03 hedefleme moduna geçer; sağ tık bu modda hedefi onaylar. Radar sağ tık artık kendiliğinden hareket başlatmaz; kapsamlı radar IMP-08, hedef sunumu IMP-06, birlik bilgisi IMP-07. Mobil dokunmatik menü bu aşamada eklenmedi. Model/animasyon/malzeme korunur.
+
+
+### IMP-05 doğrulama — kapalı
+Chrome 46174555597, WebGL 46174555589, performans 46174555674, mesh 46174555560 başarılı; bağımsız 14/14.
+
+### IMP-06 — hedefleme (doğrulama açık)
+Saf hedef doğrulaması, gerçek slot planı ile aynı kabul yolu, canlı düşman screen-space seçim, geçici hedef ön izlemesi, geçersiz hedef nedeni, ESC/sol tık iptali, seçim/sektör/menü temizliği; hedef yokken emir dispatch yok. Zemin mevcut yatay hareket düzlemi ve sektör sınırı üzerinden; engebeli görsel arazi için gerçek mesh raycast ve engel navigasyonu henüz yok. Kalıcı ikon/çubuk yok; hedefleme dışında canvas gizli. Testler tamamlanmadan kapatılmaz.

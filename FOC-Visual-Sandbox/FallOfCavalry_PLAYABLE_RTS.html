@@ -1536,6 +1536,7 @@
         <canvas id="rtsMinimapCanvas" width="180" height="180"></canvas>
     </div>
 
+    <canvas id="focTargetPreview" aria-hidden="true" hidden style="position:fixed;pointer-events:none;z-index:1000"></canvas>
     <div id="focContextMenu" role="group" aria-label="Birlik komutları" hidden>
         <div id="focMenuRoot">
             <button id="focMenuOrders" type="button" aria-controls="rtsCommandBar" aria-expanded="false">Emirler <span aria-hidden="true">›</span></button>
@@ -12731,6 +12732,7 @@ function createSoldierPartTemplates() {
                 if (this.renderer && this.scene && this.cameraController) {
                     this.renderer.render(this.scene, this.cameraController.camera);
                 }
+                if(window.focBattleEngine?.controller?.renderer===this)window.focBattleEngine.renderTargetPreview(now);
                 return activeCount;
             }
 
@@ -12881,6 +12883,9 @@ function createSoldierPartTemplates() {
                     return;
                 }
 
+                const battle=this.selectionManager?.liveEngine();
+                if(battle?.pendingOrder&&e.button===2){e.preventDefault();battle.confirmScreenTarget(clientX,clientY);return;}
+                if(battle?.pendingOrder&&e.button===0&&!e.altKey){battle.cancelOrderTarget();return;}
                 if (e.button === 0) {
                     // Left click: Selection start
                     if (e.altKey) {
@@ -12912,8 +12917,7 @@ function createSoldierPartTemplates() {
                     if (hit) {
                         if (window.focBattleEngine && window.focBattleEngine.gameState === 'IN_BATTLE') {
                             const battle=window.focBattleEngine;
-                            if(battle.pendingOrder)battle.issueGroundOrTargetOrder(hit.x,hit.z);
-                            else battle.hud.openMenu(e.clientX,e.clientY);
+                            battle.hud.openMenu(e.clientX,e.clientY);
                         } else if (this.movementManager) {
                             this.movementManager.issueMoveOrder(hit.x, hit.z, e.shiftKey, this.formationManager);
                         }
@@ -12925,6 +12929,11 @@ function createSoldierPartTemplates() {
                 const rect = this.mount ? this.mount.getBoundingClientRect() : { left: 0, top: 0 };
                 const clientX = e.clientX - rect.left;
                 const clientY = e.clientY - rect.top;
+                const battle=this.selectionManager?.liveEngine();
+                if(battle?.pendingOrder){
+                    if(e.target===this.renderer.domElement)battle.setTargetPointer(clientX,clientY);
+                    else if(battle.targetPointer)battle.clearTargetPreview();
+                }
 
                 if (this.dragSelect.active) {
                     this.dragSelect.currentX = clientX;
@@ -18275,14 +18284,14 @@ function createSoldierPartTemplates() {
                 if (live) this.render();
             }
             render() {
-                if (this.engine.gameState !== 'IN_BATTLE') {this.closeMenu();return;}
+                if (this.engine.gameState !== 'IN_BATTLE') {if(this.menuOpen)this.closeMenu();return;}
                 if(this.menuOpen&&(!this.canUseMenu()||this.menuSignature!==this.engine.selectionSignature(this.engine.orderTargets())||this.engine.pendingOrder))this.closeMenu();
                 this.setText('btnPauseBattle', this.engine.isPaused ? 'Devam et' : 'Duraklat');
                 const pending=this.engine.pendingOrder;
                 const hint=document.getElementById('focOrderTargetHint');
                 if(hint){
                     const result=this.engine.lastOrderResult;
-                    hint.textContent=pending?(pending.type==='attack'?'Düşman birliğine sağ tıkla':'Hedef zemine sağ tıkla')+' · Esc: iptal':result&&!result.ok?({no_selection:'Birlik seç',invalid_ground:'Geçersiz zemin',invalid_enemy:'Geçersiz düşman',selection_changed:'Seçim değişti',formation_no_space:'Diziliş için yeterli alan yok'}[result.reason]||''):'';
+                    hint.textContent=pending?(pending.type==='attack'?'Düşman birliğine sağ tıkla':'Hedef zemine sağ tıkla')+' · Esc: iptal':result&&!result.ok&&Date.now()<this.engine.targetFeedbackUntil?({no_selection:'Birlik seç',invalid_ground:'Geçersiz zemin',invalid_enemy:'Geçersiz düşman',selection_changed:'Seçim değişti',formation_no_space:'Diziliş için yeterli alan yok'}[result.reason]||''):'';
                     hint.hidden=!hint.textContent;
                 }
                 if (!this.menuOpen) return;
@@ -18313,6 +18322,10 @@ function createSoldierPartTemplates() {
                 this.hud = new FOCBattleHUD(this);
                 this.pendingOrder=null;
                 this.lastOrderResult=null;
+                this.targetPointer=null;
+                this.targetPreview=null;
+                this.targetPreviewAt=0;
+                this.targetFeedbackUntil=0;
 
                 // AJAN 03: Mermi İzi (Tracer) Havuzu
                 this.activeTracers = [];
@@ -18477,6 +18490,8 @@ function createSoldierPartTemplates() {
 
             orderResult(ok, reason, count = 0, pending = false) {
                 this.lastOrderResult = {ok, reason, count, pending};
+                this.targetFeedbackUntil=Date.now()+1800;
+                if(!this.pendingOrder)this.clearTargetPreview();
                 this.hud?.render();
                 return this.lastOrderResult;
             }
@@ -18487,6 +18502,7 @@ function createSoldierPartTemplates() {
 
             cancelOrderTarget() {
                 this.pendingOrder = null;
+                this.clearTargetPreview();
                 return this.orderResult(true, 'cancelled');
             }
 
@@ -18540,6 +18556,7 @@ function createSoldierPartTemplates() {
                 const targets=this.orderTargets();
                 if(!targets.length)return this.orderResult(false,'no_selection');
                 if(['move','attack','attack_move'].includes(cmdKey)) {
+                    this.clearTargetPreview();
                     this.pendingOrder={type:cmdKey,signature:this.selectionSignature(targets)};
                     return this.orderResult(false,'awaiting_target',0,true);
                 }
@@ -18598,19 +18615,147 @@ function createSoldierPartTemplates() {
                 return this.orderResult(true,'accepted',targets.length);
             }
 
-            issueGroundOrTargetOrder(x,z) {
-                const targets=this.orderTargets();
+            // IMP-06: pure validation and geometry; previews never issue orders.
+            planGroundOrder(x,z,targets=this.orderTargets()) {
+                if(!targets.length)return {ok:false,reason:'no_selection'};
+                if(!this.validOrderPoint(x,z))return {ok:false,reason:'invalid_ground'};
+                const groups=this.formationGroups(targets),center=this.formationCenter(targets);
+                const yaw=Math.hypot(x-center.x,z-center.z)>0.01?Math.atan2(x-center.x,z-center.z):groups[0].yaw;
+                const points=this.packFormations(groups,{x,z},yaw);
+                if(!points)return {ok:false,reason:'formation_no_space'};
+                return {ok:true,reason:'accepted',points,center:{x:points.reduce((a,p)=>a+p.x,0)/points.length,z:points.reduce((a,p)=>a+p.z,0)/points.length}};
+            }
+
+            evaluateOrderTarget(x,z,enemyId=null) {
+                const p=this.pendingOrder,targets=this.orderTargets();
+                if(!p)return {ok:false,reason:'no_pending_order'};
+                if(p.signature!==this.selectionSignature(targets)||!targets.length)return {ok:false,reason:'selection_changed'};
+                if(p.type==='attack'){
+                    let id=enemyId;
+                    if(id==null&&this.validOrderPoint(x,z)){
+                        const hit=this.nearestLiving({position:{x,z}},this.enemySoldiers);
+                        if(hit.target&&hit.dist<=2.4)id=hit.target.groupId;
+                    }
+                    const members=this.enemyGroupMembers(id);
+                    return members.length?{ok:true,reason:'accepted',enemyId:id,members}:{ok:false,reason:'invalid_enemy'};
+                }
+                return this.planGroundOrder(x,z,targets);
+            }
+
+            issueGroundOrTargetOrder(x,z,enemyId=null) {
                 const p=this.pendingOrder;
-                if(p&&p.signature!==this.selectionSignature(targets)){
-                    this.pendingOrder=null;return this.orderResult(false,'selection_changed');
+                const result=this.evaluateOrderTarget(x,z,enemyId);
+                if(!result.ok){
+                    if(result.reason==='selection_changed')this.pendingOrder=null;
+                    return this.orderResult(false,result.reason,0,!!this.pendingOrder);
                 }
-                if(!this.validOrderPoint(x,z))return this.orderResult(false,'invalid_ground',0,!!p);
-                if(p?.type==='attack') {
-                    const {target,dist}=this.nearestLiving({position:{x,z}},this.enemySoldiers);
-                    if(!target||dist>2.4)return this.orderResult(false,'invalid_enemy',0,true);
-                    return this.issueAttackOrder(target.groupId);
+                if(p.type==='attack')return this.issueAttackOrder(result.enemyId);
+                return this.commitGroundPlan(result,p.type);
+            }
+
+            clearTargetPreview() {
+                this.targetPointer=null;this.targetPreview=null;this.targetPreviewAt=0;
+                const canvas=document.getElementById('focTargetPreview');
+                if(canvas)canvas.hidden=true;
+            }
+
+            setTargetPointer(x,y) {
+                if(!this.pendingOrder)return;
+                this.targetPointer={x,y};
+            }
+
+            evaluateScreenTarget(x,y) {
+                const r=this.controller?.renderer;
+                const w=r?.mount?.clientWidth,h=r?.mount?.clientHeight;
+                if(!w||!h||x<0||y<0||x>w||y>h)return {ok:false,reason:'invalid_ground'};
+                const cam=r.cameraController;
+                if(this.pendingOrder?.type==='attack'){
+                    // Screen-space hit is resolved from actual living enemy instances, not the closest ground point.
+                    let best=null;
+                    for(const enemy of this.enemySoldiers){
+                        if(!enemy.alive||enemy.hp<=0||enemy.isReserve)continue;
+                        const pos=enemy.position,mounted=enemy.mountType!=='foot';
+                        const p=projectWorldToScreen(pos.x,(pos.y||0)+(mounted?1.7:.95),pos.z,cam.current,w/h,w,h);
+                        if(!p||p.x<0||p.x>w||p.y<0||p.y>h)continue;
+                        const radius=Math.max(8,Math.min(38,h*(mounted?1.4:.85)/(2*p.depth*Math.tan(21*Math.PI/180))));
+                        const d=Math.hypot(p.x-x,p.y-y)/radius;
+                        if(d<=1&&(!best||d<best.d||d===best.d&&p.depth<best.depth))best={d,depth:p.depth,id:enemy.groupId};
+                    }
+                    return best?this.evaluateOrderTarget(null,null,best.id):{ok:false,reason:'invalid_enemy'};
                 }
-                return this.issueMoveOrder(x,z,p?.type==='attack_move'?'attack_move':'move');
+                const hit=screenToGroundPlane(x,y,w,h,cam);
+                return hit?this.evaluateOrderTarget(hit.x,hit.z):{ok:false,reason:'invalid_ground'};
+            }
+
+            confirmScreenTarget(x,y) {
+                const p=this.pendingOrder,result=this.evaluateScreenTarget(x,y);
+                if(!p)return this.orderResult(false,'no_pending_order');
+                if(!result.ok){
+                    if(result.reason==='selection_changed')this.pendingOrder=null;
+                    return this.orderResult(false,result.reason,0,!!this.pendingOrder);
+                }
+                return p.type==='attack'?this.issueAttackOrder(result.enemyId):this.commitGroundPlan(result,p.type);
+            }
+
+            renderTargetPreview(now) {
+                const canvas=document.getElementById('focTargetPreview');
+                if(!canvas)return;
+                if(!this.pendingOrder||this.gameState!=='IN_BATTLE'||this.controller?.showcaseController?.isOpen){
+                    if(!canvas.hidden)this.clearTargetPreview();
+                    return;
+                }
+                const targets=this.orderTargets();
+                if(this.pendingOrder.signature!==this.selectionSignature(targets)||!targets.length){
+                    this.pendingOrder=null;this.orderResult(false,'selection_changed');return;
+                }
+                const pointer=this.targetPointer;
+                if(!pointer){canvas.hidden=true;return;}
+                if(now-this.targetPreviewAt<65&&!canvas.hidden)return;
+                this.targetPreviewAt=now;
+                const r=this.controller.renderer,rect=r.mount.getBoundingClientRect(),w=r.mount.clientWidth,h=r.mount.clientHeight;
+                if(!w||!h){canvas.hidden=true;return;}
+                if(canvas.width!==w)canvas.width=w;
+                if(canvas.height!==h)canvas.height=h;
+                canvas.style.left=rect.left+'px';canvas.style.top=rect.top+'px';
+                canvas.style.width=w+'px';canvas.style.height=h+'px';
+                const result=this.evaluateScreenTarget(pointer.x,pointer.y);
+                this.targetPreview=result;
+                const ctx=canvas.getContext('2d');
+                ctx.clearRect(0,0,w,h);
+                if(pointer.x<0||pointer.y<0||pointer.x>w||pointer.y>h){canvas.hidden=true;return;}
+                canvas.hidden=false;
+                const project=(x,z,y=.08)=>projectWorldToScreen(x,y,z,r.cameraController.current,w/h,w,h);
+                const color=result.ok?(result.enemyId?'#e6a07e':'#f1df9b'):'#e6a07e';
+                ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=1.4;
+                const ring=(x,y,rad)=>{ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.stroke();};
+                if(result.ok&&result.points){
+                    // Draw the actual destination slots, not a decorative arrow or an estimated formation.
+                    for(const p of result.points){
+                        const q=project(p.x,p.z);
+                        if(!q||q.x<0||q.x>w||q.y<0||q.y>h)continue;
+                        ctx.globalAlpha=.72;
+                        ctx.fillRect(q.x-2,q.y-2,4,4);
+                    }
+                    ctx.globalAlpha=1;
+                    const center=project(result.center.x,result.center.z);
+                    if(center)ring(center.x,center.y,8);
+                }else if(result.ok&&result.members){
+                    const pts=result.members.map(s=>s.position);
+                    const b=this.formationExtent(pts);
+                    const corners=[[b.minX-1,b.minZ-1],[b.maxX+1,b.minZ-1],[b.maxX+1,b.maxZ+1],[b.minX-1,b.maxZ+1]].map(([x,z])=>project(x,z));
+                    if(corners.every(Boolean)){
+                        ctx.beginPath();ctx.moveTo(corners[0].x,corners[0].y);
+                        corners.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.closePath();ctx.stroke();
+                    }
+                }
+                ring(pointer.x,pointer.y,7);
+                if(!result.ok){
+                    ctx.beginPath();ctx.moveTo(pointer.x-5,pointer.y-5);ctx.lineTo(pointer.x+5,pointer.y+5);ctx.moveTo(pointer.x+5,pointer.y-5);ctx.lineTo(pointer.x-5,pointer.y+5);ctx.stroke();
+                    const message={invalid_enemy:'Düşman birliği seç',invalid_ground:'Geçersiz zemin',formation_no_space:'Yeterli alan yok',selection_changed:'Seçim değişti'}[result.reason]||'Geçersiz hedef';
+                    ctx.font='12px sans-serif';const width=ctx.measureText(message).width+14;
+                    const tx=Math.max(3,Math.min(pointer.x+13,w-width-3)),ty=Math.max(3,Math.min(pointer.y+13,h-25));
+                    ctx.fillStyle='#252820';ctx.fillRect(tx,ty,width,22);ctx.fillStyle='#f1dfce';ctx.fillText(message,tx+7,ty+15);
+                }
             }
 
             // Update target pursuit from actual living opponents in this sector.
@@ -18733,24 +18878,20 @@ function createSoldierPartTemplates() {
                 this.hud.render();
             }
 
-            issueMoveOrder(targetX, targetZ, orderType = 'move') {
-                const targets = this.orderTargets();
-                if (!targets.length) return this.orderResult(false,'no_selection');
-                if (!this.validOrderPoint(targetX,targetZ)||!['move','attack_move'].includes(orderType))return this.orderResult(false,'invalid_ground',0,!!this.pendingOrder);
+            issueMoveOrder(targetX,targetZ,orderType='move') {
+                if(!['move','attack_move'].includes(orderType))return this.orderResult(false,'unknown_order');
+                const plan=this.planGroundOrder(targetX,targetZ);
+                if(!plan.ok)return this.orderResult(false,plan.reason,0,!!this.pendingOrder);
+                return this.commitGroundPlan(plan,orderType);
+            }
 
-                const groups=this.formationGroups(targets),center=this.formationCenter(targets);
-                const yaw=Math.hypot(targetX-center.x,targetZ-center.z)>0.01?Math.atan2(targetX-center.x,targetZ-center.z):groups[0].yaw;
-                const plan=this.packFormations(groups,{x:targetX,z:targetZ},yaw);
-                if(!plan)return this.orderResult(false,'formation_no_space',0,!!this.pendingOrder);
-                for(const p of plan)this.applyFormationPoint(p,orderType);
-
-                if (this.controller?.renderer?.movementManager) {
-                    this.controller.renderer.movementManager.triggerMovePing(targetX, targetZ);
-                }
+            commitGroundPlan(plan,orderType) {
+                for(const p of plan.points)this.applyFormationPoint(p,orderType);
+                this.controller?.renderer?.movementManager?.triggerMovePing(plan.center.x,plan.center.z);
                 this.pendingOrder=null;
                 this.audio.playMoveConfirm();
                 this.syncLivingSoldiersToRenderer();
-                return this.orderResult(true,'accepted',targets.length);
+                return this.orderResult(true,'accepted',plan.points.length);
             }
 
             initUI() {
@@ -18859,7 +19000,7 @@ function createSoldierPartTemplates() {
             }
 
             returnToMenu() {
-                this.pendingOrder=null;this.lastOrderResult=null;
+                this.pendingOrder=null;this.lastOrderResult=null;this.clearTargetPreview();
                 this.hud.closeMenu();
                 this.controller?.renderer?.selectionManager?.reset();
                 this.gameState = 'PRE_BATTLE';
@@ -18872,7 +19013,7 @@ function createSoldierPartTemplates() {
             }
 
             startBattle() {
-                this.pendingOrder=null;this.lastOrderResult=null;
+                this.pendingOrder=null;this.lastOrderResult=null;this.clearTargetPreview();
                 this.gameState = 'IN_BATTLE';
                 this.battleTime = 0;
                 this.isPaused = false;
@@ -20453,6 +20594,7 @@ function createSoldierPartTemplates() {
                     return;
                 }
 
+                if(this.battleEngine?.pendingOrder)this.battleEngine.cancelOrderTarget();
                 this.sectorManager?.setActiveSector(index);
                 this.renderer?.selectionManager?.context();
                 const snapshot = this._getSnapshot();
