@@ -30,6 +30,44 @@ try {
   check('no selection does not invent army count',await page.locator('#rtsUnitTitle').textContent()==='Birlik seçilmedi');
   check('no selection disables all 14 command and formation controls',await page.locator('#rtsCommandBar button:disabled,#rtsFormationBar button:disabled').count()===14);
   check('no selection has no highlighted command',await page.locator('#rtsCommandBar button.active,#rtsFormationBar button.active').count()===0);
+  const groups=await page.evaluate(()=>{
+    const b=window.focBattleEngine, sm=b.controller.renderer.selectionManager;
+    const c=sm.context(), entries=[...c.eligible.entries()], a=entries[0], d=entries.find(([,r])=>r.groupId!==a?.[1].groupId);
+    if(!a||!d) throw Error('need two distinct visible friendly groups');
+    const enemy=[...b.controller.renderer.soldierRegistry.records.entries()].find(([,r])=>r.side==='enemy');
+    const expected=id=>c.groups.get(id).length;
+    sm.select(a[0]);
+    const one=sm.selectedGroupIds.size===1&&sm.getSelectedBattleSoldiers().length===expected(a[1].groupId);
+    sm.select(d[0],true);
+    const two=sm.selectedGroupIds.size===2&&sm.getSelectedBattleSoldiers().length===expected(a[1].groupId)+expected(d[1].groupId);
+    sm.select(a[0],true);
+    const toggle=sm.selectedGroupIds.size===1&&sm.selectedGroupIds.has(d[1].groupId);
+    sm.select(enemy?.[0],true);
+    const excludesEnemy=!!enemy&&sm.selectedGroupIds.size===1&&sm.getSelectedBattleSoldiers().every(s=>s.side==='player'&&s.alive&&!s.isReserve);
+    sm.select(a[0],true); sm.assignControlGroup(1); sm.clear(); sm.recallControlGroup(1);
+    const recall=sm.selectedGroupIds.size===2;
+    // Real authoritative command changes only the selected groups.
+    const outside=b.playerSoldiers.find(s=>s.alive&&!s.isReserve&&!sm.selectedGroupIds.has(s.groupId));
+    if(outside)outside.currentOrder='move';
+    b.applyOrderToSelected('hold','Konumu koru');
+    const command=sm.getSelectedBattleSoldiers().every(s=>s.currentOrder==='hold')&&(!outside||outside.currentOrder==='move');
+    const targetGroup=c.groups.get(a[1].groupId);
+    const states=targetGroup.map(s=>({s,alive:s.alive,hp:s.hp}));
+    targetGroup.forEach(s=>{s.alive=false;s.hp=0});
+    const extinct=sm.getSelectedBattleSoldiers().every(s=>s.groupId!==a[1].groupId)&&!sm.selectedGroupIds.has(a[1].groupId);
+    states.forEach(({s,alive,hp})=>{s.alive=alive;s.hp=hp});
+    const noStale=sm.getSelectedBattleSoldiers().every(s=>s.groupId!==a[1].groupId);
+    sm.select(null);const empty=sm.selectedGroupIds.size===0&&sm.getSelectedBattleSoldiers().length===0;
+    // Use the real screen projection to select one visible group by marquee.
+    const r=b.controller.renderer, w=r.mount.clientWidth,h=r.mount.clientHeight;
+    const pick=entries.map(([id,s])=>({id,s,p:projectWorldToScreen(s.x,s.y,s.z,r.cameraController.current,w/h,w,h)})).find(o=>o.p&&o.p.x>5&&o.p.x<w-5&&o.p.y>5&&o.p.y<h-5);
+    if(!pick)throw Error('no projected friendly soldier on screen');
+    sm.selectInScreenRect(pick.p.x-2,pick.p.y-2,pick.p.x+2,pick.p.y+2,false,r.cameraController,w,h);
+    const marquee=sm.selectedGroupIds.has(pick.s.groupId)&&sm.getSelectedBattleSoldiers().filter(s=>s.groupId===pick.s.groupId).length===expected(pick.s.groupId);
+    sm.clear(); b.hud.render();
+    return {one,two,toggle,excludesEnemy,recall,command,extinct,noStale,empty,marquee};
+  });
+  for(const [name,passed] of Object.entries(groups))check('IMP-02 '+name,passed);
   const mixed=await page.evaluate(()=>{
     const b=window.focBattleEngine, pair=b.playerSoldiers.filter(s=>s.alive&&!s.isReserve).slice(0,2);
     if(pair.length!==2)throw Error('need two live soldiers');
