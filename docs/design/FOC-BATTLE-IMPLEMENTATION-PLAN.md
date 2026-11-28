@@ -27,3 +27,10 @@
 
 ## IMP-02 — grup seçimi
 - IMP-01 browser CI 46166054236 başarılı. IMP-02: gerçek UnitGroup.id, aktif sektör ve yaşayan/yedekte olmayan dost askerler; render kimlikleri yalnız görünür seçim için. Tık tek grup, Shift+tık toggle, kutu grup seçer, Shift+kutu union, boş tık temizler. Kontrol grupları 1–9 grup ID saklar; sektör/yeni savaş/menü reset. Geçici grup zemin sınırı, asker/at modeli değişmez. HUD ve mevcut canlı hareket/emir/diziliş işlemleri aynı seçim kaynağını okur. Emir/diziliş algoritması IMP-03/04 kapsamındadır. Test kapısı: CI sonucu görülmeden tamamlandı sayılmaz.
+
+
+### IMP-02 doğrulama — kapalı
+Chrome genişletilmiş grup seçimi 46171936889 başarılı; önceki model, performans ve WebGL regresyonları başarılı; bağımsız 14/14 seçim testi başarılı.
+
+### IMP-03 — emir motoru, uygulama (doğrulama açık)
+Canlı emir dispatch, hedef bekleme/iptal, sektör ve seçim doğrulama, gerçek rakip grup takibi, hareket ve ateş politikasını ayırma, geri çekilme yönü ve sınırları, varış temizliği. A kamera ile çakıştığı için saldırı B; sonraki IMP-05/06 menü ve hedef sunumuna kadar geçici sağ tık hedefleme. Diziliş geometrisi IMP-04 kapsamı. Chrome ve regresyon testleri tamamlanmadan kapatılmaz.

@@ -1224,6 +1224,7 @@
     <div id="rtsBattleHUD" style="display:none;">
         <div class="hud-right-actions">
             <button id="btnPauseBattle" type="button" class="rts-btn">Duraklat</button>
+            <span id="focOrderTargetHint" role="status" hidden></span>
             <button id="btnToggleLegacyControls" type="button" class="rts-btn" aria-controls="rtsBottomConsole" aria-expanded="false">Emir kontrolleri</button>
             <button id="btnOpenArmory" type="button" class="rts-btn">Vitrin</button>
             <button id="btnOpenDevModal" type="button" class="rts-btn">Geliştirici</button>
@@ -1558,6 +1559,7 @@
                     <span id="rtsUnitOrder" class="status-highlight">Emir: —</span>
                     <span>•</span>
                     <span id="rtsUnitFormation">Diziliş: —</span>
+                    <span id="focFirePolicy"></span>
                 </div>
             </div>
         </div>
@@ -1568,7 +1570,7 @@
         <div class="rts-button-group" id="rtsCommandBar">
             <button id="btnCmdMove" type="button" class="rts-btn" title="Hedefe İlerle (M)"><kbd>M</kbd> Hareket</button>
             <button id="btnCmdHold" type="button" class="rts-btn" title="Mevcut Konumu Koru ve Savun (H)"><kbd>H</kbd> Konum Tut</button>
-            <button id="btnCmdAttack" type="button" class="rts-btn" title="Hedefe Hücum Et (A)"><kbd>A</kbd> Saldır</button>
+            <button id="btnCmdAttack" type="button" class="rts-btn" title="Hedefe Hücum Et (B)"><kbd>B</kbd> Saldır</button>
             <button id="btnCmdAttackMove" type="button" class="rts-btn" title="Saldırarak İlerle (T)"><kbd>T</kbd> Saldır-İlerle</button>
             <button id="btnCmdRetreat" type="button" class="rts-btn" title="Geri Çekil ve Toparlan (R)"><kbd>R</kbd> Geri Çekil</button>
             <button id="btnCmdFireAtWill" type="button" class="rts-btn" title="Menzile Girene Serbest Ateş (F)"><kbd>F</kbd> Serbest Ateş</button>
@@ -12882,16 +12884,13 @@ function createSoldierPartTemplates() {
                     }
                 }
 
-                // Command hotkeys
-                if (this.commandManager) {
-                    if (e.code === 'KeyM') this.commandManager.executeCommand('move');
-                    else if (e.code === 'KeyH') this.commandManager.executeCommand('hold');
-                    else if (e.code === 'KeyA') this.commandManager.executeCommand('attack');
-                    else if (e.code === 'KeyT') this.commandManager.executeCommand('attack_move');
-                    else if (e.code === 'KeyR') this.commandManager.executeCommand('retreat');
-                    else if (e.code === 'KeyF') this.commandManager.executeCommand('fire_at_will');
-                    else if (e.code === 'KeyX') this.commandManager.executeCommand('hold_fire');
-                    else if (e.code === 'KeyG') this.commandManager.executeCommand('regroup');
+                // Live commands share the same dispatch as buttons. B avoids the A camera conflict.
+                const live=this.selectionManager?.liveEngine();
+                const command={KeyM:'move',KeyH:'hold',KeyB:'attack',KeyT:'attack_move',KeyR:'retreat',KeyF:'fire_at_will',KeyX:'hold_fire',KeyG:'regroup'}[e.code];
+                if(live&&e.code==='Escape'&&live.pendingOrder){e.preventDefault();live.cancelOrderTarget();return;}
+                if(command&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey) {
+                    if(live){e.preventDefault();live.applyOrderToSelected(command);return;}
+                    this.commandManager?.executeCommand(command);
                 }
 
                 // Formation hotkeys F1-F6
@@ -12958,7 +12957,7 @@ function createSoldierPartTemplates() {
                     const hit = screenToGroundPlane(clientX, clientY, w, h, this.cameraController);
                     if (hit) {
                         if (window.focBattleEngine && window.focBattleEngine.gameState === 'IN_BATTLE') {
-                            window.focBattleEngine.issueMoveOrder(hit.x, hit.z);
+                            window.focBattleEngine.issueGroundOrTargetOrder(hit.x, hit.z);
                         } else if (this.movementManager) {
                             this.movementManager.issueMoveOrder(hit.x, hit.z, e.shiftKey, this.formationManager);
                         }
@@ -18241,7 +18240,7 @@ function createSoldierPartTemplates() {
                     const values = [...new Set(selected.map(s => s[key] || null))];
                     return values.length === 1 ? values[0] : values.length > 1 ? 'mixed' : null;
                 };
-                return {count:selected.length, groups:new Set(selected.map(s=>s.groupId)).size, archetype:shared('archetype'), order:shared('currentOrder'), formation:shared('formation'), paused:engine.isPaused, phase:engine.gameState};
+                return {count:selected.length, groups:new Set(selected.map(s=>s.groupId)).size, archetype:shared('archetype'), order:shared('currentOrder'), firePolicy:shared('firePolicy'), formation:shared('formation'), paused:engine.isPaused, phase:engine.gameState};
             }
             setLegacyOpen(open) {
                 this.legacyOpen = Boolean(open) && this.engine.gameState === 'IN_BATTLE';
@@ -18260,6 +18259,13 @@ function createSoldierPartTemplates() {
             render() {
                 if (this.engine.gameState !== 'IN_BATTLE') return;
                 this.setText('btnPauseBattle', this.engine.isPaused ? 'Devam et' : 'Duraklat');
+                const pending=this.engine.pendingOrder;
+                const hint=document.getElementById('focOrderTargetHint');
+                if(hint){
+                    const result=this.engine.lastOrderResult;
+                    hint.textContent=pending?(pending.type==='attack'?'Düşman birliğine sağ tıkla':'Hedef zemine sağ tıkla')+' · Esc: iptal':result&&!result.ok?({no_selection:'Birlik seç',invalid_ground:'Geçersiz zemin',invalid_enemy:'Geçersiz düşman',selection_changed:'Seçim değişti'}[result.reason]||''):'';
+                    hint.hidden=!hint.textContent;
+                }
                 if (!this.legacyOpen) return;
                 const v = this.snapshot();
                 const name = (value, names) => value === 'mixed' ? 'Karışık' : names[value] || '—';
@@ -18267,10 +18273,11 @@ function createSoldierPartTemplates() {
                 this.setText('rtsUnitCount', v.count ? v.groups + ' birlik · ' + v.count + ' asker' : '—');
                 this.setText('rtsUnitOrder', 'Emir: ' + name(v.order,this.orderNames));
                 this.setText('rtsUnitFormation', 'Diziliş: ' + name(v.formation,this.formationNames));
+                this.setText('focFirePolicy', v.count?'Ateş: '+name(v.firePolicy,this.orderNames):'');
                 for (const [value,id] of [...Object.entries(this.orderButtons),...Object.entries(this.formationButtons)]) {
                     const el = document.getElementById(id);
                     if (!el) continue;
-                    const active = v.count > 0 && (id.startsWith('btnCmd') ? v.order === value : v.formation === value);
+                    const active = v.count > 0 && (id.startsWith('btnCmd') ? (['fire_at_will','hold_fire'].includes(value)?v.firePolicy===value:v.order===value) : v.formation === value);
                     if (el.disabled !== !v.count) el.disabled = !v.count;
                     el.classList.toggle('active', active);
                     if (el.getAttribute('aria-pressed') !== String(active)) el.setAttribute('aria-pressed', String(active));
@@ -18291,6 +18298,8 @@ function createSoldierPartTemplates() {
                 this.lastGroupRecallTime = 0;
                 this._uiInitialized = false;
                 this.hud = new FOCBattleHUD(this);
+                this.pendingOrder=null;
+                this.lastOrderResult=null;
 
                 // AJAN 03: Mermi İzi (Tracer) Havuzu
                 this.activeTracers = [];
@@ -18417,32 +18426,161 @@ function createSoldierPartTemplates() {
                 this.syncLivingSoldiersToRenderer();
             }
 
+            // IMP-03: authoritative live orders; pending targeting never mutates soldiers.
+            orderTargets() {
+                if (this.gameState !== 'IN_BATTLE') return [];
+                return this.controller?.renderer?.selectionManager?.getSelectedBattleSoldiers() || [];
+            }
+
+            orderResult(ok, reason, count = 0, pending = false) {
+                this.lastOrderResult = {ok, reason, count, pending};
+                this.hud?.render();
+                return this.lastOrderResult;
+            }
+
+            selectionSignature(targets) {
+                return JSON.stringify([this.activeSector?.sectorId, [...new Set(targets.map(s=>s.groupId))].sort()]);
+            }
+
+            cancelOrderTarget() {
+                this.pendingOrder = null;
+                return this.orderResult(true, 'cancelled');
+            }
+
+            orderBounds() {
+                return this.controller?.renderer?.derivedSummary?.bounds || DEFAULT_SECTOR_BOUNDS;
+            }
+
+            validOrderPoint(x,z) {
+                const b=this.orderBounds();
+                return Number.isFinite(x)&&Number.isFinite(z)&&x>=b.minX&&x<=b.maxX&&z>=b.minZ&&z<=b.maxZ;
+            }
+
+            clampOrderPoint(x,z) {
+                const b=this.orderBounds();
+                return {x:Math.max(b.minX,Math.min(b.maxX,x)),z:Math.max(b.minZ,Math.min(b.maxZ,z))};
+            }
+
+            enemyGroupMembers(id) {
+                const group=this.activeSector?.enemyGroups?.find(g=>g.id===id&&g.side==='enemy');
+                return (group?.soldiers||[]).filter(s=>s.alive&&s.hp>0&&!s.isReserve);
+            }
+
+            nearestLiving(s, candidates) {
+                let target=null,dist=Infinity;
+                for(const e of candidates) {
+                    if(!e.alive||e.hp<=0||e.isReserve)continue;
+                    const d=Math.hypot(e.position.x-s.position.x,e.position.z-s.position.z);
+                    if(d<dist){target=e;dist=d;}
+                }
+                return {target,dist};
+            }
+
+            clearOrderMotion(s) {
+                s.targetPos=null;
+                s.targetWaypoints=[];
+                s.attackGroupId=null;
+                s.isMoving=false;
+                s.walkBlend=0;
+                s.isCharging=false;
+                s.isCombatActing=false;
+                s.isBraced=false;
+            }
+
+            setOrderDestination(s,point) {
+                s.targetPos={...point};
+                s.targetWaypoints=[{...point}];
+            }
+
             applyOrderToSelected(cmdKey, cmdName) {
-                const targets = this.controller?.renderer?.selectionManager?.getSelectedBattleSoldiers() || [];
-
-                if (targets.length === 0) return;
-
-                targets.forEach(s => {
-                    s.currentOrder = cmdKey;
-                    if (cmdKey === 'hold' || cmdKey === 'hold_fire') {
-                        s.targetPos = null;
-                        s.isMoving = false;
-                        s.walkBlend = 0;
-                        if (cmdKey === 'hold') {
-                            s.isBraced = (s.unitClass === 'pikeman' || s.unitClass === 'azap');
-                        }
-                    } else if (cmdKey === 'retreat') {
-                        s.targetPos = { x: s.position.x - 14, z: s.position.z };
-                        s.isBraced = false;
-                    } else if (cmdKey === 'regroup') {
-                        s.targetPos = { x: 0, z: s.position.z };
+                const targets=this.orderTargets();
+                if(!targets.length)return this.orderResult(false,'no_selection');
+                if(['move','attack','attack_move'].includes(cmdKey)) {
+                    this.pendingOrder={type:cmdKey,signature:this.selectionSignature(targets)};
+                    return this.orderResult(false,'awaiting_target',0,true);
+                }
+                if(!['hold','retreat','regroup','fire_at_will','hold_fire'].includes(cmdKey))return this.orderResult(false,'unknown_order');
+                this.pendingOrder=null;
+                if(cmdKey==='fire_at_will'||cmdKey==='hold_fire') {
+                    for(const s of targets) {
+                        s.firePolicy=cmdKey;
+                        if(cmdKey==='hold_fire'&&this.getWeaponProperties(s).isRanged)s.isCombatActing=false;
                     }
-                });
-
-                if (cmdKey === 'hold') {
-                    this.audio.playPikeClash();
+                } else if(cmdKey==='hold') {
+                    for(const s of targets) {
+                        this.clearOrderMotion(s);
+                        s.currentOrder='hold';
+                        s.isBraced=s.unitClass==='pikeman'||s.unitClass==='azap';
+                    }
                 } else {
-                    this.audio.playOrderHorn();
+                    const groups=new Map();
+                    for(const s of targets){if(!groups.has(s.groupId))groups.set(s.groupId,[]);groups.get(s.groupId).push(s);}
+                    const enemies=this.enemySoldiers.filter(s=>s.alive&&s.hp>0&&!s.isReserve);
+                    for(const members of groups.values()) {
+                        const cx=members.reduce((v,s)=>v+s.position.x,0)/members.length;
+                        const cz=members.reduce((v,s)=>v+s.position.z,0)/members.length;
+                        let ax=cx,az=cz;
+                        if(cmdKey==='retreat') {
+                            const {target}=this.nearestLiving({position:{x:cx,z:cz}},enemies);
+                            const dx=target?cx-target.position.x:-Math.sin(members[0].facingYaw||0);
+                            const dz=target?cz-target.position.z:-Math.cos(members[0].facingYaw||0);
+                            const len=Math.hypot(dx,dz)||1;
+                            ax+=14*(len===1&&dx===0&&dz===0?-1:dx/len);az+=14*dz/len;
+                        }
+                        members.forEach((s,i)=>{
+                            const p=cmdKey==='retreat'?{x:s.position.x+ax-cx,z:s.position.z+az-cz}:(()=>{
+                                const o=this.computeSlotOffset(i,members.length,s.formation||'line',2.1);
+                                return {x:cx+o.dx,z:cz+o.dz};
+                            })();
+                            this.clearOrderMotion(s);s.currentOrder=cmdKey;
+                            this.setOrderDestination(s,this.clampOrderPoint(p.x,p.z));
+                        });
+                    }
+                }
+                this.audio.playOrderHorn();
+                return this.orderResult(true,'accepted',targets.length);
+            }
+
+            issueAttackOrder(groupId) {
+                const targets=this.orderTargets();
+                if(!targets.length)return this.orderResult(false,'no_selection');
+                if(!this.enemyGroupMembers(groupId).length)return this.orderResult(false,'invalid_enemy');
+                for(const s of targets) {
+                    this.clearOrderMotion(s);
+                    s.currentOrder='attack';s.attackGroupId=groupId;
+                }
+                this.pendingOrder=null;
+                this.audio.playOrderHorn();
+                return this.orderResult(true,'accepted',targets.length);
+            }
+
+            issueGroundOrTargetOrder(x,z) {
+                const targets=this.orderTargets();
+                const p=this.pendingOrder;
+                if(p&&p.signature!==this.selectionSignature(targets)){
+                    this.pendingOrder=null;return this.orderResult(false,'selection_changed');
+                }
+                if(!this.validOrderPoint(x,z))return this.orderResult(false,'invalid_ground',0,!!p);
+                if(p?.type==='attack') {
+                    const {target,dist}=this.nearestLiving({position:{x,z}},this.enemySoldiers);
+                    if(!target||dist>2.4)return this.orderResult(false,'invalid_enemy',0,true);
+                    return this.issueAttackOrder(target.groupId);
+                }
+                return this.issueMoveOrder(x,z,p?.type==='attack_move'?'attack_move':'move');
+            }
+
+            // Update target pursuit from actual living opponents in this sector.
+            updatePlayerOrderTargets() {
+                for(const s of this.playerSoldiers) {
+                    if(!s.alive||s.isReserve||s.currentOrder!=='attack'||!s.attackGroupId)continue;
+                    const {target,dist}=this.nearestLiving(s,this.enemyGroupMembers(s.attackGroupId));
+                    if(!target){this.clearOrderMotion(s);s.currentOrder='hold';continue;}
+                    const range=this.getWeaponProperties(s).range;
+                    if(dist<=range){s.targetPos=null;s.targetWaypoints=[];continue;}
+                    const dx=target.position.x-s.position.x,dz=target.position.z-s.position.z;
+                    const advance=Math.max(0,dist-range*0.8);
+                    this.setOrderDestination(s,this.clampOrderPoint(s.position.x+dx/dist*advance,s.position.z+dz/dist*advance));
+                    s.isCharging=s.mountType!=='foot'&&dist<18;
                 }
             }
 
@@ -18543,7 +18681,7 @@ function createSoldierPartTemplates() {
                     }
                 } else if (button === 2) {
                     // Sağ tık: Seçili birlikleri intikal ettir
-                    this.issueMoveOrder(coords.x, coords.z);
+                    this.issueGroundOrTargetOrder(coords.x, coords.z);
                 }
             }
 
@@ -18551,9 +18689,10 @@ function createSoldierPartTemplates() {
                 this.hud.render();
             }
 
-            issueMoveOrder(targetX, targetZ) {
-                const targets = this.controller?.renderer?.selectionManager?.getSelectedBattleSoldiers() || [];
-                if (targets.length === 0) return;
+            issueMoveOrder(targetX, targetZ, orderType = 'move') {
+                const targets = this.orderTargets();
+                if (!targets.length) return this.orderResult(false,'no_selection');
+                if (!this.validOrderPoint(targetX,targetZ)||!['move','attack_move'].includes(orderType))return this.orderResult(false,'invalid_ground',0,!!this.pendingOrder);
 
                 let cx = 0, cz = 0;
                 for (const s of targets) { cx += s.position.x; cz += s.position.z; }
@@ -18576,17 +18715,18 @@ function createSoldierPartTemplates() {
                     const rx = ox * cosY - oz * sinY;
                     const rz = ox * sinY + oz * cosY;
 
-                    s.targetPos = { x: targetX + rx, z: targetZ + rz };
-                    s.targetWaypoints = [{ x: s.targetPos.x, z: s.targetPos.z }];
+                    this.clearOrderMotion(s);
+                    this.setOrderDestination(s,this.clampOrderPoint(targetX+rx,targetZ+rz));
                     s.facingYaw = facingYaw;
-                    s.currentOrder = 'move';
-                    s.isBraced = false;
+                    s.currentOrder = orderType;
                 });
 
                 if (this.controller?.renderer?.movementManager) {
                     this.controller.renderer.movementManager.triggerMovePing(targetX, targetZ);
                 }
+                this.pendingOrder=null;
                 this.audio.playMoveConfirm();
+                return this.orderResult(true,'accepted',targets.length);
             }
 
             initUI() {
@@ -18738,6 +18878,7 @@ function createSoldierPartTemplates() {
             }
 
             returnToMenu() {
+                this.pendingOrder=null;this.lastOrderResult=null;
                 this.controller?.renderer?.selectionManager?.reset();
                 this.gameState = 'PRE_BATTLE';
                 this.isPaused = false;
@@ -18749,6 +18890,7 @@ function createSoldierPartTemplates() {
             }
 
             startBattle() {
+                this.pendingOrder=null;this.lastOrderResult=null;
                 this.gameState = 'IN_BATTLE';
                 this.battleTime = 0;
                 this.isPaused = false;
@@ -18801,7 +18943,10 @@ function createSoldierPartTemplates() {
                         s.targetPos = null;
                         s.isCharging = false;
                         s.isBraced = false;
-                        s.currentOrder = 'fire_at_will';
+                        s.currentOrder = 'hold';
+                        s.firePolicy = 'fire_at_will';
+                        s.attackGroupId = null;
+                        s.targetWaypoints = [];
                         // İlk 150 asker aktif ön hat, 150'den sonrakiler yedek (reserve)
                         s.isReserve = pTotal >= 150;
                         pTotal++;
@@ -18911,6 +19056,7 @@ function createSoldierPartTemplates() {
                 this.stats.duration = this.battleTime;
 
                 // 1. Asker Hareketi & Arazi Hız Çarpanı (Ajan 02 & 07)
+                this.updatePlayerOrderTargets();
                 this.updateMovement(dt);
 
                 // 2. Mermi İzi (Tracer) Güncellemesi (Ajan 03)
@@ -18948,7 +19094,10 @@ function createSoldierPartTemplates() {
                         if (!s.alive || s.isReserve) continue;
                         allLiving.push(s);
 
-                        if (s.targetPos && (Math.abs(s.targetPos.x - s.position.x) > 0.08 || Math.abs(s.targetPos.z - s.position.z) > 0.08)) {
+                        const contact=s.side==='player'&&s.currentOrder==='attack_move'&&s.firePolicy!=='hold_fire'&&this.nearestLiving(s,activeSector.enemyGroups.flatMap(g=>g.soldiers)).dist<=this.getWeaponProperties(s).range;
+                        if (contact) {
+                            s.isMoving=false;s.walkBlend=0;
+                        } else if (s.targetPos && (Math.abs(s.targetPos.x - s.position.x) > 0.08 || Math.abs(s.targetPos.z - s.position.z) > 0.08)) {
                             const dx = s.targetPos.x - s.position.x;
                             const dz = s.targetPos.z - s.position.z;
                             const dist = Math.hypot(dx, dz);
@@ -18971,6 +19120,10 @@ function createSoldierPartTemplates() {
                             s.isMoving = false;
                             s.walkBlend = 0.0;
                             s.isCharging = false;
+                            if(s.targetPos){
+                                s.targetPos=null;s.targetWaypoints=[];
+                                if(s.side==='player'&&['move','attack_move','retreat','regroup'].includes(s.currentOrder))s.currentOrder='hold';
+                            }
                         }
                     }
                 }
@@ -19174,13 +19327,14 @@ function createSoldierPartTemplates() {
 
                         // Emir kontrolleri:
                         // 'hold_fire' emri: Menzilli birlikler ateşi kesinlikle keser!
-                        if (att.currentOrder === 'hold_fire' && isRanged) {
+                        if ((att.firePolicy === 'hold_fire'||att.currentOrder === 'hold_fire') && isRanged) {
                             att.isCombatActing = false;
                             continue;
                         }
 
                         // 'move' emri: Asker intikal halindeyken durup saldırmaz, hedefine koşar!
-                        if (att.currentOrder === 'move' && att.targetPos) {
+                        if (isPlayerSide&&((['move','regroup'].includes(att.currentOrder)&&att.targetPos)||att.currentOrder==='retreat')) {
+                            att.isCombatActing=false;
                             continue;
                         }
 
@@ -19190,7 +19344,7 @@ function createSoldierPartTemplates() {
                         let minDist = Infinity;
 
                         for (const def of defenders) {
-                            if (!def.alive || def.isReserve) continue;
+                            if (!def.alive || def.isReserve || (isPlayerSide&&att.currentOrder==='attack'&&att.attackGroupId&&def.groupId!==att.attackGroupId)) continue;
                             const d = Math.hypot(def.position.x - att.position.x, def.position.z - att.position.z);
                             if (d < minDist) {
                                 minDist = d;
