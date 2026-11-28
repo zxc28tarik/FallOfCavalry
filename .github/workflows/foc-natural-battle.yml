@@ -1,0 +1,23 @@
+name: FOC natural battle integrity
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'FOC-Visual-Sandbox/FallOfCavalry_PLAYABLE_RTS.html'
+      - 'scripts/qa-foc-natural-battle.mjs'
+      - '.github/workflows/foc-natural-battle.yml'
+jobs:
+  natural-battle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/qa-foc-natural-battle.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foc-natural-battle-report
+          path: output/foc-natural-battle/

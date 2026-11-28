@@ -18787,9 +18787,10 @@ function createSoldierPartTemplates() {
 
         class RTSBattleEngine {
             static OUTCOME_THRESHOLD=10;
+            static SEPARATED_FRONT_GRACE=45;
             static FIELD_CAPACITY=150;
             static orderFeedback(reason){return ({no_selection:'Önce bir dost grup seç',invalid_ground:'Saha içinde geçerli zemin seç',invalid_enemy:'Yaşayan düşman grubu seç',selection_changed:'Seçim değişti; emri yeniden seç',formation_no_space:'Daha geniş bir konum veya farklı diziliş seç',unknown_order:'Geçersiz emir',unknown_formation:'Geçersiz diziliş',no_pending_order:'Önce hedef isteyen bir emir seç',face_busy:'Saldırı veya çekilme sürüyor; önce konumu koru',face_same_point:'Yön için merkezden farklı bir nokta seç',queue_unavailable:'Sıra için tek grup seç; en fazla 8 hareket hedefi',equipment_required:'Seçili bütün askerler uygun donanıma sahip olmalı',frontage_invalid:'Tek hat grubu seç ve geçerli bir cephe çiz'})[reason]||'Emir uygulanamadı';}
-            static battleGoalText(){const n=this.OUTCOME_THRESHOLD;return 'Zafer: karşı tarafın tüm sektörlerdeki toplam savaşabilir askeri (yedekler dahil; çekilenler ve esirler hariç) '+n+' veya altına iner. İki taraf aynı sonuç kontrolünde bu eşiğe inerse beraberlik.';}
+            static battleGoalText(){const n=this.OUTCOME_THRESHOLD;return 'Zafer: karşı tarafın tüm sektörlerdeki toplam savaşabilir askeri (yedekler dahil; çekilenler ve esirler hariç) '+n+' veya altına iner. İki taraf aynı sonuç kontrolünde bu eşiğe inerse beraberlik. Ortak savaş alanı 45 sn boyunca kalmazsa kontrol edilen cepheler değerlendirilir; iki taraf ayrı cephelerde kalırsa beraberlik. Süreli hedefte hedef kuralı geçerlidir.';}
             constructor(previewController) {
                 this.controller = previewController;
                 this.audio = new RTSAudioEngine();
@@ -19646,7 +19647,7 @@ function createSoldierPartTemplates() {
                 }
             }
             objectiveText(){
-                const o=this.battleObjective;if(!o)return 'Hedef: mevcut savaşın toplam kuvvet eşiği.';
+                const o=this.battleObjective;if(!o)return this.separatedSince!=null?'Ortak cephe yok · sonuç kontrolüne '+Math.max(0,Math.ceil(RTSBattleEngine.SEPARATED_FRONT_GRACE-(this.battleTime-this.separatedSince)))+' sn':'Hedef: mevcut savaşın toplam kuvvet eşiği.';
                 return 'Merkez hedefi · '+({player:'Dost',enemy:'Rakip',contested:'Çekişmeli',neutral:'Boş'})[o.state]+' · '+Math.max(0,Math.ceil(o.limit-this.battleTime))+' sn kaldı · elde tutma: dost '+Math.floor(o.player)+' / rakip '+Math.floor(o.enemy)+' sn';
             }
             updateObjective(dt){
@@ -19848,7 +19849,7 @@ function createSoldierPartTemplates() {
                 this.events=[];this.result=null;this.reportClock=0;this.passiveClock=0;this.aiCooldown=0;this.criticalFlash=null;this.selectionReveal=null;
                 this.activeTracers=[];this.utilities.close();
                 this.pendingOrder=null;this.lastOrderResult=null;this.clearTargetPreview();
-                this.stats.duration=0;
+                this.stats.duration=0;this.separatedSince=null;
                 this.gameState = 'IN_BATTLE';
                 this.battleTime = 0;
                 this.isPaused = false;
@@ -20270,7 +20271,9 @@ function createSoldierPartTemplates() {
                     } else {
                         for (const s of grp.soldiers) {
                             if (!s.alive || s.isReserve) continue;
-                            s.targetPos = null;
+                            const opponents=activeSector.playerGroups.flatMap(g=>g.soldiers).filter(u=>u.alive&&u.hp>0&&!u.isReserve);
+                            const hit=this.nearestLiving(s,opponents),w=this.getWeaponProperties(s);
+                            if(hit.target&&(hit.dist>w.range||!this.fieldLine(s.position,hit.target.position))){const t=hit.target.position,dx=t.x-s.position.x,dz=t.z-s.position.z,step=Math.min(hit.dist,Math.max(1,hit.dist-w.range*.8));s.targetPos=this.clampOrderPoint(s.position.x+dx/(hit.dist||1)*step,s.position.z+dz/(hit.dist||1)*step);}else{s.targetPos=null;s.isCharging=false;}
                             s.currentOrder = 'attack';
                         }
                     }
@@ -20309,6 +20312,8 @@ function createSoldierPartTemplates() {
                 const visibleCombat=!this.simulationSector||this.simulationSector===this.activeSector;
 
                 let casualtiesOccurred = false;
+                const damageQueue=new Map();
+                const queueDamage=(source,target,amount)=>{if(!damageQueue.has(target))damageQueue.set(target,[]);damageQueue.get(target).push({source,amount});};
 
                 const onSoldierKilled = (target) => {
                     target.alive = false;
@@ -20409,10 +20414,7 @@ function createSoldierPartTemplates() {
                                     const chargeCalc = this.calculateChargeDamage(att, target);
                                     dmg = chargeCalc.targetDamage;
                                     if (chargeCalc.cavCounterDamage > 0) {
-                                        att.hp -= chargeCalc.cavCounterDamage;
-                                        if (att.hp <= 0) {
-                                            onSoldierKilled(att);
-                                        }
+                                        queueDamage(target,att,chargeCalc.cavCounterDamage);
                                         if(visibleCombat)this.audio.playPikeClash();
                                     } else {
                                         if(visibleCombat)this.audio.playClash();
@@ -20426,11 +20428,7 @@ function createSoldierPartTemplates() {
                                 dmg=Math.max(1,Math.round(dmg*this.shieldDamageMultiplier(target,isRanged,att)*(1-.25*(att.fatigue||0))*(att.moraleFactor??1)*elevation.damageBonus*(isRanged?this.coverDamage(att.position,target.position,activeSector):1)*(!isRanged&&att.meleeReady?1.1:1)));
                                 att.meleeReady=false;att.resting=false;att.battleXP=(att.battleXP||0)+1;
                                 if(target.side==='player')this.recordFlankThreat(activeSector,target,att);
-                                target.hp -= dmg;
-                                if (target.hp <= 0) {
-                                    att.battleKills=(att.battleKills||0)+1;att.battleXP+=3;
-                                    onSoldierKilled(target);
-                                }
+                                queueDamage(att,target,dmg);
                             }
                         } else {
                             att.isCombatActing = false;
@@ -20440,6 +20438,9 @@ function createSoldierPartTemplates() {
 
                 processSide(activePlayer, activeEnemy, true);
                 processSide(activeEnemy, activePlayer, false);
+                const defeated=[];
+                for(const [target,impacts] of damageQueue){let hp=target.hp,lethal=null;for(const hit of impacts){if(hp>0&&hp-hit.amount<=0)lethal=hit.source;hp-=hit.amount;}target.hp=Math.max(0,hp);if(target.hp<=0){target.alive=false;defeated.push(target);if(lethal){lethal.battleKills=(lethal.battleKills||0)+1;lethal.battleXP=(lethal.battleXP||0)+3;}}}
+                for(const target of defeated)onSoldierKilled(target);
 
                 if (casualtiesOccurred) {
                     this.syncLivingSoldiersToRenderer();
@@ -20460,6 +20461,20 @@ function createSoldierPartTemplates() {
                 this.hud.render();
             }
 
+            frontControl(){
+                const fronts=(this.controller.sectorManager?.sectors||[]).map(s=>{
+                    const field=groups=>groups.reduce((n,g)=>n+g.soldiers.filter(u=>u.alive&&u.hp>0&&!u.isReserve&&!u.withdrawn&&!u.capturedBy).length,0);
+                    const p=field(s.playerGroups),e=field(s.enemyGroups);return {id:s.sectorId,player:p,enemy:e,control:p&&e?'contested':p?'player':e?'enemy':'empty'};
+                });return fronts;
+            }
+            checkSeparatedFronts(){
+                const fronts=this.frontControl();
+                if(fronts.some(s=>s.control==='contested')){this.separatedSince=null;return false;}
+                if(this.separatedSince==null){this.separatedSince=this.battleTime;this.addEvent('outcome','Ortak çatışma cephesi kalmadı; yedekleri devreye almak için 45 saniye',this.activeSector?.sectorId,'important');}
+                if(this.battleTime-this.separatedSince+1e-7<RTSBattleEngine.SEPARATED_FRONT_GRACE)return false;
+                const p=fronts.some(s=>s.control==='player'),e=fronts.some(s=>s.control==='enemy');
+                return this.finishBattle(p===e?'draw':p?'player':'enemy',p&&e?'Taraflar ayrı cephelerde kaldı; ortak çatışma alanı kalmadı.':'Ortak çatışma alanı kalmadı; saha kontrolü sonuçlandı.');
+            }
             checkBattleOutcome() {
                 if(this.gameState!=='IN_BATTLE'||this.result)return false;
                 this.aggregateBattleStats();
@@ -20468,7 +20483,7 @@ function createSoldierPartTemplates() {
                 const ready=side=>sectors.reduce((n,s)=>n+s[side+'Groups'].reduce((k,g)=>k+g.soldiers.filter(u=>u.alive&&u.hp>0&&!u.withdrawn&&!u.capturedBy).length,0),0);
                 const p=ready('player')<=threshold,e=ready('enemy')<=threshold;
                 if(!p&&!e&&this.battleObjective&&this.battleTime>=this.battleObjective.limit){const o=this.battleObjective;return this.finishBattle(Math.abs(o.player-o.enemy)<.001?'draw':o.player>o.enemy?'player':'enemy','Süreli merkez hedefi sonuçlandı.');}
-                if(!p&&!e)return false;
+                if(!p&&!e)return this.battleObjective?false:this.checkSeparatedFronts();
                 return this.finishBattle(p&&e?'draw':e?'player':'enemy','Tüm sektörlerin savaşa devam edebilen mevcudu sonuç eşiğine ulaştı.');
             }
 
