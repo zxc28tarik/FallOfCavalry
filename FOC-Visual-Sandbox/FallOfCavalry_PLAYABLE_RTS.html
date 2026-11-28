@@ -18538,6 +18538,7 @@ function createSoldierPartTemplates() {
                     }
                 }
                 this.audio.playOrderHorn();
+                this.syncLivingSoldiersToRenderer();
                 return this.orderResult(true,'accepted',targets.length);
             }
 
@@ -18551,6 +18552,7 @@ function createSoldierPartTemplates() {
                 }
                 this.pendingOrder=null;
                 this.audio.playOrderHorn();
+                this.syncLivingSoldiersToRenderer();
                 return this.orderResult(true,'accepted',targets.length);
             }
 
@@ -18726,6 +18728,7 @@ function createSoldierPartTemplates() {
                 }
                 this.pendingOrder=null;
                 this.audio.playMoveConfirm();
+                this.syncLivingSoldiersToRenderer();
                 return this.orderResult(true,'accepted',targets.length);
             }
 
@@ -19088,15 +19091,21 @@ function createSoldierPartTemplates() {
                 let anyMoved = false;
                 const allGroups = [...activeSector.playerGroups, ...activeSector.enemyGroups];
                 const allLiving = [];
+                const liveEnemies=activeSector.enemyGroups.flatMap(g=>g.soldiers).filter(s=>s.alive&&s.hp>0&&!s.isReserve);
 
                 for (const grp of allGroups) {
                     for (const s of grp.soldiers) {
                         if (!s.alive || s.isReserve) continue;
                         allLiving.push(s);
 
-                        const contact=s.side==='player'&&s.currentOrder==='attack_move'&&s.firePolicy!=='hold_fire'&&this.nearestLiving(s,activeSector.enemyGroups.flatMap(g=>g.soldiers)).dist<=this.getWeaponProperties(s).range;
+                        let contact=false;
+                        if(s.side==='player'&&s.currentOrder==='attack_move'&&s.targetPos){
+                            const weapon=this.getWeaponProperties(s);
+                            contact=(!weapon.isRanged||s.firePolicy!=='hold_fire')&&this.nearestLiving(s,liveEnemies).dist<=weapon.range;
+                        }
                         if (contact) {
-                            s.isMoving=false;s.walkBlend=0;
+                            if(s.isMoving)anyMoved=true;
+                            s.isMoving=false;s.walkBlend=0;s.isCharging=false;
                         } else if (s.targetPos && (Math.abs(s.targetPos.x - s.position.x) > 0.08 || Math.abs(s.targetPos.z - s.position.z) > 0.08)) {
                             const dx = s.targetPos.x - s.position.x;
                             const dz = s.targetPos.z - s.position.z;
@@ -19117,6 +19126,7 @@ function createSoldierPartTemplates() {
                             s.walkBlend = 1.0;
                             anyMoved = true;
                         } else {
+                            if(s.isMoving||s.targetPos)anyMoved=true;
                             s.isMoving = false;
                             s.walkBlend = 0.0;
                             s.isCharging = false;

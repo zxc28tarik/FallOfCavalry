@@ -137,7 +137,14 @@ try {
     const isolated=!outside||outside.currentOrder===outsideOrder;
     const attackMove=b.applyOrderToSelected('attack_move').pending&&b.issueGroundOrTargetOrder(x,z).ok&&s.currentOrder==='attack_move';
     b.applyOrderToSelected('hold');
-    return {pending,bad,cancelled,move,cease,resume,hold,invalid,attack,pursuit,retreat,regroup,isolated,attackMove};
+    const origin=sm.selectedGroupIds.values().next().value;
+    b.applyOrderToSelected('move');
+    const other=[...sm.context().groups.keys()].find(id=>id!==origin);
+    sm.selectGroup(other);
+    const before=sm.getSelectedBattleSoldiers().map(u=>({u,order:u.currentOrder,target:u.targetPos}));
+    const stale=!b.issueGroundOrTargetOrder(x,z).ok&&!b.pendingOrder&&before.every(({u,order,target})=>u.currentOrder===order&&u.targetPos===target);
+    sm.selectGroup(origin);
+    return {pending,bad,cancelled,move,cease,resume,hold,invalid,attack,pursuit,retreat,regroup,isolated,attackMove,stale};
   });
   for(const [name,passed] of Object.entries(orders))check('IMP-03 '+name,passed);
   await page.screenshot({path:resolve(output,'legacy-opt-in.png')});
