@@ -8,6 +8,7 @@ import * as CONST from '../constants.js';
 import { computeWeatherForDay } from '../systems/weather.js';
 import { setWeatherState } from '../rendering/weather-layer.js';
 import SettingsUI from '../ui/settings.js';
+import { DialogFocus } from '../ui/ui-primitives.js';
 import CodexUI from '../ui/codex.js';
 import CampUI from '../ui/camp-ui.js';
 import AccountingUI from '../ui/accounting-ui.js';
@@ -528,18 +529,37 @@ export class UIManager {
     }
   }
 
+  isInformationOverlayOpen() {
+    return Boolean(this.settingsUI?.visible || this.codexUI?.visible || this.helpOverlayVisible || this.isWorldMapVisible());
+  }
+
   toggleHelpOverlay(force = null) {
     const g = this.game;
     const next = typeof force === 'boolean' ? force : !this.helpOverlayVisible;
     this.helpOverlayVisible = next;
     if (g.dom?.helpOverlay) g.dom.helpOverlay.classList.toggle('hidden', !next);
+    if (next) { g.input?.reset?.(); this.helpDialogFocus?.enter(g.dom?.helpCloseBtn); }
+    else this.helpDialogFocus?.leave();
   }
 
   setupHelpOverlay() {
     const g = this.game;
+    if (g.dom?.helpOverlay && !this.helpDialogFocus) this.helpDialogFocus = new DialogFocus(g.dom.helpOverlay);
     const body = g.dom?.helpOverlay?.querySelector?.('.frame-dark');
     if (body) {
-      body.textContent = 'Hotkeys: H Hold, F Focus/Follow, R Retreat, K Skirmish/Camp, X Hold Fire/Cancel, E POI, C City, M World Map, Esc Pause, J Codex, S Settings, ? Help.';
+      body.classList.add('ui-help-controls');
+      const groups = [
+        ['Dünya haritası', 'Ok tuşları: kamera · F: takip · M: harita · C: şehir · K: kamp · E: incele'],
+        ['Savaş', 'H: konumu koru · F: odaklan · R: geri çekil · K: vur-kaç · X: ateşi durdur'],
+        ['Genel', 'Esc: kapat / duraklat · J: rehber · S: haritada ayarlar · ?: yardım'],
+      ];
+      body.replaceChildren();
+      for (const [label, description] of groups) {
+        const section = document.createElement('section');
+        const title = document.createElement('h3'); title.textContent = label;
+        const text = document.createElement('p'); text.textContent = description;
+        section.append(title, text); body.appendChild(section);
+      }
     }
     if (!g.dom?.helpCloseBtn || g.dom.helpCloseBtn.dataset.boundHelpClose === '1') return;
     g.dom.helpCloseBtn.dataset.boundHelpClose = '1';

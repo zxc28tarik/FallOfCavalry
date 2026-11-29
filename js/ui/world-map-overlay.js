@@ -1,5 +1,6 @@
 import * as CONST from '../constants.js';
 import * as utils from '../utils.js';
+import { DialogFocus } from './ui-primitives.js';
 import { FLAGS } from '../world/map-data.js';
 
 function clamp01(value) {
@@ -80,6 +81,7 @@ export class WorldMapOverlay {
     };
 
     if (this.listenersBound) return;
+    if (this.elements.overlay) this.dialogFocus = new DialogFocus(this.elements.overlay);
 
     if (this.elements.toggleBtn) {
       this.elements.toggleBtn.addEventListener('click', () => this.toggle());
@@ -111,7 +113,11 @@ export class WorldMapOverlay {
     this.visible = nextVisible;
     utils.safeClass(this.elements.overlay, nextVisible ? 'remove' : 'add', 'hidden');
     this.setLauncherVisible(!nextVisible && this.state?.mode === 'map');
-    if (nextVisible) this.render();
+    if (nextVisible) {
+      this.game?.input?.reset?.();
+      this.render();
+      this.dialogFocus?.enter(this.elements.closeBtn);
+    } else this.dialogFocus?.leave();
     return this.visible;
   }
 

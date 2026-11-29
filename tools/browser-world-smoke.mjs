@@ -129,6 +129,26 @@ async function main() {
     }
     if (!(initialActual.x > 0 && initialActual.y > 0)) throw new Error('Starting position not initialized');
     stage('start-preview-matches-runtime', { initialPreview, initialActual });
+    await page.keyboard.press('j');
+    const codex = page.locator('#codexOverlay');
+    await codex.waitFor({ state: 'visible' });
+    const search = codex.locator('[data-role="search"]');
+    await search.fill('diplomacy');
+    if (!(await codex.locator('[data-role="detail"]').textContent()).includes('Diplomacy')) throw new Error('Codex detail stale after search');
+    await search.fill('zz-no-such-topic-zz');
+    if (!(await codex.locator('[data-role="detail"]').textContent()).includes('bulunamadı')) throw new Error('Codex empty state stale');
+    await search.fill('camera');
+    await page.keyboard.press('m');
+    if (await page.locator('#worldMapOverlay').isVisible()) throw new Error('Map shortcut leaked through Codex');
+    await page.keyboard.press('Escape');
+    if (await codex.isVisible()) throw new Error('Codex did not close');
+    await page.keyboard.press('F1');
+    await page.locator('#helpOverlay').waitFor({ state: 'visible' });
+    await page.keyboard.press('m');
+    if (await page.locator('#worldMapOverlay').isVisible()) throw new Error('Map shortcut leaked through Help');
+    await page.keyboard.press('Escape');
+    if (await page.locator('#helpOverlay').isVisible()) throw new Error('Help did not close');
+    stage('shared-ui-dialog-and-search', { searchSelection: true, emptyState: true, keyboardIsolation: true });
     report.map = await page.evaluate(() => {
       const g = window.game, map = g?.worldManager?.state?.mapData || g?.state?.mapData;
       const canvas = document.getElementById('gameCanvas');

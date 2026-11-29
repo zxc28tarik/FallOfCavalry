@@ -371,23 +371,22 @@ export class GameInputManager {
         return;
       }
 
-      if (g.uiManager.codexUI?.visible && e.key === 'Escape') {
-        e.preventDefault?.();
-        g.uiManager.codexUI.hide();
+      if (g.uiManager.codexUI?.visible) {
+        if (e.key === 'Escape') { e.preventDefault?.(); g.uiManager.codexUI.hide(); }
         return;
       }
 
-      if (g.uiManager.helpOverlayVisible && e.key === 'Escape') {
-        e.preventDefault?.();
-        g.uiManager.toggleHelpOverlay(false);
+      if (g.uiManager.helpOverlayVisible) {
+        if (e.key === 'Escape') { e.preventDefault?.(); g.uiManager.toggleHelpOverlay(false); }
         return;
       }
 
-      if (g.uiManager.isWorldMapVisible?.() && e.key === 'Escape') {
-        e.preventDefault?.();
-        g.uiManager.toggleWorldMapOverlay(false);
+      if (g.uiManager.isWorldMapVisible?.()) {
+        if (e.key === 'Escape') { e.preventDefault?.(); g.uiManager.toggleWorldMapOverlay(false); }
         return;
       }
+
+      if (e.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
 
       if (e.key === '?' || e.key === '/' || e.key === 'F1') {
         e.preventDefault?.();
@@ -397,6 +396,7 @@ export class GameInputManager {
 
       if ((e.key === 'j' || e.key === 'J') && g.mode !== 'menu') {
         e.preventDefault?.();
+        g.input?.reset?.();
         g.uiManager.codexUI?.toggle?.();
         return;
       }

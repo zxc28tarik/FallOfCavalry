@@ -179,7 +179,7 @@
         </div>
 
         <!-- Tooltip -->
-        <div id="tooltip" class="tooltip hidden"></div>
+        <div id="tooltip" class="tooltip hidden" role="tooltip"></div>
 
         <!-- Debug overlay -->
         <div id="debugOverlay" class="debug-overlay hidden"></div>
@@ -224,11 +224,11 @@
         </div>
 
         <!-- ✅ eksik overlay’ler eklendi -->
-        <div id="helpOverlay" class="modal-wrap hidden">
+        <div id="helpOverlay" class="modal-wrap hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
             <div class="modal-card max-w-2xl">
                 <div class="flex items-start justify-between gap-4">
                     <div>
-                        <div class="royal-font text-2xl font-extrabold">Yardım</div>
+                        <h2 id="helpTitle" class="royal-font text-2xl font-extrabold">Yardım</h2>
                         <div class="mt-1 text-sm opacity-85">Kısa kontroller ve ipuçları.</div>
                     </div>
                     <button id="helpCloseBtn" class="action-btn btn-dark">Kapat</button>

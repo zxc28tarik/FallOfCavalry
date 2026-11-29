@@ -444,6 +444,7 @@ export class GameFlowManager {
 
   openSettings() {
     const g = this.game;
+    g.input?.reset?.();
     g.uiManager.settingsUI?.show?.();
     g.hudManager?.setSettingsVisible?.(true);
     return true;

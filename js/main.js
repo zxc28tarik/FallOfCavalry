@@ -134,6 +134,7 @@ class FallOfCavalry {
     this.state.devMode = isDevMode();
     this.uiManager.applyDevOnlyDomLock();
     this.input = this.input || new InputManager(this.canvas);
+    this.input.isUiInputBlocked = () => this.uiManager?.isInformationOverlayOpen?.() === true;
     this.gameLoop = this.gameLoop || new GameLoop(this.state, this.input, null);
     this.hudManager = this.hudManager || new HUDManager(this.state);
     this.saveManager = this.saveManager || new SaveManager(this.state);

@@ -174,6 +174,7 @@ export class InputManager {
   // ========================================================================
 
   handleKeyDown(e) {
+    if (this.isUiInputBlocked?.() || e?.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
     const key = e?.key?.toLowerCase?.();
     if (!key) return;
 
@@ -264,6 +265,7 @@ export class InputManager {
    * Tuş basılı mı?
    */
   isKeyDown(key) {
+    if (this.isUiInputBlocked?.()) return false;
     return this.keys[key.toLowerCase()] === true;
   }
 
@@ -271,6 +273,7 @@ export class InputManager {
    * Tuş bu frame'de basıldı mı?
    */
   isKeyPressed(key) {
+    if (this.isUiInputBlocked?.()) return false;
     return this.keyPressed[key.toLowerCase()] === true;
   }
 
