@@ -78,3 +78,9 @@ Reflection-in-Action: hazırlanan kaynakta başlangıç ve dönüş ekranı ayr�
 - Tarayıcı: ilk açılışta yalnız ana menü; Yeni Oyun -> sancak; Ana Menü dönüşü; kayıt yok/var, yükleme/iptal, devam ve yükleme hatası; %0/%1/%100; Enter odaklı Ayarlar ve Kayıt Yükle üzerinde; dar ekran; oyun içinden dönme. Görsel ekran görüntüsü ve gerçek runtime yoksa açık bırak.
 - Eski save/ekonomi/savaş/Unity içeriği değiştirilmedi. Geri alma: uygulama commitini revert et; 136 master kaydı ayrı commit olduğu için korunur.
 - İkinci geçiş gerçek sonuç gözleminden sonra tamamlanacak; bu nedenle aşama IN_PROGRESS, sonraki aşama 02 PLANNED.
+
+## İlerleme 2 — gerçek test akışıyla uyum
+- İlk uygulama ana dala doğrulandı: 94ab44f2323663546e5cb88459337390afe1bf38.
+- İlk SHA için Web validation [46208456113](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46208456113) ve Chromium [46208456069](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46208456069) başladı; gözlem anında in_progress. Yeni commit önceki koşuyu iptal edebilir; PASS değildir.
+- Reflection/Premortem: mevcut browser-world-smoke.mjs doğrudan faction kartı beklediği için yeni girişte eski varsayım geçersiz. Testi yeni menüyü bekle, kayıt yokken Continue disabled, Settings üzerinde Enter ile panel açılma ve kapanma, Yeni Oyun -> sancak -> Ana Menü -> Yeni Oyun, iki katman görünürlük ayrımı ve ana menü screenshot'ı ile genişlet. Eski dünya, save/load roundtrip ve hata kontrollerini kaldırma. Test sonucu henüz yok.
+- Kullanıcıya açıklanacak sınırlama: sahne/müzik/nihai sanat henüz onaylanmadı; 01'in gerçek ikinci geçişi için tarayıcı ve exact SHA CI sonucu gerekli.

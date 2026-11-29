@@ -48,6 +48,28 @@ async function main() {
 
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForFunction(() => Boolean(window.game?.initialized), null, { timeout: 30000 });
+    const menu = page.locator('#mainMenuOverlay');
+    const startModal = page.locator('#startModal');
+    const newGame = page.locator('#menuBtnStart');
+    await menu.waitFor({ state: 'visible', timeout: 30000 });
+    if (await startModal.isVisible()) throw new Error('Faction screen overlaps initial main menu');
+    if (await page.locator('#menuBtnContinue').isEnabled()) throw new Error('Continue enabled without a save');
+    await page.screenshot({ path: imageDir + '/00-main-menu.png', fullPage: true });
+    await page.locator('#menuBtnSettings').focus();
+    await page.keyboard.press('Enter');
+    const settings = page.locator('#mainMenuSettingsPanel');
+    if (!(await settings.isVisible()) || await startModal.isVisible()) throw new Error('Enter on Settings opened wrong screen');
+    if (await page.locator('#menuBtnSettings').getAttribute('aria-expanded') !== 'true') throw new Error('Settings accessibility state did not open');
+    await page.locator('#menuBtnCloseSettings').click();
+    if (await settings.isVisible()) throw new Error('Settings did not close');
+    await newGame.click();
+    await startModal.waitFor({ state: 'visible', timeout: 30000 });
+    if (await menu.isVisible()) throw new Error('Main menu overlaps faction screen');
+    await page.locator('#btnBackToMainMenu').click();
+    await menu.waitFor({ state: 'visible', timeout: 30000 });
+    if (await startModal.isVisible()) throw new Error('Faction screen remains visible after Back');
+    stage('main-menu-actions', { noSaveContinueDisabled: true, settingsKeyboard: true, back: true });
+    await newGame.click();
     const cards = page.locator('#factionGrid .faction-card');
     await cards.first().waitFor({ state: 'visible', timeout: 30000 });
     const factions = await cards.count();
