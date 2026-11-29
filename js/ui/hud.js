@@ -100,8 +100,8 @@ export class HUDManager {
       menuBtnLoad: getEl('menuBtnLoad', { silent: true }),
       menuBtnSettings: getEl('menuBtnSettings'),
       mainMenuSettingsPanel: getEl('mainMenuSettingsPanel'),
-      menuMasterVolume: getEl('menuMasterVolume'),
-      menuBtnCloseSettings: getEl('menuBtnCloseSettings'),
+      menuMasterVolume: getEl('menuMasterVolume', { silent: true }),
+      menuBtnCloseSettings: getEl('menuBtnCloseSettings', { silent: true }),
       btnQuitToMenu: getEl('btnQuitToMenu'),
       helpBtn: getEl('helpBtn'),
       settingsBtn: getEl('settingsBtn'),
@@ -330,8 +330,7 @@ export class HUDManager {
     this.addUIListener('menu:continue', this.elements.menuBtnContinue, 'click', () => this.menuActions.onContinue?.());
     this.addUIListener('menu:load', this.elements.menuBtnLoad, 'click', () => this.menuActions.onLoad?.());
     this.addUIListener('menu:settings', this.elements.menuBtnSettings, 'click', () => this.menuActions.onSettings?.());
-    this.addUIListener('menu:settings-close', this.elements.menuBtnCloseSettings, 'click', () => this.menuActions.onCloseSettings?.());
-    this.addUIListener('menu:volume', this.elements.menuMasterVolume, 'input', (event) => this.menuActions.onVolumeChange?.(event?.target?.value));
+    // SettingsUI owns its controls; no second event binding.
     this.addUIListener('pause:quit', this.elements.btnQuitToMenu, 'click', () => this.menuActions.onQuitToMenu?.());
 
     this.addUIListener('hud:help', this.elements.helpBtn, 'click', () => this.menuActions.onHudHelp?.());

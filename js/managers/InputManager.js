@@ -338,6 +338,13 @@ export class GameInputManager {
 
     this.keyboardHandler = (e) => {
       if (!e || typeof e.key !== 'string') return;
+      if (g.uiManager.settingsUI?.visible) {
+        if (e.key === 'Escape') {
+          e.preventDefault?.();
+          g.gameFlowManager.closeSettings();
+        }
+        return;
+      }
 
       if (g.state?.devMode && e.shiftKey && (e.key === 'T' || e.key === 't')) {
         e.preventDefault?.();
@@ -361,12 +368,6 @@ export class GameInputManager {
           e.preventDefault?.();
           g.tuningManager.hideTuningModal();
         }
-        return;
-      }
-
-      if (g.uiManager.settingsUI?.visible && e.key === 'Escape') {
-        e.preventDefault?.();
-        g.uiManager.settingsUI.hide();
         return;
       }
 
@@ -408,7 +409,7 @@ export class GameInputManager {
 
       if ((e.key === 's' || e.key === 'S') && g.mode !== 'menu' && !g.state?.saveLoadOpen && g.state?.mode !== 'city' && g.state?.mode !== 'battle') {
         e.preventDefault?.();
-        g.uiManager.settingsUI?.toggle?.();
+        g.gameFlowManager.openSettings();
         return;
       }
 

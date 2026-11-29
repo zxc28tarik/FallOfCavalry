@@ -13,7 +13,6 @@ import CampUI from '../ui/camp-ui.js';
 import AccountingUI from '../ui/accounting-ui.js';
 import PoiUI from '../ui/poi-ui.js';
 import WorldMapOverlay from '../ui/world-map-overlay.js';
-import { serializeSettings } from '../systems/settings.js';
 import * as campSystem from '../systems/camp.js';
 import { rollWarEvents } from '../systems/events.js';
 import { ensureWorldParties } from '../systems/world-ai.js';
@@ -306,7 +305,7 @@ export class UIManager {
       onCloseSettings: () => g.gameFlowManager.closeSettings(),
       onVolumeChange: (value) => g.gameFlowManager.applyMasterVolume(Number(value) / 100),
       onHudHelp: () => g.uiManager.toggleHelpOverlay(),
-      onHudSettings: () => this.settingsUI?.toggle?.(),
+      onHudSettings: () => g.gameFlowManager.openSettings(),
       onHudCodex: () => this.codexUI?.toggle?.(),
     });
 
@@ -340,10 +339,12 @@ export class UIManager {
       this.settingsUI = new SettingsUI({
         getSettings: () => g.settings,
         cfg: CONST.SETTINGS,
-        onApply: (nextSettings) => {
-          g.settings = nextSettings;
-          this.state.settings = serializeSettings(nextSettings);
-        },
+        onApply: (nextSettings) => g.gameFlowManager.applyGameSettingsPatch(nextSettings),
+        getAudio: () => g.gameFlowManager.getDeviceAudio(),
+        onAudio: (patch) => g.gameFlowManager.applyDeviceAudio(patch),
+        onReset: () => g.gameFlowManager.resetGameSettings(),
+        getStorageStatus: () => g.devicePreferencesSaved !== false,
+        onClose: () => g.hudManager?.setSettingsVisible?.(false),
       });
     }
 

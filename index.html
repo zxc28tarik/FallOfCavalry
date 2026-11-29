@@ -68,13 +68,11 @@
                     <button id="menuBtnSettings" type="button" class="action-btn btn-dark" aria-controls="mainMenuSettingsPanel" aria-expanded="false"><span aria-hidden="true">⚙</span> Ayarlar</button>
                 </nav>
                 <p class="menu-hint">Enter · Yeni oyun</p>
-                <div id="mainMenuSettingsPanel" class="menu-settings-panel hidden">
-                    <label class="menu-settings-label" for="menuMasterVolume">Genel ses seviyesi</label>
-                    <input id="menuMasterVolume" type="range" min="0" max="100" value="100" />
-                    <button id="menuBtnCloseSettings" type="button" class="action-btn btn-dark">Kapat</button>
-                </div>
+                
             </div>
         </div>
+
+        <div id="mainMenuSettingsPanel" class="modal-wrap settings-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"></div>
 
         <!-- HUD -->
         <div id="hud" class="hud">

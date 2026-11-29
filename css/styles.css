@@ -1222,3 +1222,23 @@ body{
 #startModal .faction-card[aria-pressed="true"]{ outline:2px solid #e9c77e; outline-offset:2px; }
 #startModal :focus-visible{ outline:2px solid #f3dc9a; outline-offset:3px; }
 #seedInput[aria-invalid="true"]{ border-color:#ef9c82; }
+
+/* Shared device and campaign settings, above both menu and gameplay. */
+.settings-overlay{z-index:75;background:rgba(10,11,11,.92)}
+.settings-card{width:min(540px,100%);padding:24px;color:#f1e4c9;background:#1b1c19;border:1px solid #6f6044;border-radius:8px}
+.settings-header,.settings-footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.settings-header h2{font-size:24px;font-weight:700;margin:0}
+.settings-section{padding:16px 0;border-bottom:1px solid rgba(212,180,119,.2);display:grid;gap:12px}
+.settings-section h3{font-size:15px;font-weight:700;color:#e5c58d;margin:0}
+.settings-range{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:14px}
+.settings-range input{grid-column:1/-1;width:100%;accent-color:#c7a568;min-height:24px}
+.settings-range output{font-variant-numeric:tabular-nums;color:#e5c58d}
+.settings-toggle{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:14px;min-height:30px}
+.settings-toggle input{width:20px;height:20px;accent-color:#c7a568}
+.settings-difficulty{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.settings-difficulty .is-active{background:#c7a568;color:#201a12}
+.settings-card .action-btn{min-height:40px;font-family:inherit;text-shadow:none;box-shadow:none;border-radius:4px}
+.settings-card :focus-visible{outline:2px solid #f3dc9a;outline-offset:3px}
+.settings-note{font-size:12px;line-height:1.5;color:#c4bba8;margin:0}
+.settings-footer{padding-top:16px;flex-wrap:wrap}
+@media(max-width:480px){.settings-card{padding:16px}.settings-footer{align-items:flex-start;flex-direction:column}}

@@ -3,6 +3,8 @@
  * Music ve SFX yönetimi
  */
 
+import { DEFAULT_AUDIO, normalizeVolume } from './device-preferences.js';
+
 const audioWarningState = {
   emitted: new Set(),
 };
@@ -18,9 +20,11 @@ export class AudioSystem {
     this.settings = settings;
     this.context = null;
     this.enabled = true;
-    this.musicVolume = Number.isFinite(settings.music) ? settings.music : 0.5;
-    this.sfxVolume = Number.isFinite(settings.sfx) ? settings.sfx : 0.8;
+    this.masterVolume = normalizeVolume(settings.master, DEFAULT_AUDIO.master);
+    this.musicVolume = normalizeVolume(settings.music, DEFAULT_AUDIO.music);
+    this.sfxVolume = normalizeVolume(settings.sfx, DEFAULT_AUDIO.sfx);
     this.activeSounds = new Set();
+    this.soundMix = new Map();
   }
 
   getAudioContextCtor() {
@@ -87,8 +91,8 @@ export class AudioSystem {
     this.init();
 
     const type = options.type === 'music' ? 'music' : 'sfx';
-    const baseVolume = type === 'music' ? this.musicVolume : this.sfxVolume;
-    const volume = Number.isFinite(options.volume) ? options.volume : baseVolume;
+    const gain = normalizeVolume(options.volume, 1);
+    const volume = this.getMixedVolume(type, gain);
 
     const audio = this.createHtmlAudio(src, {
       loop: options.loop,
@@ -98,6 +102,8 @@ export class AudioSystem {
     if (!audio) return false;
 
     this.activeSounds.add(audio);
+    this.soundMix.set(audio, { type, gain });
+    audio.addEventListener?.('ended', () => this.releaseSound(audio), { once: true });
 
     try {
       await this.ensureContextReady();
@@ -107,7 +113,7 @@ export class AudioSystem {
       return true;
     } catch {
       warnOnce('audio:play-failed', '[AudioSystem] Audio play failed');
-      this.activeSounds.delete(audio);
+      this.releaseSound(audio);
       return false;
     }
   }
@@ -123,15 +129,39 @@ export class AudioSystem {
       }
     });
     this.activeSounds.clear();
+    this.soundMix.clear();
+  }
+
+  releaseSound(audio) {
+    this.activeSounds.delete(audio);
+    this.soundMix.delete(audio);
+  }
+
+  getMixedVolume(type, gain = 1) {
+    return this.masterVolume * (type === 'music' ? this.musicVolume : this.sfxVolume) * gain;
+  }
+
+  refreshActiveVolumes() {
+    for (const [audio, mix] of this.soundMix) {
+      audio.volume = this.getMixedVolume(mix.type, mix.gain);
+    }
+  }
+
+  setMasterVolume(value) {
+    this.masterVolume = normalizeVolume(value, this.masterVolume);
+    this.refreshActiveVolumes();
+    return this.masterVolume;
   }
 
   setMusicVolume(value) {
-    this.musicVolume = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : this.musicVolume;
+    this.musicVolume = normalizeVolume(value, this.musicVolume);
+    this.refreshActiveVolumes();
     return this.musicVolume;
   }
 
   setSfxVolume(value) {
-    this.sfxVolume = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : this.sfxVolume;
+    this.sfxVolume = normalizeVolume(value, this.sfxVolume);
+    this.refreshActiveVolumes();
     return this.sfxVolume;
   }
 }

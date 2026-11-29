@@ -1,6 +1,7 @@
 import SaveSystem, { normalizeBuildingState } from '../systems/save-system.js';
 import * as CONST from '../constants.js';
 import { serializeSettings, deserializeSettings } from '../systems/settings.js';
+import { applyDevicePreferencesToSettings } from '../systems/device-preferences.js';
 import { ensureFactionState, assignInitialSettlementOwners } from '../systems/factions.js';
 import { createInitialEventState } from '../systems/events.js';
 import { createInitialRegionState } from '../systems/region-state.js';
@@ -543,7 +544,7 @@ Esc close`,
     });
     this.state.supplies = game.supplies && typeof game.supplies === 'object' ? game.supplies : { food: 30 };
     this.state.camp = game.camp && typeof game.camp === 'object' ? game.camp : { active: false, watch: 'med' };
-    this.game.settings = deserializeSettings(game.settings, CONST.SETTINGS);
+    this.game.settings = applyDevicePreferencesToSettings(deserializeSettings(game.settings, CONST.SETTINGS), this.game.devicePreferences);
     this.state.settings = serializeSettings(this.game.settings);
     this.state.tutorial = {
       enabled: typeof game?.tutorial?.enabled === 'boolean' ? game.tutorial.enabled : CONST.TUTORIAL_HINTS.ENABLED_DEFAULT,

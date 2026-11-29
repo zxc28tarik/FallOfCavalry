@@ -65,3 +65,8 @@ Reflection-in-Action: 01 Chromium koşusu gerçek açılış ve ilk dünya akı�
 
 ## Test ve geri alma
 Yeni saf yardımcılar için unit; mevcut Chromium akışına seçilmeden Başla disabled, geçersiz seed, erişilebilir seçim, gerçek başlangıç altın/şöhret/kadro eşleşmesi ve pozitif konum kontrolü eklendi. Eski world/save roundtrip korunuyor. CI bekliyor. Revert bu uygulama commitini, önceki 01 kodu korunur. 01'in DONE kayıt güncellemesi ayrı mantıksal işlem, revert sonrası yeniden yazılmalı.
+
+## İlerleme 3 — gerçek sonuç, ikinci geçiş kapanışı
+- 79dd26e87143ac01f20cb53abec6f9d181da1726 SHA için [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46209509495) ve [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46209509494) completed/success. Exact SHA doğrulandı.
+- Testin gerçek kapsamı: kayıtsız menü, seçim yapılmadan başlama engeli, geçersiz seed, seçili kart, kaynak önizlemesiyle gerçek altın/şöhret/kadro eşleşmesi, pozitif konum, dünya ve kayıt roundtrip. Görsel screenshot incelenmedi. Tüm sancaklar ve ikinci kampanya reseti test edilmedi.
+- Reflection sonrası karar: çekirdek başlangıç akışı korunur; 01–16 önceki ikinci kaynak taramasının kararları gerçek smoke ile çelişmedi. Yeni geliştirme fırsatı: gerçek zorluk ayarı BattleRosterManager.applyDifficultyToEnemyUnit içinde mevcut; 02.13 tamamen yok varsayımı düzeltilir, 03'te bu ayarı başlangıçtan erişilebilir yap. Tarihsel bölge/karakter oluşturma ve kampanya reseti takipte. DONE çekirdek kapsam; eksik özellikler topluca tamamlanmış değildir.

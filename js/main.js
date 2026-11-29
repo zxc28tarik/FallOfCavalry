@@ -159,7 +159,7 @@ class FallOfCavalry {
     this.devManager.init(this);
     this.gameFlowManager = this.gameFlowManager || new GameFlowManager(this.state);
     this.gameFlowManager.init(this);
-    this.audioSystem = this.audioSystem || new AudioSystem();
+    this.audioSystem = this.audioSystem || new AudioSystem(this.devicePreferences || {});
 
     this.uiManager.setupCanvas();
     initWeatherLayer(this.uiManager.getWeatherConfig());

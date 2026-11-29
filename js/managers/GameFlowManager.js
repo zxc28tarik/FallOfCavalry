@@ -9,7 +9,8 @@ import StartScreen from '../ui/start-screen.js';
 import { getRelation, setRelation } from '../systems/factions.js';
 import { EVENT_TYPES, getActiveEvents, getEventTypeLabel, createInitialEventState } from '../systems/events.js';
 import { showWinScreen, showLoseScreen } from '../ui/modals.js';
-import { applySettingsPatch, serializeSettings, deserializeSettings } from '../systems/settings.js';
+import { applySettingsPatch, serializeSettings, deserializeSettings, createDefaultSettings } from '../systems/settings.js';
+import { readDevicePreferences, writeDevicePreferences, normalizeDevicePreferences, applyDevicePreferencesToSettings, DEFAULT_AUDIO } from '../systems/device-preferences.js';
 import { findFactionStartTile } from '../world/world-map-asset-loader.js';
 import { chooseSettlementStart, STARTING_ROSTER_COUNTS } from '../systems/new-game-start.js';
 import { ensureModeManager } from '../core/ModeManager.js';
@@ -26,6 +27,9 @@ export class GameFlowManager {
     this.state.events = this.state.events && typeof this.state.events === 'object'
       ? this.state.events : createInitialEventState();
     if (!game.settings) game.settings = deserializeSettings(this.state?.settings, CONST.SETTINGS);
+    game.devicePreferences = readDevicePreferences();
+    game.settings = applyDevicePreferencesToSettings(game.settings, game.devicePreferences);
+    game.devicePreferencesSaved = true;
     this.state.settings = serializeSettings(game.settings);
   }
 
@@ -342,24 +346,38 @@ export class GameFlowManager {
     return true;
   }
 
-  applyMasterVolume(value) {
+  getDeviceAudio() {
     const g = this.game;
+    return { master: g.audioSystem?.masterVolume ?? DEFAULT_AUDIO.master,
+      music: g.audioSystem?.musicVolume ?? DEFAULT_AUDIO.music,
+      sfx: g.audioSystem?.sfxVolume ?? DEFAULT_AUDIO.sfx };
+  }
+
+  persistDevicePreferences() {
+    const g = this.game;
+    g.devicePreferences = normalizeDevicePreferences({ ...this.getDeviceAudio(), ...g.settings });
+    g.devicePreferencesSaved = writeDevicePreferences(g.devicePreferences);
+    return g.devicePreferencesSaved;
+  }
+
+  applyDeviceAudio(patch = {}) {
+    const audio = this.game.audioSystem;
+    if (Object.hasOwn(patch, 'master')) audio?.setMasterVolume(patch.master);
+    if (Object.hasOwn(patch, 'music')) audio?.setMusicVolume(patch.music);
+    if (Object.hasOwn(patch, 'sfx')) audio?.setSfxVolume(patch.sfx);
+    this.persistDevicePreferences();
+  }
+
+  applyMasterVolume(value) {
     const numeric = Number(value);
     if (!Number.isFinite(numeric)) return false;
-    const normalized = numeric > 1 ? numeric / 100 : numeric;
-
-    if (typeof g.audioSystem?.setMasterVolume === 'function') {
-      g.audioSystem.setMasterVolume(normalized);
-      return true;
-    }
-
-    if (typeof g.audioSystem?.setMusicVolume === 'function') {
-      g.audioSystem.setMusicVolume(normalized);
-    }
-    if (typeof g.audioSystem?.setSfxVolume === 'function') {
-      g.audioSystem.setSfxVolume(normalized);
-    }
+    this.applyDeviceAudio({ master: numeric > 1 ? numeric / 100 : numeric });
     return true;
+  }
+
+  resetGameSettings() {
+    this.applyGameSettingsPatch(createDefaultSettings(CONST.SETTINGS));
+    this.applyDeviceAudio(DEFAULT_AUDIO);
   }
 
   // ─── Phase 12B: Campaign, settings, and event methods ────────────────────────
@@ -426,18 +444,15 @@ export class GameFlowManager {
 
   openSettings() {
     const g = this.game;
-    if (g.mode === 'menu') {
-      g.hudManager?.setSettingsVisible?.(true);
-      return true;
-    }
     g.uiManager.settingsUI?.show?.();
+    g.hudManager?.setSettingsVisible?.(true);
     return true;
   }
 
   closeSettings() {
     const g = this.game;
-    g.hudManager?.setSettingsVisible?.(false);
     g.uiManager.settingsUI?.hide?.();
+    g.hudManager?.setSettingsVisible?.(false);
     return true;
   }
 
@@ -445,6 +460,7 @@ export class GameFlowManager {
     const g = this.game;
     g.settings = applySettingsPatch(g.settings, patch, CONST.SETTINGS);
     this.state.settings = serializeSettings(g.settings);
+    this.persistDevicePreferences();
     if (g.uiManager.settingsUI?.visible) g.uiManager.settingsUI.syncFromState();
   }
 
