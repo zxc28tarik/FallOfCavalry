@@ -11,6 +11,7 @@ import { EVENT_TYPES, getActiveEvents, getEventTypeLabel, createInitialEventStat
 import { showWinScreen, showLoseScreen } from '../ui/modals.js';
 import { applySettingsPatch, serializeSettings, deserializeSettings } from '../systems/settings.js';
 import { findFactionStartTile } from '../world/world-map-asset-loader.js';
+import { chooseSettlementStart, STARTING_ROSTER_COUNTS } from '../systems/new-game-start.js';
 import { ensureModeManager } from '../core/ModeManager.js';
 
 export class GameFlowManager {
@@ -52,10 +53,11 @@ export class GameFlowManager {
           if (this.state.player) {
             this.state.player.gold = faction.startingGold;
             this.state.player.renown = faction.startingRenown;
-            this.state.player.army = faction.startingArmy;
+            this.state.player.army = STARTING_ROSTER_COUNTS.infantry + STARTING_ROSTER_COUNTS.archer;
           }
           if (g.playerParty) {
             g.playerParty.gold = faction.startingGold;
+            g.playerParty.renown = faction.startingRenown;
             g.playerParty.factionId = faction.id;
           }
 
@@ -66,11 +68,11 @@ export class GameFlowManager {
             this.startScreen?.setLoadingProgress?.(75, 'Harita gorselleri yukleniyor');
             await g.renderManager?.loadSpriteAssets?.();
             this.startScreen?.setLoadingProgress?.(100, 'Harita hazir');
-            g.gameFlowManager.startNewGame();
-            console.info('[GameFlow] Game started after asset map load');
+            if (!g.gameFlowManager.startNewGame()) throw new Error('No valid starting position or world');
+            console.info('[GameFlow] Game started after world load');
           } catch (error) {
             console.error('[GameFlow] Failed to start new game', error);
-            this.startScreen?.setInfoMessage?.('Harita yuklenemedi. Konsolu kontrol et.');
+            this.startScreen?.setInfoMessage?.('Dünya başlatılamadı. Yeniden dene veya başka bir dünya kodu seç.');
           } finally {
             this.startScreen?.setLoading?.(false);
           }
@@ -93,6 +95,8 @@ export class GameFlowManager {
       selectedFactionDesc: utils.getEl('selectedFactionDesc'),
       selectedFactionDoc: utils.getEl('selectedFactionDoc'),
       selectedFactionArmy: utils.getEl('selectedFactionArmy'),
+      selectedFactionGold: utils.getEl('selectedFactionGold'),
+      selectedFactionRenown: utils.getEl('selectedFactionRenown'),
       startSaveInfo: utils.getEl('startSaveInfo'),
     });
   }
@@ -284,6 +288,7 @@ export class GameFlowManager {
   enterMenu() {
     const g = this.game;
     if (g.started) this.stop();
+    g.saveManager?.stopAutosaveLoop?.();
     g.mode = 'menu';
     utils.safeClass(g.dom?.startModal, 'add', 'hidden');
 
@@ -298,20 +303,26 @@ export class GameFlowManager {
 
   startNewGame() {
     const g = this.game;
-    const started = this.start();
-    if (!started) return false;
-
-    // Oyuncuyu kendi faction'ının ilk şehrine konumlandır
+    // Determine a valid position before entering the running map.
     const factionId = this.state?.selectedFaction?.id;
     const map = g.worldManager?.state?.map;
     const mapData = map?.mapData || map?.__mapData || g.worldManager?.state?.mapData;
-    const startTile = findFactionStartTile(mapData, factionId);
     const tileSize = Number(CONST.WORLD?.TILE_SIZE) || 32;
+    const startTile = findFactionStartTile(mapData, factionId)
+      || chooseSettlementStart(mapData, factionId, (tx, ty) => !g.worldManager.getMovementContextAt?.((tx + 0.5) * tileSize, (ty + 0.5) * tileSize)?.blocked);
+    if (!startTile || !g.playerParty) return false;
     if (startTile && g.playerParty) {
       const startX = (startTile.tx + 0.5) * tileSize;
       const startY = (startTile.ty + 0.5) * tileSize;
       g.playerParty.x = startX;
       g.playerParty.y = startY;
+      g.playerParty.destX = null;
+      g.playerParty.destY = null;
+      g.playerParty.hasDestination = false;
+      g.playerParty.vx = 0;
+      g.playerParty.vy = 0;
+      g.playerParty.moveState = 'idle';
+      if (this.state.player) Object.assign(this.state.player, { x: startX, y: startY, tx: startX, ty: startY });
       const cam = this.state?.camera;
       if (cam) {
         cam.x = startX - CONST.GAME.VIEW_WIDTH / 2;
@@ -319,6 +330,7 @@ export class GameFlowManager {
       }
       g.worldManager?.updateFogFromPlayer?.();
     }
+    if (!this.start()) return false;
     g.followParty = true;
     if (g.playerParty) g.playerParty.selected = true;
 

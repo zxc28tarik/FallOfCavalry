@@ -1,5 +1,6 @@
 import { FACTIONS } from '../constants.js';
 import * as utils from '../utils.js';
+import { parseWorldSeed, STARTING_ROSTER_COUNTS } from '../systems/new-game-start.js';
 
 const PLAYABLE_FACTIONS = FACTIONS.filter((faction) => faction?.playable !== false);
 
@@ -39,10 +40,19 @@ export default class StartScreen {
       if (this.loading) return;
       const faction = PLAYABLE_FACTIONS.find((item) => item.id === this.selectedId);
       if (!faction) {
-        this.setInfoMessage('Once sancak secmelisin.');
+        this.setInfoMessage('Önce sancak seçmelisin.');
         return;
       }
-      await this.onStart?.({ faction, seed: this.readSeed() });
+      const seed = this.readSeed();
+      if (seed === null) return;
+      this.setLoading(true, 'Dünya hazırlanıyor…');
+      try {
+        await this.onStart?.({ faction, seed });
+      } catch {
+        this.setInfoMessage('Oyun başlatılamadı. Yeniden deneyebilirsin.');
+      } finally {
+        this.setLoading(false);
+      }
     });
 
     this.dom.btnContinue?.addEventListener('click', async () => {
@@ -60,10 +70,14 @@ export default class StartScreen {
       if (!this.loading && !this.state?.saveLoadOpen) this.onBack?.();
     });
 
-    this.dom.seedInput?.addEventListener('input', () => this.refresh());
+    this.dom.seedInput?.addEventListener('input', () => {
+      this.statusMessage = '';
+      this.refresh();
+    });
     this.dom.randomSeedBtn?.addEventListener('click', () => {
       const seed = this.randomSeed();
       if (this.dom.seedInput) this.dom.seedInput.value = String(seed);
+      this.statusMessage = '';
       this.refresh();
     });
 
@@ -78,6 +92,11 @@ export default class StartScreen {
     if (this.progressEl || !this.dom.startSaveInfo) return this.progressEl;
     const wrap = document.createElement('div');
     wrap.className = 'mt-2 h-2 w-full rounded bg-black/30 overflow-hidden hidden';
+    wrap.setAttribute('role', 'progressbar');
+    wrap.setAttribute('aria-label', 'Dünya yükleme ilerlemesi');
+    wrap.setAttribute('aria-valuemin', '0');
+    wrap.setAttribute('aria-valuemax', '100');
+    wrap.setAttribute('aria-valuenow', '0');
     const bar = document.createElement('div');
     bar.className = 'h-full bg-amber-400 transition-all';
     bar.style.width = '0%';
@@ -107,7 +126,9 @@ export default class StartScreen {
   }
 
   selectFaction(id) {
+    if (this.loading || !PLAYABLE_FACTIONS.some(faction => faction.id === id)) return;
     this.selectedId = id;
+    this.statusMessage = '';
     this.refresh();
   }
 
@@ -118,22 +139,32 @@ export default class StartScreen {
       el.classList.toggle('btn-gold', active);
       el.classList.toggle('btn-dark', !active);
       el.disabled = this.loading;
+      el.setAttribute('aria-pressed', String(active));
     });
 
     if (this.dom.selectedFactionName) this.dom.selectedFactionName.textContent = selected?.name || '-';
     if (this.dom.selectedFactionDesc) this.dom.selectedFactionDesc.textContent = selected?.desc || '-';
     if (this.dom.selectedFactionDoc) this.dom.selectedFactionDoc.textContent = selected?.doctrine || '-';
-    if (this.dom.selectedFactionArmy) this.dom.selectedFactionArmy.textContent = selected?.armyHint || '-';
-    if (this.dom.btnStart) this.dom.btnStart.disabled = this.loading || !selected;
+    if (this.dom.selectedFactionArmy) this.dom.selectedFactionArmy.textContent = selected
+      ? `${STARTING_ROSTER_COUNTS.infantry} piyade · ${STARTING_ROSTER_COUNTS.archer} okçu` : '—';
+    if (this.dom.selectedFactionGold) this.dom.selectedFactionGold.textContent = selected ? String(selected.startingGold) : '—';
+    if (this.dom.selectedFactionRenown) this.dom.selectedFactionRenown.textContent = selected ? String(selected.startingRenown) : '—';
+    const seedValid = this.readSeed() !== null;
+    if (this.dom.seedInput) {
+      this.dom.seedInput.disabled = this.loading;
+      this.dom.seedInput.setAttribute('aria-invalid', String(!seedValid));
+    }
+    if (this.dom.randomSeedBtn) this.dom.randomSeedBtn.disabled = this.loading;
+    if (this.dom.btnStart) this.dom.btnStart.disabled = this.loading || !selected || !seedValid;
 
     const hasSave = Boolean(this.saveSystem?.hasSave?.());
     if (this.dom.btnContinue) this.dom.btnContinue.disabled = this.loading || !hasSave;
     if (this.dom.btnLoadStart) this.dom.btnLoadStart.disabled = this.loading;
     if (this.dom.btnBackToMainMenu) this.dom.btnBackToMainMenu.disabled = this.loading;
     if (!this.loading && this.dom.startSaveInfo) {
-      this.dom.startSaveInfo.textContent = this.statusMessage || (hasSave
-        ? 'Kayit bulundu. Devam Et ile yukleyebilirsin.'
-        : 'Kayit bulunamadi.');
+      this.dom.startSaveInfo.textContent = this.statusMessage || (!seedValid
+        ? 'Geçerli bir dünya kodu gir.'
+        : hasSave ? 'Kayıt bulundu. Yeni oyun otomatik kayıt yuvasını daha sonra değiştirebilir.' : 'Sancak ve dünya kodu hazır olduğunda sefere başlayabilirsin.');
     }
   }
 
@@ -149,7 +180,10 @@ export default class StartScreen {
     const progress = this.ensureProgressElement();
     if (progress) {
       progress.wrap.classList.toggle('hidden', !this.loading);
-      if (this.loading) progress.bar.style.width = '0%';
+      if (this.loading) {
+        progress.bar.style.width = '0%';
+        progress.wrap.setAttribute('aria-valuenow', '0');
+      }
     }
     this.refresh();
   }
@@ -160,16 +194,16 @@ export default class StartScreen {
     if (progressEl) {
       progressEl.wrap.classList.remove('hidden');
       progressEl.bar.style.width = `${percent}%`;
+      progressEl.wrap.setAttribute('aria-valuenow', String(percent));
     }
     this.setInfoMessage(`${message || 'Harita yukleniyor'} ${percent}%`);
   }
 
   readSeed() {
-    const parsed = parseInt(String(this.dom.seedInput?.value || '').trim(), 10);
-    return Number.isFinite(parsed) ? parsed : 1337;
+    return parseWorldSeed(this.dom.seedInput?.value ?? this.state?.seed ?? 1337);
   }
 
   randomSeed() {
-    return Math.floor(Date.now() % 2147483647 + Math.random() * 100000);
+    return 1 + Math.floor(Math.random() * 2147483647);
   }
 }

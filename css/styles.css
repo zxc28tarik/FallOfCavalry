@@ -1216,3 +1216,9 @@ body{
     grid-template-columns:1fr;
   }
 }
+
+/* Start-screen controls only; keep the main menu and HUD styles independent. */
+#startModal .faction-card{ min-height:64px; text-align:left; }
+#startModal .faction-card[aria-pressed="true"]{ outline:2px solid #e9c77e; outline-offset:2px; }
+#startModal :focus-visible{ outline:2px solid #f3dc9a; outline-offset:3px; }
+#seedInput[aria-invalid="true"]{ border-color:#ef9c82; }

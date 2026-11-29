@@ -257,14 +257,15 @@
         </div>
 
         <!-- Start Modal -->
-        <div id="startModal" class="modal-wrap hidden">
+        <div id="startModal" class="modal-wrap hidden" role="dialog" aria-modal="true" aria-labelledby="startScreenTitle">
             <div class="modal-card max-w-5xl">
                 <div class="flex flex-col lg:flex-row gap-6">
                     <!-- Sol: faction list -->
                     <div class="flex-1">
                         <button id="btnBackToMainMenu" type="button" class="action-btn btn-dark mb-3">← Ana Menü</button>
-                        <div class="royal-font text-3xl font-extrabold tracking-wide">Sancak Seç</div>
-                        <div class="text-sm opacity-80 mt-1">Avrupa haritasında 16. yüzyıl esintili bir offline prototip.</div>
+                        <h1 id="startScreenTitle" class="royal-font text-3xl font-extrabold tracking-wide">Sancak Seç</h1>
+                        <p class="text-sm opacity-80 mt-1">Sancağını seç, başlangıç kaynaklarını incele ve sefere çık.</p>
+                        <p class="text-xs opacity-75 mt-2">Geçici dünya haritası · Sancakların tarihsel konumları henüz kesinleştirilmedi.</p>
 
                         <div id="factionGrid" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
 
@@ -287,21 +288,27 @@
 
                         <div class="mt-3 text-sm">
                             <div class="opacity-70">Başlangıç Ordusu</div>
-                            <div id="selectedFactionArmy" class="font-bold">-</div>
+                            <div id="selectedFactionArmy" class="font-bold">—</div>
+                            <div class="text-xs opacity-75 mt-1">Mevcut prototipin gerçek başlangıç kadrosu</div>
                         </div>
 
-                        <div id="startSaveInfo" class="mt-2 text-xs opacity-75">Kayıt bulunamadı.</div>
+                        <dl class="mt-4 grid grid-cols-2 gap-2 text-sm">
+                            <dt>Başlangıç altını</dt><dd id="selectedFactionGold" class="font-bold text-right">—</dd>
+                            <dt>Başlangıç şöhreti</dt><dd id="selectedFactionRenown" class="font-bold text-right">—</dd>
+                        </dl>
+                        <div id="startSaveInfo" role="status" aria-live="polite" class="mt-3 text-xs opacity-85">Kayıt bulunamadı.</div>
 
                         <!-- ✅ eksik seed alanları eklendi -->
                         <div class="mt-3 grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2 items-end">
                             <div>
-                                <div class="text-xs font-bold opacity-90">Seed</div>
-                                <input id="seedInput" type="text" class="select-dark mt-1 text-xs w-full" placeholder="1337" />
+                                <label for="seedInput" class="text-xs font-bold opacity-90">Dünya kodu</label>
+                                <input id="seedInput" type="text" inputmode="numeric" class="select-dark mt-1 text-xs w-full" placeholder="1337" aria-describedby="seedHelp" />
+                                <p id="seedHelp" class="text-xs mt-1 opacity-75">1–2147483647 arası tam sayı. Aynı kod, aynı geçici dünya.</p>
                             </div>
                             <button id="randomSeedBtn" class="action-btn btn-dark text-xs w-full sm:w-auto">Rastgele</button>
                         </div>
 
-                        <button id="btnStart" class="action-btn btn-gold w-full mt-4">Başla</button>
+                        <button id="btnStart" type="button" class="action-btn btn-gold w-full mt-4" disabled>Sefere Başla</button>
                     </div>
                 </div>
             </div>

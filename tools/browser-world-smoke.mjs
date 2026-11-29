@@ -77,8 +77,19 @@ async function main() {
     await page.screenshot({ path: imageDir + '/01-start-screen.png', fullPage: true });
 
     await page.locator('#seedInput').fill(String(seed));
+    if (await page.locator('#btnStart').isEnabled()) throw new Error('Start enabled before faction selection');
     await cards.first().click();
+    if (await cards.first().getAttribute('aria-pressed') !== 'true') throw new Error('Faction selection not announced');
+    await page.locator('#seedInput').fill('1337abc');
+    if (await page.locator('#btnStart').isEnabled()) throw new Error('Invalid seed accepted');
+    await page.locator('#seedInput').fill(String(seed));
     if (!(await page.locator('#btnStart').isEnabled())) throw new Error('Start button disabled after faction selection');
+    const initialPreview = {
+      gold: Number(await page.locator('#selectedFactionGold').textContent()),
+      renown: Number(await page.locator('#selectedFactionRenown').textContent()),
+      roster: await page.locator('#selectedFactionArmy').textContent(),
+    };
+    await page.screenshot({ path: imageDir + '/01-selected-start.png', fullPage: true });
     await page.locator('#btnStart').click();
     stage('start-button-clicked');
 
@@ -88,6 +99,18 @@ async function main() {
       return Boolean(g?.started && world?.terrain?.length && world?.width && world?.height);
     }, null, { timeout: 120000 });
 
+    const initialActual = await page.evaluate(() => {
+      const g = window.game, p = g.playerParty;
+      const map = g.state.mapData;
+      const tileSize = g.state.map?.tileSize || 32;
+      return { gold: p.gold, renown: p.renown, roster: p.roster?.length,
+        x: p.x, y: p.y, width: map.width, height: map.height, tileSize };
+    });
+    if (initialPreview.gold !== initialActual.gold || initialPreview.renown !== initialActual.renown || initialActual.roster !== 9) {
+      throw new Error('Starting resources do not match preview: ' + JSON.stringify({ initialPreview, initialActual }));
+    }
+    if (!(initialActual.x > 0 && initialActual.y > 0)) throw new Error('Starting position not initialized');
+    stage('start-preview-matches-runtime', { initialPreview, initialActual });
     report.map = await page.evaluate(() => {
       const g = window.game, map = g?.worldManager?.state?.mapData || g?.state?.mapData;
       const canvas = document.getElementById('gameCanvas');

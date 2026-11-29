@@ -1,4 +1,5 @@
 import * as CONST from '../constants.js';
+import { STARTING_ROSTER_COUNTS } from '../systems/new-game-start.js';
 import { getStance } from '../systems/factions.js';
 import { computeRiskMultiplier, riskLabel } from '../systems/encounter-risk.js';
 import { getBanditCap } from '../systems/world-ai.js';
@@ -186,10 +187,10 @@ export class WorldSimManager {
     if (!Number.isFinite(this.game.playerParty.renown)) this.game.playerParty.renown = Number(CONST.GAME.STARTING_RENOWN ?? 0);
     if (!Array.isArray(this.game.playerParty.roster) || this.game.playerParty.roster.length === 0) {
       const roster = [];
-      for (let i = 0; i < 6; i += 1) {
+      for (let i = 0; i < STARTING_ROSTER_COUNTS.infantry; i += 1) {
         roster.push({ id: `inf-${i + 1}`, name: `Infantry ${i + 1}`, class: 'infantry', hp: 100, maxHp: 100, atk: 14, def: 8, speed: 72, meleeRange: 20, isRanged: false, status: 'healthy', healProgress: 0 });
       }
-      for (let i = 0; i < 3; i += 1) {
+      for (let i = 0; i < STARTING_ROSTER_COUNTS.archer; i += 1) {
         roster.push({ id: `arc-${i + 1}`, name: `Archer ${i + 1}`, class: 'archer', hp: 78, maxHp: 78, atk: 10, def: 4, speed: 68, meleeRange: 14, rangedRange: 220, rangedDamage: 12, rangedCooldown: 1.2, isRanged: true, status: 'healthy', healProgress: 0 });
       }
       this.game.playerParty.roster = roster;
