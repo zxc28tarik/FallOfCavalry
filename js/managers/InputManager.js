@@ -386,7 +386,9 @@ export class GameInputManager {
         return;
       }
 
-      if (e.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      // F1 is an explicit help command, not text input. Other shortcuts
+      // must not consume characters being typed in fields.
+      if (e.key !== 'F1' && e.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
 
       if (e.key === '?' || e.key === '/' || e.key === 'F1') {
         e.preventDefault?.();

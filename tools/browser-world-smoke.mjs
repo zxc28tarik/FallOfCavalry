@@ -142,6 +142,15 @@ async function main() {
     if (await page.locator('#worldMapOverlay').isVisible()) throw new Error('Map shortcut leaked through Codex');
     await page.keyboard.press('Escape');
     if (await codex.isVisible()) throw new Error('Codex did not close');
+    const postCodexFocus = await page.evaluate(() => ({
+      active: document.activeElement?.id || document.activeElement?.tagName,
+      inClosedCodex: document.getElementById('codexOverlay')?.contains(document.activeElement),
+      codexVisible: window.game.uiManager.codexUI?.visible,
+      helpVisible: window.game.uiManager.helpOverlayVisible,
+      worldMapVisible: window.game.uiManager.isWorldMapVisible(),
+    }));
+    stage('codex-closed-focus', postCodexFocus);
+    if (postCodexFocus.inClosedCodex) throw new Error('Closed Codex retained focus');
     await page.keyboard.press('F1');
     await page.locator('#helpOverlay').waitFor({ state: 'visible' });
     await page.keyboard.press('m');

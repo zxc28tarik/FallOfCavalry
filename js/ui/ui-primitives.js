@@ -41,7 +41,15 @@ export class DialogFocus {
   leave() {
     if (!this.active) return;
     this.active = false;
-    if (this.previous?.isConnected && this.previous.getClientRects?.().length) this.previous.focus?.();
+    // Hidden controls can retain focus until the browser's next rendering step.
+    // Clear that focus synchronously before restoring the previous visible control.
+    if (this.root?.contains(document.activeElement)) document.activeElement.blur?.();
+    if (this.previous?.isConnected && this.previous.getClientRects?.().length) {
+      this.previous.focus?.();
+    } else {
+      const canvas = document.getElementById('gameCanvas');
+      if (canvas?.getClientRects?.().length) canvas.focus?.({ preventScroll: true });
+    }
     this.previous = null;
   }
 }
