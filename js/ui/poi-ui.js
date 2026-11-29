@@ -1,5 +1,6 @@
 import { safeClass, safeText } from '../utils.js';
 import { getPoiModalMeta } from './modals.js';
+import { escapeUiText } from './ui-primitives.js';
 
 export default class PoiUI {
   constructor() {
@@ -65,7 +66,7 @@ export default class PoiUI {
       clue: 'İpucu',
       nothing: 'Boş Çıktı',
     };
-    const htmlLines = safeLines.map((line) => `<div>${String(line)}</div>`).join('');
+    const htmlLines = safeLines.map((line) => `<div>${escapeUiText(line)}</div>`).join('');
     this.refs.result.innerHTML = `<div class="font-bold text-sm mb-1">${titleMap[kind] || 'Sonuç'}</div>${htmlLines}`;
     safeClass(this.refs.result, 'remove', 'hidden');
     if (this.refs.btnInvestigate) this.refs.btnInvestigate.disabled = true;

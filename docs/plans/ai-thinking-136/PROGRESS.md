@@ -6,8 +6,8 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 |---|---|---:|---|---|
 | 01 | Ana başlangıç menüsü | 20 | DONE | [01](stages/01-main-menu.md) |
 | 02 | Yeni oyun ve başlangıç | 16 | DONE | [02](stages/02-new-game.md) |
-| 03 | Ayarlar | 20 | IN_PROGRESS | [03](stages/03-settings.md) |
-| 04 | Genel arayüz sistemi | 28 | PLANNED | — |
+| 03 | Ayarlar | 20 | DONE | [03](stages/03-settings.md) |
+| 04 | Genel arayüz sistemi | 28 | IN_PROGRESS | [04](stages/04-shared-ui.md) |
 | 05 | Dünya haritası HUD'u | 23 | PLANNED | — |
 | 06 | Savaş HUD'u | 22 | PLANNED | — |
 | 07 | Şehir arayüzü | 22 | PLANNED | — |

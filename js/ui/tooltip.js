@@ -3,6 +3,7 @@
  */
 
 import { getEl, safeText, safeClass } from '../utils.js';
+import { clampTooltipPosition } from './ui-primitives.js';
 
 export class TooltipManager {
   constructor() {
@@ -31,8 +32,11 @@ export class TooltipManager {
     safeText(this.element, text);
     safeClass(this.element, 'remove', 'hidden');
     
-    this.element.style.left = `${x}px`;
-    this.element.style.top = `${y}px`;
+    const rect = this.element.getBoundingClientRect?.() || { width: 0, height: 0 };
+    const parent = this.element.offsetParent?.getBoundingClientRect?.();
+    const position = clampTooltipPosition(x, y, rect.width, rect.height, parent?.width ?? globalThis.innerWidth ?? 0, parent?.height ?? globalThis.innerHeight ?? 0);
+    this.element.style.left = `${position.x}px`;
+    this.element.style.top = `${position.y}px`;
     
     this.visible = true;
   }

@@ -1,4 +1,5 @@
 import { getEventTypeLabel, getEventDescription } from '../systems/events.js';
+import { escapeUiText } from './ui-primitives.js';
 
 function ensureOutcomeModal() {
   if (typeof document === 'undefined') return null;
@@ -82,8 +83,8 @@ export function renderCurrentEventsModal({ events = [], currentDay = 1 } = {}) {
     const target = event?.cityId || event?.regionId || 'global';
     return `
       <div class="frame-dark p-3">
-        <div class="font-bold">${getEventTypeLabel(event?.type)} · ${target}</div>
-        <div class="text-xs opacity-80">${getEventDescription(event)}</div>
+        <div class="font-bold">${escapeUiText(getEventTypeLabel(event?.type))} · ${escapeUiText(target)}</div>
+        <div class="text-xs opacity-80">${escapeUiText(getEventDescription(event))}</div>
         <div class="text-xs opacity-70">Remaining: ${daysLeft} day(s)</div>
       </div>
     `;
