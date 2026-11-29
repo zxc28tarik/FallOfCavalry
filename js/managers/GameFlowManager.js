@@ -77,6 +77,7 @@ export class GameFlowManager {
         },
         onContinue: () => this.continueGame(),
         onLoad: () => g.saveManager.openSaveLoadPanel(),
+        onBack: () => this.enterMenu(),
       });
     }
 
@@ -85,6 +86,7 @@ export class GameFlowManager {
       btnStart: utils.getEl('btnStart'),
       btnContinue: utils.getEl('btnContinue'),
       btnLoadStart: utils.getEl('btnLoadStart'),
+      btnBackToMainMenu: utils.getEl('btnBackToMainMenu'),
       seedInput: utils.getEl('seedInput'),
       randomSeedBtn: utils.getEl('randomSeedBtn'),
       selectedFactionName: utils.getEl('selectedFactionName'),
@@ -281,8 +283,9 @@ export class GameFlowManager {
 
   enterMenu() {
     const g = this.game;
-    this.stop();
+    if (g.started) this.stop();
     g.mode = 'menu';
+    utils.safeClass(g.dom?.startModal, 'add', 'hidden');
 
     g.hudManager?.setPaused?.(false);
     g.hudManager?.setMenuVisible?.(true);

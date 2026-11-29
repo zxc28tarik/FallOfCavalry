@@ -646,47 +646,93 @@ body{
   display:flex;
   align-items:center;
   justify-content:center;
-  background: rgba(0,0,0,0.62);
-  z-index: 60;
+  overflow:auto;
+  padding:20px;
+  background:
+    radial-gradient(ellipse at 50% 28%, rgba(127,94,48,0.20), transparent 62%),
+    linear-gradient(155deg, #22201b, #111211 62%, #0b0c0c);
+  z-index:60;
 }
-
 .menu-card{
-  width: min(420px, calc(100vw - 36px));
-  padding: 24px;
-  text-align: center;
+  width:min(360px, 100%);
+  max-height:100%;
+  overflow:auto;
+  padding:24px 8px;
+  text-align:center;
 }
-
+.menu-emblem{
+  width:64px;
+  height:64px;
+  margin:0 auto 14px;
+  color:#d4b477;
+}
 .menu-title{
-  font-size: clamp(28px, 5vw, 46px);
-  font-weight: 800;
-  margin-bottom: 18px;
+  font-size:clamp(28px, 5vw, 43px);
+  line-height:1.18;
+  font-weight:800;
+  color:#f1e4c9;
+  margin:0 0 30px;
 }
-
 .menu-actions{
   display:grid;
-  gap: 10px;
+  gap:10px;
 }
-
+.menu-actions .action-btn,
+.menu-settings-panel .action-btn{
+  min-height:46px;
+  font-family:inherit;
+  font-size:15px;
+  text-shadow:none;
+  box-shadow:none;
+  border-radius:4px;
+}
+.menu-actions .action-btn span{
+  display:inline-block;
+  width:1.5em;
+  margin-right:6px;
+}
+.menu-actions .btn-gold{
+  background:#c7a568;
+  color:#201a12;
+  border-color:#d4b477;
+}
+.menu-actions .btn-dark,
+.menu-settings-panel .btn-dark{
+  background:rgba(255,255,255,0.035);
+  border-color:rgba(212,180,119,0.3);
+  color:#f1e4c9;
+}
+.menu-actions .action-btn:active:not(:disabled){
+  transform:translateY(1px);
+}
+.menu-card :focus-visible{
+  outline:2px solid #f3dc9a;
+  outline-offset:3px;
+}
 .menu-hint{
-  margin-top: 12px;
-  font-size: 12px;
-  opacity: 0.75;
+  margin-top:16px;
+  font-size:13px;
+  color:#c4bba8;
 }
-
 .menu-settings-panel{
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255,255,255,0.1);
-  display: grid;
-  gap: 10px;
+  margin-top:18px;
+  padding-top:16px;
+  border-top:1px solid rgba(212,180,119,0.24);
+  display:grid;
+  gap:12px;
 }
-
 .menu-settings-label{
-  text-align: left;
-  font-size: 12px;
-  opacity: 0.85;
+  text-align:left;
+  font-size:14px;
+  color:#e2d5bb;
 }
-
+.menu-settings-panel input[type="range"]{
+  width:100%;
+  accent-color:#c7a568;
+}
+@media (prefers-reduced-motion: reduce){
+  .menu-card .action-btn{ transition:none; transform:none; }
+}
 
 .battle-command-bar{
   position:absolute;

@@ -184,8 +184,8 @@ class FallOfCavalry {
     this.battleManager.setupBattleDeployUI();
     this.uiManager.setupAccountingUI();
     this.uiManager.setupPoiUI();
-    this.gameFlowManager.enterStart();
     this.uiManager.onModeChanged(this.state.mode, this.state.mode);
+    this.gameFlowManager.enterMenu();
     this.renderManager.loadSpriteAssets();
 
     if (typeof window !== 'undefined') {

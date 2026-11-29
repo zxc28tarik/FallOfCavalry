@@ -54,19 +54,24 @@
             <button id="btnQuitToMenu" class="action-btn btn-dark pause-overlay-btn">Quit to Menu</button>
         </div>
 
-        <div id="mainMenuOverlay" class="menu-overlay" aria-live="polite">
-            <div class="menu-card frame-dark">
-                <div class="menu-title royal-font">Fall Of Cavalry</div>
-                <div class="menu-actions">
-                    <button id="menuBtnStart" class="action-btn btn-gold">Start Game</button>
-                    <button id="menuBtnContinue" class="action-btn btn-dark" disabled>Continue</button>
-                    <button id="menuBtnSettings" class="action-btn btn-dark">Settings</button>
-                </div>
-                <div class="menu-hint">Press Enter to Start</div>
+        <div id="mainMenuOverlay" class="menu-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mainMenuTitle">
+            <div class="menu-card">
+                <svg class="menu-emblem" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                    <path d="M32 5 51 13v20c0 12-10 21-19 26C23 54 13 45 13 33V13Z" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <path d="M24 43h16M28 39l4-21 4 21M23 29h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <h1 id="mainMenuTitle" class="menu-title royal-font">Fall of Cavalry</h1>
+                <nav class="menu-actions" aria-label="Ana menü">
+                    <button id="menuBtnStart" type="button" class="action-btn btn-gold"><span aria-hidden="true">◆</span> Yeni Oyun</button>
+                    <button id="menuBtnContinue" type="button" class="action-btn btn-dark" disabled><span aria-hidden="true">↻</span> Devam Et</button>
+                    <button id="menuBtnLoad" type="button" class="action-btn btn-dark"><span aria-hidden="true">▤</span> Kayıt Yükle</button>
+                    <button id="menuBtnSettings" type="button" class="action-btn btn-dark" aria-controls="mainMenuSettingsPanel" aria-expanded="false"><span aria-hidden="true">⚙</span> Ayarlar</button>
+                </nav>
+                <p class="menu-hint">Enter · Yeni oyun</p>
                 <div id="mainMenuSettingsPanel" class="menu-settings-panel hidden">
-                    <label class="menu-settings-label" for="menuMasterVolume">Master Volume</label>
+                    <label class="menu-settings-label" for="menuMasterVolume">Genel ses seviyesi</label>
                     <input id="menuMasterVolume" type="range" min="0" max="100" value="100" />
-                    <button id="menuBtnCloseSettings" class="action-btn btn-dark">Close</button>
+                    <button id="menuBtnCloseSettings" type="button" class="action-btn btn-dark">Kapat</button>
                 </div>
             </div>
         </div>
@@ -252,11 +257,12 @@
         </div>
 
         <!-- Start Modal -->
-        <div id="startModal" class="modal-wrap">
+        <div id="startModal" class="modal-wrap hidden">
             <div class="modal-card max-w-5xl">
                 <div class="flex flex-col lg:flex-row gap-6">
                     <!-- Sol: faction list -->
                     <div class="flex-1">
+                        <button id="btnBackToMainMenu" type="button" class="action-btn btn-dark mb-3">← Ana Menü</button>
                         <div class="royal-font text-3xl font-extrabold tracking-wide">Sancak Seç</div>
                         <div class="text-sm opacity-80 mt-1">Avrupa haritasında 16. yüzyıl esintili bir offline prototip.</div>
 

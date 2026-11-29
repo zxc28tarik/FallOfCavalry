@@ -293,11 +293,18 @@ export class UIManager {
 
     g.hudManager.setMenuHandlers({
       onStart: () => g.gameFlowManager.enterStart(),
-      onContinue: () => g.gameFlowManager.continueGame(),
+      onContinue: () => {
+        g.gameFlowManager.enterStart();
+        return g.gameFlowManager.continueGame();
+      },
+      onLoad: () => {
+        g.gameFlowManager.enterStart();
+        return g.saveManager.openSaveLoadPanel();
+      },
       onQuitToMenu: () => g.gameFlowManager.enterMenu(),
       onSettings: () => g.gameFlowManager.openSettings(),
       onCloseSettings: () => g.gameFlowManager.closeSettings(),
-      onVolumeChange: (value) => g.gameFlowManager.applyMasterVolume(value),
+      onVolumeChange: (value) => g.gameFlowManager.applyMasterVolume(Number(value) / 100),
       onHudHelp: () => g.uiManager.toggleHelpOverlay(),
       onHudSettings: () => this.settingsUI?.toggle?.(),
       onHudCodex: () => this.codexUI?.toggle?.(),

@@ -97,6 +97,7 @@ export class HUDManager {
       mainMenuOverlay: getEl('mainMenuOverlay') || getEl('menuOverlay'),
       menuBtnStart: getEl('menuBtnStart'),
       menuBtnContinue: getEl('menuBtnContinue'),
+      menuBtnLoad: getEl('menuBtnLoad', { silent: true }),
       menuBtnSettings: getEl('menuBtnSettings'),
       mainMenuSettingsPanel: getEl('mainMenuSettingsPanel'),
       menuMasterVolume: getEl('menuMasterVolume'),
@@ -313,9 +314,10 @@ export class HUDManager {
     this.uiHandlers.set(key, { target, event, handler });
   }
 
-  setMenuHandlers({ onStart, onContinue, onQuitToMenu, onSettings, onCloseSettings, onVolumeChange, onHudHelp, onHudSettings, onHudCodex } = {}) {
+  setMenuHandlers({ onStart, onContinue, onLoad, onQuitToMenu, onSettings, onCloseSettings, onVolumeChange, onHudHelp, onHudSettings, onHudCodex } = {}) {
     this.menuActions.onStart = typeof onStart === 'function' ? onStart : null;
     this.menuActions.onContinue = typeof onContinue === 'function' ? onContinue : null;
+    this.menuActions.onLoad = typeof onLoad === 'function' ? onLoad : null;
     this.menuActions.onQuitToMenu = typeof onQuitToMenu === 'function' ? onQuitToMenu : null;
     this.menuActions.onSettings = typeof onSettings === 'function' ? onSettings : null;
     this.menuActions.onCloseSettings = typeof onCloseSettings === 'function' ? onCloseSettings : null;
@@ -326,6 +328,7 @@ export class HUDManager {
 
     this.addUIListener('menu:start', this.elements.menuBtnStart, 'click', () => this.menuActions.onStart?.());
     this.addUIListener('menu:continue', this.elements.menuBtnContinue, 'click', () => this.menuActions.onContinue?.());
+    this.addUIListener('menu:load', this.elements.menuBtnLoad, 'click', () => this.menuActions.onLoad?.());
     this.addUIListener('menu:settings', this.elements.menuBtnSettings, 'click', () => this.menuActions.onSettings?.());
     this.addUIListener('menu:settings-close', this.elements.menuBtnCloseSettings, 'click', () => this.menuActions.onCloseSettings?.());
     this.addUIListener('menu:volume', this.elements.menuMasterVolume, 'input', (event) => this.menuActions.onVolumeChange?.(event?.target?.value));
@@ -339,7 +342,10 @@ export class HUDManager {
   setMenuVisible(isVisible) {
     const visible = Boolean(isVisible);
     safeClass(this.elements.mainMenuOverlay, visible ? 'remove' : 'add', 'hidden');
-    if (visible) this.setPaused(false);
+    if (visible) {
+      this.setPaused(false);
+      this.elements.menuBtnStart?.focus?.();
+    }
   }
 
   showMenu(isVisible) {
@@ -353,6 +359,7 @@ export class HUDManager {
 
   setSettingsVisible(isVisible) {
     safeClass(this.elements.mainMenuSettingsPanel, isVisible ? 'remove' : 'add', 'hidden');
+    this.elements.menuBtnSettings?.setAttribute?.('aria-expanded', String(Boolean(isVisible)));
   }
 
   setPaused(isPaused) {

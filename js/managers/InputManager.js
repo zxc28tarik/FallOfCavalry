@@ -418,7 +418,9 @@ export class GameInputManager {
         return;
       }
 
-      if (e.key === 'Enter' && g.mode === 'menu') {
+      const mainMenu = g.dom?.mainMenuOverlay;
+      if (e.key === 'Enter' && g.mode === 'menu' && mainMenu && !mainMenu.classList.contains('hidden')) {
+        if (e.target?.closest?.('button, input, select, textarea, a, [contenteditable="true"]')) return;
         e.preventDefault?.();
         g.gameFlowManager.enterStart();
         return;

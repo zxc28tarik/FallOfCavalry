@@ -4,12 +4,13 @@ import * as utils from '../utils.js';
 const PLAYABLE_FACTIONS = FACTIONS.filter((faction) => faction?.playable !== false);
 
 export default class StartScreen {
-  constructor({ state, saveSystem, onStart, onContinue, onLoad }) {
+  constructor({ state, saveSystem, onStart, onContinue, onLoad, onBack }) {
     this.state = state;
     this.saveSystem = saveSystem;
     this.onStart = onStart;
     this.onContinue = onContinue;
     this.onLoad = onLoad;
+    this.onBack = onBack;
 
     this.dom = {};
     this.bound = false;
@@ -53,6 +54,10 @@ export default class StartScreen {
       if (this.loading) return;
       const ok = this.onLoad?.();
       if (ok === false) this.setInfoMessage('Kayit yukleme arayuzu yok; autosave yok.');
+    });
+
+    this.dom.btnBackToMainMenu?.addEventListener('click', () => {
+      if (!this.loading && !this.state?.saveLoadOpen) this.onBack?.();
     });
 
     this.dom.seedInput?.addEventListener('input', () => this.refresh());
@@ -124,6 +129,7 @@ export default class StartScreen {
     const hasSave = Boolean(this.saveSystem?.hasSave?.());
     if (this.dom.btnContinue) this.dom.btnContinue.disabled = this.loading || !hasSave;
     if (this.dom.btnLoadStart) this.dom.btnLoadStart.disabled = this.loading;
+    if (this.dom.btnBackToMainMenu) this.dom.btnBackToMainMenu.disabled = this.loading;
     if (!this.loading && this.dom.startSaveInfo) {
       this.dom.startSaveInfo.textContent = this.statusMessage || (hasSave
         ? 'Kayit bulundu. Devam Et ile yukleyebilirsin.'
