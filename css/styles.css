@@ -1242,3 +1242,22 @@ body{
 .settings-note{font-size:12px;line-height:1.5;color:#c4bba8;margin:0}
 .settings-footer{padding-top:16px;flex-wrap:wrap}
 @media(max-width:480px){.settings-card{padding:16px}.settings-footer{align-items:flex-start;flex-direction:column}}
+
+/* CORE 04: shared UI tokens and interaction states. Existing specialized layouts remain intact. */
+:root{--ui-text:#f1e4c9;--ui-muted:#c4bba8;--ui-accent:#c7a568;--ui-focus:#f3dc9a;--ui-surface:#1b1c19;--ui-border:#6f6044;--ui-radius:8px;--ui-gap:12px}
+.modal-card{color:var(--ui-text);border-radius:var(--ui-radius);overflow-wrap:anywhere;overscroll-behavior:contain;scrollbar-color:var(--ui-border) var(--ui-surface);scrollbar-width:thin}
+.modal-wrap{overflow:auto}
+.modal-card .action-btn{min-height:36px}
+.action-btn:focus-visible,.select-dark:focus-visible,.ui-list-choice:focus-visible,.modal-card input:focus-visible,.modal-card textarea:focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px}
+.action-btn:disabled:hover{filter:none;transform:none}
+.action-btn[aria-pressed="true"],.ui-list-choice[aria-pressed="true"]{outline:1px solid var(--ui-accent);outline-offset:1px}
+.ui-field-label{display:block;font-size:14px;margin-bottom:6px;color:var(--ui-text)}
+.ui-small-note{display:block;color:var(--ui-muted);font-size:12px;line-height:1.5;margin-top:4px}
+.ui-list-choice{display:block;width:100%;text-align:left;padding:9px 10px;margin:0 0 6px;border:1px solid var(--ui-border);border-radius:4px;background:var(--ui-surface);color:var(--ui-text)}
+.ui-list-choice.is-active{border-color:var(--ui-accent);background:#3a3020}
+.ui-help-controls{display:grid;gap:var(--ui-gap)}
+.ui-help-controls h3{color:var(--ui-accent);font-weight:700;margin:0 0 4px}
+.ui-help-controls p{margin:0;line-height:1.5}
+.tooltip{max-width:min(300px,calc(100vw - 16px));overflow-wrap:anywhere;background:#151613;color:var(--ui-text);font-size:13px;line-height:1.45}
+@media(max-width:480px){.modal-wrap{padding:10px}.modal-card{padding:12px;max-height:calc(100dvh - 20px)}.modal-card .action-btn{min-height:40px}}
+@media(prefers-reduced-motion:reduce){.action-btn,.hud-event{transition:none!important}.action-btn:hover{transform:none}}

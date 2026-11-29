@@ -1,5 +1,6 @@
 import { applySettingsPatch, createDefaultSettings } from '../systems/settings.js';
 import { DEFAULT_AUDIO } from '../systems/device-preferences.js';
+import { DialogFocus } from './ui-primitives.js';
 
 export default class SettingsUI {
   constructor({ getSettings, onApply, getAudio, onAudio, onReset, getStorageStatus, cfg, onClose } = {}) {
@@ -13,7 +14,7 @@ export default class SettingsUI {
     this.onClose = typeof onClose === 'function' ? onClose : null;
     this.dom = {};
     this.visible = false;
-    this.returnFocus = null;
+    this.dialogFocus = null;
   }
 
   bind() {
@@ -79,14 +80,7 @@ export default class SettingsUI {
       else this.onApply?.(createDefaultSettings(this.cfg));
       this.syncFromState();
     });
-    root.addEventListener('keydown', e => {
-      if (e.key !== 'Tab') return;
-      const focusable = Array.from(root.querySelectorAll('button:not(:disabled), input:not(:disabled)'));
-      if (!focusable.length) return;
-      const first = focusable[0], last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    });
+    this.dialogFocus = new DialogFocus(root);
   }
 
   patch(patch) {
@@ -121,11 +115,10 @@ export default class SettingsUI {
   show() {
     this.bind();
     if (this.visible) return;
-    this.returnFocus = document.activeElement;
     this.visible = true;
     this.syncFromState();
     this.dom.root?.classList.remove('hidden');
-    this.dom.close?.focus();
+    this.dialogFocus?.enter(this.dom.close);
   }
 
   hide() {
@@ -133,8 +126,7 @@ export default class SettingsUI {
     this.visible = false;
     this.dom.root?.classList.add('hidden');
     this.onClose?.();
-    this.returnFocus?.focus?.();
-    this.returnFocus = null;
+    this.dialogFocus?.leave();
   }
 
   toggle() {

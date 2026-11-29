@@ -52,7 +52,7 @@ const TOPICS = [
     id: 'weather',
     category: 'Campaign',
     title: 'Weather',
-    body: 'Hava durumu görsel katman ve atmosferi değiştirir. Gece/yağmur okunurluğu etkileyebilir; istersen ayarlardan kapatılabilir.',
+    body: 'Hava durumu görsel katmanı mevcut web dünya çiziminde kapalıdır. Bu sürümde ayarlardan açılıp kapatılamaz.',
     tags: ['weather', 'visual'],
   },
   {
