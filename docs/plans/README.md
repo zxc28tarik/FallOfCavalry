@@ -94,3 +94,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 95–98](ai-thinking-136/stages/95-animation-lifecycle-integrity.md): [at animasyonu](ai-thinking-136/stages/96-horse-animation-scope.md), [binici animasyonu](ai-thinking-136/stages/97-mounted-animation-scope.md), [çevre animasyonu](ai-thinking-136/stages/98-environment-animation-scope.md). İlk tur yaşam döngüsü kontrolleri; sanat kapıları korunur.
 
 - [30 Kasım 2026 — CORE 99–102](ai-thinking-136/stages/99-individual-ai-scope.md): [birlik kapsamı](ai-thinking-136/stages/100-group-ai-scope.md), [komutan kapsamı](ai-thinking-136/stages/101-commander-ai-scope.md), [kampanya simülasyonu yapılandırması](ai-thinking-136/stages/102-world-ai-config-integrity.md). İlk tur teknik veri kontrolü.
+
+- [30 Kasım 2026 — CORE 103–106](ai-thinking-136/stages/103-city-ai-scope.md): [ticaret paneli](ai-thinking-136/stages/104-caravan-trade-ui-integrity.md), [diplomatik kapsam](ai-thinking-136/stages/105-diplomatic-ai-scope.md), [karşılaşma paneli](ai-thinking-136/stages/106-encounter-overlay-integrity.md). İlk tur ortak teknik UI kontrolü.

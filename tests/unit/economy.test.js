@@ -1559,6 +1559,27 @@ describe('EconomyManager - Phase 5C', () => {
       expect(state.modeManager.overlayStack.at(-1).context.encounterType).toBe('caravan');
     });
 
+    it('repeated trade requests keep one overlay for the same encounter', () => {
+      const { em, state } = makeEM10B({
+        encounter: { enemyId: 'caravan-1', encounterType: 'caravan' },
+      });
+      expect(em.resolveEncounter('trade')).toBe(true);
+      expect(em.resolveEncounter('trade')).toBe(true);
+      expect(state.modeManager.overlayStack).toHaveLength(1);
+      expect(state.modeManager.overlayStack[0].context.enemyId).toBe('caravan-1');
+    });
+
+    it('trade can reopen after closing the existing overlay', () => {
+      const { em, state } = makeEM10B({
+        encounter: { enemyId: 'caravan-1', encounterType: 'caravan' },
+      });
+      expect(em.resolveEncounter('trade')).toBe(true);
+      state.modeManager.popOverlay();
+      expect(state.modeManager.overlayStack).toHaveLength(0);
+      expect(em.resolveEncounter('trade')).toBe(true);
+      expect(state.modeManager.overlayStack).toHaveLength(1);
+    });
+
     it('surprise bandit fight carries ambush context into battle deploy', () => {
       const { em, state, game } = makeEM10B({
         encounter: { enemyId: 'bandit-1', encounterType: 'bandit', isSurprise: true },

@@ -167,7 +167,12 @@ export class EncounterManager {
     }
 
     if (selected.outcome === 'trade') {
-      ensureModeManager(this.state)?.pushOverlay('trade', { encounterType: type, enemyId: encounter.enemyId });
+      const modes = ensureModeManager(this.state);
+      if (!modes) return false;
+      const alreadyOpen = modes.overlayStack.some((panel) =>
+        panel.name === 'trade' && panel.context?.enemyId === encounter.enemyId);
+      if (alreadyOpen) return true;
+      modes.pushOverlay('trade', { encounterType: type, enemyId: encounter.enemyId });
       encounter.lastResult = 'Trade panel opened.';
       this.onEncounterOutcome(type, 'trade_opened', this.buildQuestContext(encounter));
       this.state.uiPanel = this.buildEncounterPanelData();
