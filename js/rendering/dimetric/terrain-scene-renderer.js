@@ -1,3 +1,4 @@
+import { canShowLiveWorldActor } from '../../ui/world-knowledge-model.js';
 function drawPoi(ctx, poi, px, py, fogLevel, camera, game, spriteScale) {
   ctx.strokeStyle = fogLevel === 1 ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.92)';
   ctx.fillStyle = fogLevel === 1 ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.92)';
@@ -476,7 +477,7 @@ export function renderDimetricTerrainScene(ctx, camera, options = {}) {
     const tileX = Math.floor(worldX / tileSize);
     const tileY = Math.floor(worldY / tileSize);
     if (tileX < minX || tileX > maxX || tileY < minY || tileY > maxY) return;
-    if (fogLevel <= 0 && actorType !== 'player') return;
+    if (!canShowLiveWorldActor(actorType, fogLevel)) return;
     const resolvedActorKey = String(
       actorKey
       || (source && typeof source.id === 'string' ? `${actorType}:${source.id}` : '')

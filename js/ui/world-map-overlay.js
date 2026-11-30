@@ -2,6 +2,7 @@ import * as CONST from '../constants.js';
 import * as utils from '../utils.js';
 import { DialogFocus } from './ui-primitives.js';
 import { FLAGS } from '../world/map-data.js';
+import { isKnownWorldTile, isCurrentlyVisibleWorldTile } from './world-knowledge-model.js';
 
 function clamp01(value) {
   return Math.max(0, Math.min(1, Number(value) || 0));
@@ -68,6 +69,9 @@ export class WorldMapOverlay {
       plotWidth: 0,
       plotHeight: 0,
       baseCanvas: null,
+      fogRef: null,
+      visionRef: null,
+      visionRevision: null,
     };
     this.lastPlotRect = null;
     this.listenersBound = false;
@@ -115,7 +119,7 @@ export class WorldMapOverlay {
     this.setLauncherVisible(!nextVisible && this.state?.mode === 'map');
     if (nextVisible) {
       this.game?.input?.reset?.();
-      this.render();
+      this.render(true);
       this.dialogFocus?.enter(this.elements.closeBtn);
     } else this.dialogFocus?.leave();
     return this.visible;
@@ -204,9 +208,15 @@ export class WorldMapOverlay {
 
   ensureBaseCanvas(map, mapData, plotWidth, plotHeight, force = false) {
     const mapRef = mapData || map;
+    const fog = mapData?.fog instanceof Uint8Array ? mapData.fog : map?.fog instanceof Uint8Array ? map.fog : null;
+    const vision = this.game?.worldManager?.fogOfWar;
+    const visionRevision = vision?.revision ?? null;
     if (
       !force
       && this.cache.mapRef === mapRef
+      && this.cache.fogRef === fog
+      && this.cache.visionRef === vision
+      && this.cache.visionRevision === visionRevision
       && this.cache.plotWidth === plotWidth
       && this.cache.plotHeight === plotHeight
       && this.cache.baseCanvas
@@ -243,7 +253,8 @@ export class WorldMapOverlay {
         let g = 126;
         let b = 66;
 
-        const ownerId = politicalOwnerMap ? politicalOwnerMap[index] : 0;
+        const level = fog ? fog[index] : 2;
+        const ownerId = isCurrentlyVisibleWorldTile(level) && politicalOwnerMap ? politicalOwnerMap[index] : 0;
         const ownerColor = ownerId > 0 ? ownerColors.get(ownerId) : null;
         if (ownerColor) {
           r = blendChannel(r, ownerColor.r, 0.58);
@@ -257,6 +268,11 @@ export class WorldMapOverlay {
           b = Math.max(24, Math.round(b * 0.58));
         }
 
+        if (!isKnownWorldTile(level)) {
+          r = 16; g = 18; b = 20;
+        } else if (level === 1) {
+          r = Math.round(r * .55); g = Math.round(g * .55); b = Math.round(b * .55);
+        }
         const di = (py * plotWidth + px) * 4;
         data[di] = r;
         data[di + 1] = g;
@@ -267,6 +283,9 @@ export class WorldMapOverlay {
 
     ctx.putImageData(image, 0, 0);
     this.cache.mapRef = mapRef;
+    this.cache.fogRef = fog;
+    this.cache.visionRef = vision;
+    this.cache.visionRevision = visionRevision;
     this.cache.plotWidth = plotWidth;
     this.cache.plotHeight = plotHeight;
     this.cache.baseCanvas = offscreen;
@@ -325,7 +344,7 @@ export class WorldMapOverlay {
     const playerTx = player ? Math.max(0, Math.min(map.width - 1, Math.floor(player.x / tileSize))) : 0;
     const playerTy = player ? Math.max(0, Math.min(map.height - 1, Math.floor(player.y / tileSize))) : 0;
     const summary = `Oyuncu: ${playerTx},${playerTy}   Zoom: x${camera.zoom.toFixed(2)}   Harita: ${map.width}x${map.height}`;
-    const footer = 'M: ac/kapa  |  Esc: kapat  |  Harita icinde tik: kamerayi o noktaya ortala';
+    const footer = 'Esc: kapat | Haritada tık: kamerayı ortala | Koyu: keşfedilmemiş; soluk: eski keşif (güncel sahiplik yok)';
     utils.safeText(this.elements.summary, summary);
     utils.safeText(this.elements.footer, footer);
   }

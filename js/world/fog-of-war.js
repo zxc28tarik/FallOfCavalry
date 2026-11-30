@@ -9,6 +9,8 @@ export class FogOfWar {
     this.width = width;
     this.height = height;
     this.data = fogData || new Uint8Array(width * height);
+    this.revision = 0;
+    this.lastVisionKey = null;
     // 0 = unexplored, 1 = explored (seen before), 2 = visible (currently)
   }
   
@@ -27,6 +29,7 @@ export class FogOfWar {
           const idx = coordsToIndex(nx, ny, this.width);
           if (this.data[idx] < 1) {
             this.data[idx] = 1; // Explored
+            this.revision++;
           }
         }
       }
@@ -34,6 +37,12 @@ export class FogOfWar {
   }
   
   updateVision(x, y, radius) {
+    if (![x, y, radius].every(Number.isFinite) || radius < 0) return;
+    const key = `${x},${y},${radius}`;
+    if (key !== this.lastVisionKey) {
+      this.revision++;
+      this.lastVisionKey = key;
+    }
     // Clear all "visible" flags
     for (let i = 0; i < this.data.length; i++) {
       if (this.data[i] === 2) {
@@ -79,10 +88,14 @@ export class FogOfWar {
   
   revealAll() {
     this.data.fill(2);
+    this.revision++;
+    this.lastVisionKey = null;
   }
   
   hideAll() {
     this.data.fill(0);
+    this.revision++;
+    this.lastVisionKey = null;
   }
 }
 

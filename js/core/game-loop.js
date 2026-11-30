@@ -122,7 +122,8 @@ export class GameLoop {
     }
     
     // Delta time hesapla (max 50ms cap)
-    const rawDt = Math.min(0.05, (now - this.lastTime) / 1000);
+    const elapsed = (now - this.lastTime) / 1000;
+    const rawDt = Number.isFinite(elapsed) ? Math.max(0, Math.min(0.05, elapsed)) : 0;
     this.lastTime = now;
 
     if (typeof document !== 'undefined' && document?.hidden) {
@@ -201,19 +202,19 @@ export class GameLoop {
   }
   
   updateDayTimer(dt) {
-    if (this.state.mode !== 'map') return;
-    
-    this.state.dayTimer += dt;
-    
-    if (this.state.dayTimer >= CONST.GAME.DAY_LENGTH_SEC) {
-      this.state.dayTimer = 0;
+    if (this.state.mode !== 'map' || this.state.paused || !Number.isFinite(dt) || dt <= 0) return;
+    const length = CONST.GAME.DAY_LENGTH_SEC;
+    if (!Number.isFinite(length) || length <= 0) return;
+    const timer = Number.isFinite(this.state.dayTimer) && this.state.dayTimer >= 0 ? this.state.dayTimer : 0;
+    this.state.dayTimer = timer + dt;
+    if (this.state.dayTimer >= length) {
+      const remainder = this.state.dayTimer - length;
       this.state.advanceDay();
-      
-      // Day tick events (ekonomi, AI, vs.)
+      this.state.dayTimer = remainder;
       this.onDayTick();
     }
   }
-  
+
   updateAutosave(dt) {
     this.state.autosaveTimer += dt;
     
