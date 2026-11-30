@@ -45,3 +45,20 @@ describe('AnchorSpatialIndex', () => {
     expect(far).toContain(anchors[2]);
   });
 });
+
+describe('anchor query bounds integrity', () => {
+  it('rejects missing, reversed and unsafe bounds', () => {
+    const index = new AnchorSpatialIndex([{ x: 0, y: 0 }], 'forest', 1);
+    for (const bounds of [
+      {}, { minX: 1, minY: 0, maxX: 0, maxY: 2 },
+      { minX: NaN, minY: 0, maxX: 1, maxY: 1 },
+      { minX: 0, minY: 0, maxX: 1e30, maxY: 1 },
+    ]) expect(index.queryVisible(bounds)).toEqual([]);
+  });
+  it('preserves row-major order across large sparse visible areas', () => {
+    const anchors = [{ x: 100, y: 100 }, { x: 2, y: 1 }, { x: 1, y: 1 }];
+    const index = new AnchorSpatialIndex(anchors, 'forest', 1);
+    expect(index.queryVisible({ minX: -10000, minY: -10000, maxX: 10000, maxY: 10000 }, 0))
+      .toEqual([anchors[2], anchors[1], anchors[0]]);
+  });
+});

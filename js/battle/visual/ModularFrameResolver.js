@@ -43,7 +43,7 @@
  *   padFrameIndex(1000)// '1000'
  */
 export function padFrameIndex(n) {
-  if (typeof n !== 'number' || !Number.isFinite(n) || n < 0) return null;
+  if (typeof n !== 'number' || !Number.isFinite(n) || n < 0 || !Number.isSafeInteger(Math.floor(n))) return null;
   return String(Math.floor(n)).padStart(4, '0');
 }
 
@@ -69,7 +69,9 @@ export function padFrameIndex(n) {
  *   resolveLayerFrame({ layerId:'body', action:'walk', direction:'south', frameIndex:3 })
  *   // → 'body/walk/south/0003.png'
  */
-export function resolveLayerFrame({ layerId, action, direction, frameIndex } = {}) {
+export function resolveLayerFrame(params = {}) {
+  if (!params || typeof params !== 'object' || Array.isArray(params)) return null;
+  const { layerId, action, direction, frameIndex } = params;
   if (typeof layerId    !== 'string' || layerId.trim()    === '') return null;
   if (typeof action     !== 'string' || action.trim()     === '') return null;
   if (typeof direction  !== 'string' || direction.trim()  === '') return null;
@@ -106,7 +108,9 @@ export function resolveLayerFrame({ layerId, action, direction, frameIndex } = {
  *   })
  *   // → 'body/walk/south/0000.png'  (fallback: frame 0)
  */
-export function resolveLayerFrameFromAtlas({ layerId, action, direction, frameIndex, frameNames } = {}) {
+export function resolveLayerFrameFromAtlas(params = {}) {
+  if (!params || typeof params !== 'object' || Array.isArray(params)) return null;
+  const { layerId, action, direction, frameIndex, frameNames } = params;
   const candidate = resolveLayerFrame({ layerId, action, direction, frameIndex });
   if (candidate === null) return null;
 

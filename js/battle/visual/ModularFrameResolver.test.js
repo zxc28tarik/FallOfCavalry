@@ -224,3 +224,16 @@ describe('resolveLayerFrameFromAtlas — atlas doğrulama', () => {
       .toBeNull();
   });
 });
+
+describe('animation frame input integrity', () => {
+  it('rejects unsafe frame indices without changing normal fractional rounding', () => {
+    expect(padFrameIndex(Number.MAX_SAFE_INTEGER + 1)).toBeNull();
+    expect(padFrameIndex(2.9)).toBe('0002');
+  });
+  it('returns null for missing or non-object frame records', () => {
+    for (const value of [null, false, 1, 'body', []]) {
+      expect(resolveLayerFrame(value)).toBeNull();
+      expect(resolveLayerFrameFromAtlas(value)).toBeNull();
+    }
+  });
+});

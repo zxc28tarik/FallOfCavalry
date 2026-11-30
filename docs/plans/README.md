@@ -88,3 +88,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 83–86](ai-thinking-136/stages/83-balance-scope.md): [kuşatma kapsamı](ai-thinking-136/stages/84-siege-scope.md), [sonuç ekranı](ai-thinking-136/stages/85-result-presentation-integrity.md), [insan modeli kapsamı](ai-thinking-136/stages/86-human-model-scope.md). İlk tur sonuç sunumu düzeltmesi, G14 korunur.
 
 - [30 Kasım 2026 — CORE 87–90](ai-thinking-136/stages/87-character-appearance-scope.md): [görsel havuz](ai-thinking-136/stages/88-visual-pool-integrity.md), [at modeli kapsamı](ai-thinking-136/stages/89-horse-model-scope.md), [sivil model kapsamı](ai-thinking-136/stages/90-civilian-model-scope.md). İlk tur teknik veri kontrolü; yeni sanat yok.
+
+- [30 Kasım 2026 — CORE 91–94](ai-thinking-136/stages/91-environment-prop-scope.md): [görünürlük indeksi](ai-thinking-136/stages/92-anchor-query-integrity.md), [frame sözleşmesi](ai-thinking-136/stages/93-animation-frame-contract.md), [insan animasyonu kapsamı](ai-thinking-136/stages/94-human-animation-scope.md). İlk tur teknik kontroller; yeni sanat yok.

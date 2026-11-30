@@ -94,10 +94,10 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 88 | Asker görünüm sistemi | 18 | IN_PROGRESS | [88](stages/88-visual-pool-integrity.md) |
 | 89 | At anatomisi ve modelleri | 17 | BLOCKED | [89](stages/89-horse-model-scope.md) |
 | 90 | Sivil insan modelleri | 14 | BLOCKED | [90](stages/90-civilian-model-scope.md) |
-| 91 | Çevre nesneleri | 22 | PLANNED | — |
-| 92 | Doğal çevre nesneleri | 16 | PLANNED | — |
-| 93 | İnsan iskelet ve animasyon sistemi | 13 | PLANNED | — |
-| 94 | Temel insan animasyonları | 17 | PLANNED | — |
+| 91 | Çevre nesneleri | 22 | BLOCKED | [91](stages/91-environment-prop-scope.md) |
+| 92 | Doğal çevre nesneleri | 16 | IN_PROGRESS | [92](stages/92-anchor-query-integrity.md) |
+| 93 | İnsan iskelet ve animasyon sistemi | 13 | IN_PROGRESS | [93](stages/93-animation-frame-contract.md) |
+| 94 | Temel insan animasyonları | 17 | BLOCKED | [94](stages/94-human-animation-scope.md) |
 | 95 | Savaş animasyonları | 22 | PLANNED | — |
 | 96 | At animasyonları | 18 | PLANNED | — |
 | 97 | Süvari animasyonları | 17 | PLANNED | — |
@@ -201,3 +201,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 85 mevcut sonuç ekranı veri bütünlüğü IN_PROGRESS; 83/84/86 BLOCKED. 50 teknik DONE, 27 BLOCKED, 9 IN_PROGRESS, 50 henüz ele alınmadı. Exact CI açık; ilk tur kapsam kaydı tam geliştirme değildir.
 
 - 30 Kasım: 88 mevcut görsel havuz ve metadata kontrolleri IN_PROGRESS; 87/89/90 BLOCKED. 50 teknik DONE, 30 BLOCKED, 10 IN_PROGRESS, 46 henüz ele alınmadı. Exact CI açık; yeni sanat yok.
+
+- 30 Kasım: 92 görünürlük sorgusu ve 93 frame sözleşmesi IN_PROGRESS; 91/94 BLOCKED. 50 teknik DONE, 32 BLOCKED, 12 IN_PROGRESS, 42 henüz ele alınmadı. Exact CI açık; yeni sanat veya dünya verisi yok.
