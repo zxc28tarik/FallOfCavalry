@@ -4,7 +4,8 @@
  */
 
 import { safeClass, safeText, getEl } from '../utils.js';
-import { TUTORIAL_HINTS, FACTIONS } from '../constants.js';
+import { TUTORIAL_HINTS, FACTIONS, GAME, WORLD } from '../constants.js';
+import { getWorldHudModel } from './world-hud-model.js';
 import { getActiveRegionModifiers } from '../systems/region-state.js';
 import { getBuildingDef } from '../data/building-defs.js';
 
@@ -73,6 +74,14 @@ export class HUDManager {
   setupElements() {
     this.elements = {
       hud: getEl('hud'),
+      worldHud: getEl('worldHud', { silent: true }),
+      worldHudNotice: getEl('worldHudNotice', { silent: true }),
+      worldHudPause: getEl('worldHudPause', { silent: true }),
+      worldHudResume: getEl('worldHudResume', { silent: true }),
+      worldHudGuide: getEl('worldHudGuide', { silent: true }),
+      worldHudHelp: getEl('worldHudHelp', { silent: true }),
+      worldHudSettings: getEl('worldHudSettings', { silent: true }),
+      worldHudEvents: getEl('worldHudEvents', { silent: true }),
       hudFaction: getEl('hudFaction'),
       hudGold: getEl('hudGold'),
       hudArmy: getEl('hudArmy'),
@@ -151,11 +160,41 @@ export class HUDManager {
       this.updateFaction(this.state.selectedFaction);
     }
 
+    this.updateWorldHud();
     this.updateEncounterStats();
     this.updateEventLine();
     this.updateControlLines();
     this.updateRosterPanel();
     this.updateUiPanel();
+  }
+
+  setWorldHudVisible(visible) {
+    safeClass(this.elements.worldHud, visible ? 'remove' : 'add', 'hidden');
+    if (visible) this.updateWorldHud();
+  }
+
+  updateWorldHud() {
+    if (!this.elements.worldHud || this.state?.mode !== 'map') return;
+    const model = getWorldHudModel(this.state, { tileSize: WORLD.TILE_SIZE, dayLength: GAME.DAY_LENGTH_SEC });
+    for (const [key, value] of Object.entries(model)) {
+      if (key === 'progress') continue;
+      const el = this.elements.worldHud.querySelector('#worldHud' + key[0].toUpperCase() + key.slice(1));
+      const next = String(value);
+      if (el && el.textContent !== next) el.textContent = next;
+    }
+    const progress = this.elements.worldHud.querySelector('#worldHudDayProgress');
+    if (progress) {
+      progress.hidden = model.progress === null;
+      if (model.progress !== null && progress.value !== model.progress) progress.value = model.progress;
+    }
+  }
+
+  syncWorldNotice(text) {
+    const el = this.elements.worldHudNotice;
+    if (!el) return;
+    const next = String(text || '');
+    if (el.textContent !== next) el.textContent = next;
+    safeClass(el, next ? 'remove' : 'add', 'hidden');
   }
 
   updateGold(gold) { safeText(this.elements.hudGold, Math.floor(gold ?? 0)); }
@@ -201,6 +240,7 @@ export class HUDManager {
     if (!this.elements.hudEvent) return;
     if (this.transientHintRestore) return;
     const message = this.state?.lastEventLog || this.state?.currentEventsSummary || this.state?.interactHint;
+    this.syncWorldNotice(message);
     safeText(this.elements.hudEvent, message || '');
     safeClass(this.elements.hudEvent, message ? 'remove' : 'add', 'hidden');
   }
@@ -231,6 +271,7 @@ export class HUDManager {
       hidden: el.classList?.contains('hidden') ?? true,
     };
 
+    this.syncWorldNotice(hintText);
     safeText(el, hintText);
     safeClass(el, 'remove', 'hidden');
 
@@ -238,6 +279,7 @@ export class HUDManager {
     this.transientHintTimer = setTimeout(() => {
       const restore = this.transientHintRestore || { text: '', hidden: true };
       this.transientHintRestore = null;
+      this.updateEventLine();
       safeText(el, restore.text || '');
       safeClass(el, (restore.text || '').length > 0 ? 'remove' : 'add', 'hidden');
     }, duration);
@@ -248,6 +290,7 @@ export class HUDManager {
   updateVisibility(mode) {
     if (!this.elements.hud) return;
     safeClass(this.elements.hud, mode === 'start' ? 'add' : 'remove', 'hidden');
+    this.setWorldHudVisible(mode === 'map');
     const battleDeploySelection = mode === 'battle' && this.state?.battle?.phase === 'deploy' && this.state?.battle?.deployStep === 'selection';
     safeClass(this.elements.rosterPanel, battleDeploySelection ? 'remove' : 'add', 'hidden');
     const panelMode = mode === 'city' || mode === 'encounter' || (mode === 'battle' && this.state?.battle?.phase === 'result') || Boolean(this.state?.saveLoadOpen);
@@ -314,7 +357,7 @@ export class HUDManager {
     this.uiHandlers.set(key, { target, event, handler });
   }
 
-  setMenuHandlers({ onStart, onContinue, onLoad, onQuitToMenu, onSettings, onCloseSettings, onVolumeChange, onHudHelp, onHudSettings, onHudCodex } = {}) {
+  setMenuHandlers({ onStart, onContinue, onLoad, onQuitToMenu, onSettings, onCloseSettings, onVolumeChange, onHudHelp, onHudSettings, onHudCodex, onHudPause, onHudResume, onHudEvents } = {}) {
     this.menuActions.onStart = typeof onStart === 'function' ? onStart : null;
     this.menuActions.onContinue = typeof onContinue === 'function' ? onContinue : null;
     this.menuActions.onLoad = typeof onLoad === 'function' ? onLoad : null;
@@ -336,12 +379,19 @@ export class HUDManager {
     this.addUIListener('hud:help', this.elements.helpBtn, 'click', () => this.menuActions.onHudHelp?.());
     this.addUIListener('hud:settings', this.elements.settingsBtn, 'click', () => this.menuActions.onHudSettings?.());
     this.addUIListener('hud:codex', this.elements.codexBtn, 'click', () => this.menuActions.onHudCodex?.());
+    this.addUIListener('world:pause', this.elements.worldHudPause, 'click', () => onHudPause?.());
+    this.addUIListener('world:resume', this.elements.worldHudResume, 'click', () => onHudResume?.());
+    this.addUIListener('world:guide', this.elements.worldHudGuide, 'click', () => this.menuActions.onHudCodex?.());
+    this.addUIListener('world:help', this.elements.worldHudHelp, 'click', () => this.menuActions.onHudHelp?.());
+    this.addUIListener('world:settings', this.elements.worldHudSettings, 'click', () => this.menuActions.onHudSettings?.());
+    this.addUIListener('world:events', this.elements.worldHudEvents, 'click', () => onHudEvents?.());
   }
 
   setMenuVisible(isVisible) {
     const visible = Boolean(isVisible);
     safeClass(this.elements.mainMenuOverlay, visible ? 'remove' : 'add', 'hidden');
     if (visible) {
+      this.setWorldHudVisible(false);
       this.setPaused(false);
       this.elements.menuBtnStart?.focus?.();
     }
@@ -366,8 +416,8 @@ export class HUDManager {
     safeClass(this.elements.pauseOverlay, paused ? 'remove' : 'add', 'hidden');
 
     if (paused) {
-      safeText(this.elements.pauseOverlayTitle, 'PAUSED');
-      safeText(this.elements.pauseOverlayHint, 'Press ESC to resume');
+      safeText(this.elements.pauseOverlayTitle, 'DURAKLATILDI');
+      safeText(this.elements.pauseOverlayHint, 'Devam etmek için Esc');
     }
   }
 

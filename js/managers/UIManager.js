@@ -307,7 +307,10 @@ export class UIManager {
       onVolumeChange: (value) => g.gameFlowManager.applyMasterVolume(Number(value) / 100),
       onHudHelp: () => g.uiManager.toggleHelpOverlay(),
       onHudSettings: () => g.gameFlowManager.openSettings(),
-      onHudCodex: () => this.codexUI?.toggle?.(),
+      onHudCodex: () => { g.input?.reset?.(); this.codexUI?.toggle?.(); },
+      onHudPause: () => g.gameFlowManager.setPaused(true),
+      onHudResume: () => g.gameFlowManager.setPaused(false),
+      onHudEvents: () => this.state?.emit?.('ui:events:toggle'),
     });
 
     g.hudManager?.setRosterHandlers?.({

@@ -49,8 +49,9 @@
 
 
         <div id="pauseOverlay" class="pause-overlay hidden" aria-live="polite">
-            <div id="pauseOverlayTitle" class="pause-overlay-title">PAUSED</div>
-            <div id="pauseOverlayHint" class="pause-overlay-hint">Press ESC to resume</div>
+            <div id="pauseOverlayTitle" class="pause-overlay-title">DURAKLATILDI</div>
+            <div id="pauseOverlayHint" class="pause-overlay-hint">Devam etmek için Esc</div>
+            <button id="worldHudResume" type="button" class="action-btn btn-gold pause-overlay-btn">Devam Et</button>
             <button id="btnQuitToMenu" class="action-btn btn-dark pause-overlay-btn">Quit to Menu</button>
         </div>
 
@@ -76,7 +77,37 @@
 
         <!-- HUD -->
         <div id="hud" class="hud">
-            <!-- Sol üst: bilgi paneli -->
+            <section id="worldHud" class="world-hud hidden" aria-label="Sefer bilgileri">
+                <div class="world-hud-top">
+                    <div class="world-hud-day">
+                        <span class="world-hud-label">Sefer günü</span><strong id="worldHudDay">—</strong>
+                        <progress id="worldHudDayProgress" max="100" value="0" aria-label="Günün ilerleyişi"></progress>
+                    </div>
+                    <dl class="world-hud-resources">
+                        <div><dt>Altın</dt><dd id="worldHudGold">—</dd></div>
+                        <div><dt>Asker</dt><dd id="worldHudArmy">—</dd></div>
+                        <div><dt>Yaralı</dt><dd id="worldHudWounded">—</dd></div>
+                        <div><dt>Erzak</dt><dd id="worldHudFood">—</dd></div>
+                        <div><dt>Moral</dt><dd id="worldHudMorale">—</dd></div>
+                        <div><dt>Şöhret</dt><dd id="worldHudRenown">—</dd></div>
+                    </dl>
+                    <nav class="world-hud-actions" aria-label="Sefer menüleri">
+                        <button id="worldHudPause" type="button" class="action-btn btn-dark">Duraklat</button>
+                        <button id="worldHudGuide" type="button" class="action-btn btn-dark">Rehber</button>
+                        <button id="worldHudHelp" type="button" class="action-btn btn-dark">Yardım</button>
+                        <button id="worldHudSettings" type="button" class="action-btn btn-dark">Ayarlar</button>
+                        <button id="worldHudEvents" type="button" class="action-btn btn-dark">Olaylar</button>
+                    </nav>
+                </div>
+                <div class="world-hud-location">
+                    <span id="worldHudRegion">Bölge bilinmiyor</span>
+                    <span>Konum: <b id="worldHudPosition">—</b></span>
+                    <span>Hedef: <b id="worldHudDestination">—</b></span>
+                    <span id="worldHudMovement">—</span>
+                </div>
+                <div id="worldHudNotice" class="world-hud-notice hidden" role="status"></div>
+            </section>
+            <!-- Sol üst: eski bilgi paneli (uyumluluk) -->
             <div class="hud-left frame-dark">
                 <div class="flex items-center justify-between gap-4">
                     <div>
