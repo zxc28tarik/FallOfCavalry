@@ -9,7 +9,7 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 03 | Ayarlar | 20 | DONE | [03](stages/03-settings.md) |
 | 04 | Genel arayüz sistemi | 28 | DONE | [04](stages/04-shared-ui.md) |
 | 05 | Dünya haritası HUD'u | 23 | DONE | [05](stages/05-world-hud.md) |
-| 06 | Savaş HUD'u | 22 | IN_PROGRESS | [06](stages/06-battle-hud.md) |
+| 06 | Savaş HUD'u | 22 | BLOCKED | [06](stages/06-battle-hud.md) |
 | 07 | Şehir arayüzü | 22 | PLANNED | — |
 | 08 | Diğer oyun ekranları | 23 | PLANNED | — |
 | 09 | Kontroller ve etkileşim | 19 | PLANNED | — |
@@ -140,3 +140,6 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 134 | Sistemler arası bütünlük | 20 | PLANNED | — |
 | 135 | Tarihsel içerik | 18 | PLANNED | — |
 | 136 | Paketleme ve yayınlama | 14 | PLANNED | — |
+
+## 30 Kasım — önceki kararların devri
+[Hat uzlaştırma kaydı](BRANCH-RECONCILIATION-2026-11-30.md) ve [136 alan dizini](PRIOR-STAGE-INDEX.md). 01–05 DONE yalnız kök web kapsamı; 06C kök web testleri PASS, ancak 3D hattı kabul edilmedi ve önceki kullanıcı KISS kısıtlarıyla çelişen Canvas HUD port edilmeyecek. 06 BLOCKED: IMP-15D doğal savaş testi FAIL. 07 ve sonraki aşamalar PLANNED; önceki 247 karar yeniden icat edilmez. MASTER değişmedi.

@@ -11,3 +11,6 @@
 - Her ilerleme commit edilir; ana dala erişilebilirliği ve commit URL doğrulanır. Aynı dosya güncellenirken önceki kayıtlar silinmez. Tamamlanmamış aşamayı tamamlandı sayma; 136 sıra korunur.
 
 İlk aşama: [01 Ana başlangıç menüsü](stages/01-main-menu.md).
+
+## 30 Kasım — zorunlu önceki karar ve çalışma hattı kapısı
+[Hat uzlaştırma](BRANCH-RECONCILIATION-2026-11-30.md), [136 alan dizini](PRIOR-STAGE-INDEX.md), [247 karar çapraz dizini](PRIOR-247-CROSSWALK.md). Her aşamadan önce ilgili önceki kararları ve doğru giriş noktası/branch/SHA'yı incele. 3D savaş için gerçek oynanabilir HTML ve IMP dalı, kök web kampanya için main; Unity ayrı. KISS kullanıcı retleri korunur. Aynı kararı tekrar uygulama; önceki gerçek kanıtı kabul et, eksikleri ayrı tut. Aday eşlemeler DONE değildir. Şu an 06 BLOCKED; doğal 3D test hatası giderilmeden 06 kabul edilmez. 

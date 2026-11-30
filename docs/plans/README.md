@@ -3,6 +3,7 @@
 **Kapsam:** Yalnız `zxc28tarik/FallOfCavalry` web oyunu. `FallOfCavalry-Unity` ayrı projedir.
 
 ## Ana belge setleri
+- [30 Kasım 2026 — AI THINKING CORE hat uzlaştırma ve önceki 247 kararın devri](ai-thinking-136/BRANCH-RECONCILIATION-2026-11-30.md): ayrı 3D/ana web kaynakları, [136 alan dizini](ai-thinking-136/PRIOR-STAGE-INDEX.md), [247 karar dizini](ai-thinking-136/PRIOR-247-CROSSWALK.md); 06 kabul engeli ve önceki KISS kararlarının korunması.
 - [29 Kasım 2026 — AI THINKING CORE / 136 aşamalı bütünsel ayrıştırma](ai-thinking-136/README.md): 136 ana alan, 2.314 alt başlık, ayrı aşama karar kayıtları ve doğrulama; mevcut web master planını geçersiz kılmaz.
 - [18 Kasım 2026 — BİRLEŞİK WEB MASTER PLAN V2](web-rebuild-v2/README.md): yeni dünya verisi + özgün 2D, 18 iş hattı/131 icra paketi, eski 215+72 planla çapraz izleme
 - [18 Kasım 2026 — Eski dünya verileri ve görsellerin kullanıcı onaylı silinmesi](2026-11-18-requested-legacy-world-art-deletion.md): aktif olsa bile silme kararı, kapsam ve geçici procedural boot
