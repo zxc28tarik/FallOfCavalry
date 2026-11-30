@@ -282,24 +282,37 @@ export function updateWorldParties({ aiState, worldState, playerParty, factions:
   if (!Number.isFinite(dt) || dt <= 0) return encounters;
 
   const tileSize = getWorldBounds(worldState).tileSize;
+  if (!Number.isFinite(tileSize) || tileSize <= 0) return encounters;
   const despawnDistance = Number(cfg?.DESPAWN_DISTANCE ?? 40) * tileSize;
   const playerFactionId = playerParty?.factionId || playerParty?.ownerFactionId || null;
 
   aiState.parties.forEach((party) => {
-    if (!party || party.alive === false) return;
+    if (!party || typeof party !== 'object' || party.alive === false) return;
+    const targetX = party.targetX ?? party.x;
+    const targetY = party.targetY ?? party.y;
+    const rawSpeed = Number(party.speed ?? getSpeedByKind(party.kind, cfg));
+    // Retain malformed saved records for diagnosis instead of propagating NaN coordinates.
+    if (![party.x, party.y, targetX, targetY, rawSpeed].every(Number.isFinite) || rawSpeed < 0) return;
 
-    if (!Array.isArray(party.path) || party.path.length === 0 || party.pathIndex >= party.path.length) {
-      const path = findRoadPath(worldState, party.x, party.y, party.targetX, party.targetY);
-      party.path = path.length ? path : [{ x: Number(party.targetX ?? party.x), y: Number(party.targetY ?? party.y) }];
+    if (!Array.isArray(party.path) || party.path.length === 0 || !Number.isSafeInteger(party.pathIndex) || party.pathIndex < 0 || party.pathIndex >= party.path.length) {
+      const path = findRoadPath(worldState, party.x, party.y, targetX, targetY);
+      party.path = path.length ? path : [{ x: targetX, y: targetY }];
       party.pathIndex = 0;
     }
 
-    const waypoint = party.path[party.pathIndex] || { x: Number(party.targetX ?? party.x), y: Number(party.targetY ?? party.y) };
-    const dx = Number(waypoint.x) - Number(party.x ?? 0);
-    const dy = Number(waypoint.y) - Number(party.y ?? 0);
+    const waypoint = party.path[party.pathIndex];
+    if (!waypoint || !Number.isFinite(waypoint.x) || !Number.isFinite(waypoint.y)) {
+      // A malformed waypoint is not a valid destination. Rebuild on a later tick.
+      party.path = null;
+      party.pathIndex = 0;
+      return;
+    }
+    const dx = waypoint.x - party.x;
+    const dy = waypoint.y - party.y;
     const dist = Math.hypot(dx, dy);
-    const speed = Math.max(0.01, Number(party.speed ?? getSpeedByKind(party.kind, cfg))) * tileSize;
+    const speed = Math.max(0.01, rawSpeed) * tileSize;
     const step = speed * dt;
+    if (!Number.isFinite(dist) || !Number.isFinite(step)) return;
 
     if (dist <= Math.max(step, tileSize * 0.2)) {
       party.x = Number(waypoint.x ?? party.x);

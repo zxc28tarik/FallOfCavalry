@@ -38,14 +38,14 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 32 | Tüccarlar ve ticari ağlar | 14 | DONE | [32](stages/32-merchants-networks.md) |
 | 33 | Kervan sistemi | 26 | DONE | [33](stages/33-caravans.md) |
 | 34 | Karakter kimliği | 16 | DONE | [34](stages/34-character-identity.md) |
-| 35 | Karakter önem sınıfları | 11 | IN_PROGRESS | [35](stages/35-character-importance.md) |
-| 36 | Karakter statları ve kişisel durumları | 14 | IN_PROGRESS | [36](stages/36-character-stats.md) |
-| 37 | Karakter yaşam döngüsü | 15 | IN_PROGRESS | [37](stages/37-character-lifecycle.md) |
-| 38 | Karakter ilişkileri | 15 | IN_PROGRESS | [38](stages/38-character-relationships.md) |
-| 39 | Karakter davranışları | 15 | PLANNED | — |
-| 40 | Aile sistemi | 15 | PLANNED | — |
-| 41 | Hane ve hanedan yapıları | 14 | PLANNED | — |
-| 42 | Yoldaşlar ve yakın çevre | 15 | PLANNED | — |
+| 35 | Karakter önem sınıfları | 11 | BLOCKED | [35](stages/35-character-importance.md) |
+| 36 | Karakter statları ve kişisel durumları | 14 | DONE | [36](stages/36-character-stats.md) |
+| 37 | Karakter yaşam döngüsü | 15 | DONE | [37](stages/37-character-lifecycle.md) |
+| 38 | Karakter ilişkileri | 15 | BLOCKED | [38](stages/38-character-relationships.md) |
+| 39 | Karakter davranışları | 15 | IN_PROGRESS | [39](stages/39-character-behaviour.md) |
+| 40 | Aile sistemi | 15 | BLOCKED | [40](stages/40-family-system.md) |
+| 41 | Hane ve hanedan yapıları | 14 | BLOCKED | [41](stages/41-households-dynasties.md) |
+| 42 | Yoldaşlar ve yakın çevre | 15 | BLOCKED | [42](stages/42-companions.md) |
 | 43 | Oyuncu organizasyonu | 17 | PLANNED | — |
 | 44 | Görevlendirme ve yetki sistemi | 18 | PLANNED | — |
 | 45 | Devletler | 22 | PLANNED | — |
@@ -175,3 +175,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 29/30 exact d064b9b935a6f17ffb16ba93fa91a0b46553e727 Web/Chromium PASS, teknik kapsam DONE. Kullanıcı 31–34 ile dörderli ilerleme istedi. 31–34 IN_PROGRESS; gerçek ticari ağ, kervan ekonomisi ve kişi sicili açık.
 
 - 30 Kasım: 31–34 exact 530eee38b12409debb960ef167ee8ab6fa292fa3 Web/Chromium PASS, mevcut teknik kapsam DONE. 35–38 IN_PROGRESS; 35/38 tasarım kaydı, gerçek sistem bloke; 36/37 mevcut teknik düzeltmeler, exact CI açık. 35/38 sonraki test geçse bile gerçek uygulama kabulü değildir.
+
+- 30 Kasım: exact 48fa08ac868a8427a472b0279caf32924021c638 Web/Chromium PASS; 36/37 teknik kapsam DONE, 35/38 BLOCKED. 39 mevcut party kayıt düzeltmesi IN_PROGRESS. 40/41/42 tasarım önerileri BLOCKED; kalıcı kişi sicili ve bağlantılı görev/ekonomi mimarisi açık. 36 teknik DONE, 1 IN_PROGRESS, 5 BLOCKED, 94 henüz ele alınmadı.

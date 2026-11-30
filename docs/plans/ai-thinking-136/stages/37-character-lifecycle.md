@@ -24,3 +24,6 @@
 
 ## Uygulama ve sınır
 CityServicesUI yalnız kayıtlı wounded, valid HP ve ID gösterir; CityManager onHeal identity, EconomyManager healCurrentUnit(id) gerçek wounded listesi içinde arar, legacy cursor çağrısı korunur. tickHealing invalid gain engellenir, malformed progress güvenli sıfır. Mevcut tedavi fiyatı/iyileşme eşiği korunur. Gerçek DOM tedavi ve ölüm/yaşlanma/kalıcı kişi kaydı açık.
+
+## 30 Kasım — doğrulama
+Exact 48fa08ac868a8427a472b0279caf32924021c638: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46419084394), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46419084324) completed/success. Mevcut roster/tedavi teknik kapsamı kabul; Reflection ve 01–16 yeniden taramada gerçek kişi sistemi, doğal UI tedavisi ve kalıcı yaşam döngüsü açık bırakıldı.

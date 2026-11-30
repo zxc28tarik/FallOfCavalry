@@ -24,3 +24,6 @@
 
 ## Uygulama ve sınır
 Tasarım değerlendirmesi. Önerilen, henüz onaylanmamış temel: kişi kimlikleri, ilişkinin türü/yönü, kayıtlı neden ve zaman; faction ilişkisinden ayrı, bilinmeyen nötr sayılmaz. Puan aralıkları, simetri politikası, olay etkileri ve UI onaylanmadı. Mevcut factions.js değiştirilmedi; kişisel ilişki mekanizması uygulanmadı.
+
+## 30 Kasım — doğrulama
+Exact 48fa08ac868a8427a472b0279caf32924021c638: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46419084394), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46419084324) completed/success. Kod paketinin başarısı bu tasarımı çalışır hale getirmez. Gerçek uygulama yok; BLOCKED, kişi sicili ve açık tasarım şartları bekliyor.

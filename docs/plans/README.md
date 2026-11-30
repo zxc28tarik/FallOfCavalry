@@ -62,3 +62,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 31–34](ai-thinking-136/stages/31-trade-transactions.md): [tüccar bağlantıları](ai-thinking-136/stages/32-merchants-networks.md), [kervanlar](ai-thinking-136/stages/33-caravans.md), [karakter kimliği](ai-thinking-136/stages/34-character-identity.md). Mevcut teknik kapsam; dört aşamalı paket.
 
 - [30 Kasım 2026 — CORE 35–38](ai-thinking-136/stages/35-character-importance.md): [statlar](ai-thinking-136/stages/36-character-stats.md), [yaşam döngüsü](ai-thinking-136/stages/37-character-lifecycle.md), [ilişkiler](ai-thinking-136/stages/38-character-relationships.md); kişi sicili bağımlılığı ve tasarım sınırları açık.
+
+- [30 Kasım 2026 — CORE 39–42](ai-thinking-136/stages/39-character-behaviour.md): [aile](ai-thinking-136/stages/40-family-system.md), [hane](ai-thinking-136/stages/41-households-dynasties.md), [yoldaşlar](ai-thinking-136/stages/42-companions.md). Mevcut hareket veri kontrolü ve açık karakter bağımlılıkları; öneriler onay veya gerçek uygulama değildir.

@@ -23,3 +23,6 @@
 
 ## Uygulama ve sınır
 ensureRosterModel sonlu HP/maxHp, HP max ile sınırlandı. canHire finite gold/positive safe integer cost. Mevcut geçerli roster ve ücretler korunur; yeni stat gelişim sistemi yok. Diğer stat alanlarının kapsamlı malformed save doğrulaması açık.
+
+## 30 Kasım — doğrulama
+Exact 48fa08ac868a8427a472b0279caf32924021c638: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46419084394), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46419084324) completed/success. Mevcut roster/tedavi teknik kapsamı kabul; Reflection ve 01–16 yeniden taramada gerçek kişi sistemi, doğal UI tedavisi ve kalıcı yaşam döngüsü açık bırakıldı.

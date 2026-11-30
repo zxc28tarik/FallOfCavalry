@@ -20,3 +20,6 @@
 
 ## Uygulama ve sınır
 Tasarım değerlendirmesi ve metadata koruma regresyon testi. A–D tanımları, geçiş şartları, terfi geçmişi ve koruma politikası uygulanmadı; bu aşama gerçek sistem olarak kabul edilemez. Önerilen, henüz onaylanmamış sözleşme: önem ayrı kayıt, geçiş açık gerekçeye ve tarihe bağlı, beceri değişimi otomatik önem değişimi değildir. SaveManager ek metadata kalıcılığı bu tur değiştirilmedi.
+
+## 30 Kasım — doğrulama
+Exact 48fa08ac868a8427a472b0279caf32924021c638: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46419084394), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46419084324) completed/success. Kod paketinin başarısı bu tasarımı çalışır hale getirmez. Gerçek uygulama yok; BLOCKED, kişi sicili ve açık tasarım şartları bekliyor.
