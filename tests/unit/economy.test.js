@@ -13,6 +13,7 @@ import { DiplomacyManager } from '../../js/managers/DiplomacyManager.js';
 import { EncounterManager } from '../../js/managers/EncounterManager.js';
 import { GameFlowManager } from '../../js/managers/GameFlowManager.js';
 import * as CONST from '../../js/constants.js';
+import { initMarket, advanceMarketOneDay } from '../../js/systems/trade.js';
 
 describe('EconomyManager - Phase 5A', () => {
   const CATALOG = [
@@ -118,6 +119,15 @@ describe('EconomyManager - Phase 5A', () => {
     em.addItem('grain', 'Grain', 3, 4);
     em.addItem('grain', 'Grain', 2, 4);
     expect(em.getItemQty('grain')).toBe(5);
+  });
+
+  it('rejects fractional and overflowing inventory quantities', () => {
+    const em=createEM();
+    expect(em.addItem('grain','Grain',0.5)).toBe(false);
+    expect(em.addItem('grain','Grain',Number.MAX_SAFE_INTEGER)).toBe(true);
+    expect(em.addItem('grain','Grain',1)).toBe(false);
+    expect(em.removeItem('grain',0.5)).toBe(false);
+    expect(em.getItemQty('grain')).toBe(Number.MAX_SAFE_INTEGER);
   });
 
   it('removeItem reduces qty', () => {
@@ -383,6 +393,22 @@ describe('EconomyManager - Phase 5C', () => {
     });
     return em;
   }
+
+  it('updates existing markets for numeric and string settlement identities with the actual day', () => {
+    const settlements = [{id:0,type:'city',tx:1,ty:1},{id:12,type:'town',tx:2,ty:2},{id:'c3',type:'village',tx:3,ty:3}];
+    const em=createEMForDaily({day:1,seed:42,map:{settlements}});
+    const expected={};
+    for (const city of settlements) {
+      const market=em.getOrCreateMarketForSettlement(city);
+      expect(em.getOrCreateMarketForSettlement(city)).toBe(market);
+      const tier=em.getSettlementTier(city);
+      expected[city.id]=structuredClone(initMarket(city,42));
+      advanceMarketOneDay({...city,tier},expected[city.id],{seed:42,day:7,settlementKey:String(city.id),biomeKey:'plains'});
+    }
+    em.processDailyEconomy(7);
+    for (const city of settlements) expect(em.state.markets[city.id]).toEqual(expected[city.id]);
+    expect(em.getSettlementOpportunityKey(settlements[0])).toBe('0');
+  });
 
   it('processDailyEconomy deducts wages from gold', () => {
     const em = createEMForDaily();

@@ -24,3 +24,6 @@
 
 ## 25A
 getRecordedSettlementOwner current ownerFactionId önce, legacy owner sonra, eksik/geçersiz null. CityState currentOwnerFactionId ve yetki aynı reader; DiplomacyManager şehir bağlamı da aynı reader. Önceki tarihsel faction art belirleme aynen korunur. captureCity, mülk devri, fetih, save şeması değiştirilmedi. Yeni özel mülkiyet veya devlet mülk sicili yok. Unit source precedence; gerçek şehir yönetim akışları mevcut Chromium. 
+
+## İkinci geçiş / kabul
+Exact 0084dbe829e4bb910f8c0ab7cfbba9daab886edb: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46391763138), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46391763157) completed/success. Reflection ve 01–16 tekrar: kayıtlı sahiplik ve katalog guard kapsamı testle doğrulandı, gerçek estate, kalite, tam stok migration ve işlem atomikliği açık. DONE yalnız mevcut teknik kapsam.

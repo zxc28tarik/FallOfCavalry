@@ -29,3 +29,6 @@
 
 ## 26A
 normalizeTradeGoodId yalnız own alias; getTradeGoodDefinition yalnız own catalogue ID. buy/sell unknown ID ve nonpositive/noninteger/unsafe qty ve invalid party gold/market'i başta reddeder; mevcut partial amount, fiyat ve momentum kuralları korunur. Geçersiz total kontrolü eklenir; normalizeMarket alias migration daha önce çalışabilir, bütün legacy malformed stock/alias ve atomic rollback garanti edilmez. getPrice unknown fallback ve EconomyManager legacy item add/remove değiştirilmedi, 28/29/31 açık. Test 34 kimlik, 2 alias, 0 weight, prototype keys, invalid qty no mutation ve normal alış/satış. Yeni mal, fiyat, kalite, üretim, tüketim veya gerçek mülk mekanizması yok.
+
+## İkinci geçiş / kabul
+Exact 0084dbe829e4bb910f8c0ab7cfbba9daab886edb: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46391763138), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46391763157) completed/success. Reflection ve 01–16 tekrar: kayıtlı sahiplik ve katalog guard kapsamı testle doğrulandı, gerçek estate, kalite, tam stok migration ve işlem atomikliği açık. DONE yalnız mevcut teknik kapsam.

@@ -91,7 +91,7 @@ function clampMomentum(raw, cfg = CONST.MARKET) {
 
 export function initMarket(settlement, seed) {
   const tier = settlementTier(settlement);
-  const rng = mulberry32(hashSeed(`${settlement?.id || 'settlement'}:${seed || 1}:market`));
+  const rng = mulberry32(hashSeed(`${settlement?.id ?? 'settlement'}:${seed || 1}:market`));
   const stocks = {};
   const demand = {};
   const momentum = {};
@@ -161,7 +161,8 @@ export function buy(party, market, settlement, itemId, qty, options) {
   normalizeMarket(market);
   const normalizedId = CONST.normalizeTradeGoodId?.(itemId) || itemId;
   const count = qty;
-  const stock = Math.max(0, Math.floor(market?.stocks?.[normalizedId] ?? 0));
+  const stock = market?.stocks?.[normalizedId] ?? 0;
+  if (!Number.isSafeInteger(stock) || stock < 0) return { ok: false, message: 'Stok kaydı geçersiz.' };
   if (stock <= 0) return { ok: false, message: 'Stok yok.' };
   const amount = Math.min(stock, count);
   const price = getPrice(settlement, market, normalizedId, 'buy', options);
@@ -169,11 +170,14 @@ export function buy(party, market, settlement, itemId, qty, options) {
   if (!Number.isSafeInteger(total) || total <= 0) return { ok: false, message: 'İşlem değeri geçersiz.' };
   if ((party.gold || 0) < total) return { ok: false, message: 'Altın yetersiz.' };
 
+  const item = getTradeGoodDefinition(normalizedId);
+  const existing = party.inventory.items.find(it => it && CONST.normalizeTradeGoodId(it.id) === normalizedId);
+  if (existing && (!Number.isSafeInteger(existing.qty) || existing.qty < 0 || !Number.isSafeInteger(existing.qty + amount))) {
+    return { ok: false, message: 'Envanter kaydı geçersiz.' };
+  }
   party.gold -= total;
   market.stocks[normalizedId] = stock - amount;
-  const item = (CONST.TRADE_ITEMS || []).find((it) => it.id === normalizedId);
-  const existing = party.inventory.items.find((it) => it.id === normalizedId);
-  if (existing) existing.qty = Math.max(0, Math.floor(existing.qty || 0)) + amount;
+  if (existing) { existing.id = normalizedId; existing.name = item.name; existing.qty += amount; }
   else party.inventory.items.push({ id: normalizedId, name: item?.name || normalizedId, qty: amount });
   const cfg = resolveMarketCfg(options);
   const momentumDelta = Number(cfg.MOMENTUM_PER_QTY) * amount;
@@ -195,8 +199,10 @@ export function sell(party, market, settlement, itemId, qty, options) {
   normalizeMarket(market);
   const normalizedId = CONST.normalizeTradeGoodId?.(itemId) || itemId;
   const count = qty;
-  const entry = party.inventory.items.find((it) => (CONST.normalizeTradeGoodId?.(it.id) || it.id) === normalizedId);
-  const have = Math.max(0, Math.floor(entry?.qty ?? 0));
+  const entry = party.inventory.items.find(it => it && CONST.normalizeTradeGoodId(it.id) === normalizedId);
+  const have = entry?.qty ?? 0;
+  const stock = market?.stocks?.[normalizedId] ?? 0;
+  if (!Number.isSafeInteger(have) || have < 0 || !Number.isSafeInteger(stock) || stock < 0) return { ok: false, message: 'Stok veya envanter kaydı geçersiz.' };
   if (have <= 0) return { ok: false, message: 'Envanterde yok.' };
 
   const amount = Math.min(have, count);
@@ -204,14 +210,15 @@ export function sell(party, market, settlement, itemId, qty, options) {
   const total = price * amount;
   if (!Number.isSafeInteger(total) || total <= 0) return { ok: false, message: 'İşlem değeri geçersiz.' };
   const item = (CONST.TRADE_ITEMS || []).find((it) => it.id === normalizedId);
+  if (!Number.isSafeInteger(stock + amount)) return { ok: false, message: 'Stok sınırı aşıldı.' };
   party.gold = Math.max(0, Math.floor((party.gold || 0) + total));
   entry.id = normalizedId;
   entry.name = item?.name || entry.name || normalizedId;
   entry.qty = have - amount;
   if (entry.qty <= 0) {
-    party.inventory.items = party.inventory.items.filter((it) => (CONST.normalizeTradeGoodId?.(it.id) || it.id) !== normalizedId);
+    party.inventory.items = party.inventory.items.filter(it => it !== entry);
   }
-  market.stocks[normalizedId] = Math.max(0, Math.floor(market?.stocks?.[normalizedId] ?? 0)) + amount;
+  market.stocks[normalizedId] = stock + amount;
   const cfg = resolveMarketCfg(options);
   const momentumDelta = Number(cfg.MOMENTUM_PER_QTY) * amount;
   market.momentum[normalizedId] = clampMomentum(Number(market?.momentum?.[normalizedId] ?? 0) - momentumDelta, cfg);

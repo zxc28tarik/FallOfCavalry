@@ -60,7 +60,7 @@ export class EconomyManager {
 
   getSettlementOpportunityKey(settlement) {
     if (!settlement || typeof settlement !== 'object') return null;
-    if (settlement.id) return String(settlement.id);
+    if (settlement.id !== null && settlement.id !== undefined && String(settlement.id).trim()) return String(settlement.id);
     if (Number.isFinite(settlement.tx) && Number.isFinite(settlement.ty)) return `${settlement.tx},${settlement.ty}`;
     if (Number.isFinite(settlement.x) && Number.isFinite(settlement.y)) {
       const tx = Math.floor(settlement.x / CONST.WORLD.TILE_SIZE);
@@ -201,6 +201,7 @@ export class EconomyManager {
   }
 
   addItem(itemId, name, qty = 1, unitValue = null) {
+    if (!Number.isSafeInteger(qty) || qty <= 0) return false;
     this.ensureInventoryModel();
     const playerParty = this.game?.playerParty;
     const normalizedId = this.normalizeCatalogItemId(itemId);
@@ -210,7 +211,8 @@ export class EconomyManager {
     const existing = list.find((entry) => entry.id === normalizedId);
     const amount = Math.floor(qty);
     if (existing) {
-      existing.qty = Math.max(0, Math.floor(existing.qty ?? 0) + amount);
+      if (!Number.isSafeInteger(existing.qty) || existing.qty < 0 || !Number.isSafeInteger(existing.qty + amount)) return false;
+      existing.qty += amount;
       if (!existing.name) existing.name = name || this.getItemName(normalizedId);
       if (!Number.isFinite(existing.unitValue)) existing.unitValue = unitValue ?? itemCatalog.find((i) => i.id === normalizedId)?.unitValue ?? 1;
       return true;
@@ -226,6 +228,7 @@ export class EconomyManager {
   }
 
   removeItem(itemId, qty) {
+    if (!Number.isSafeInteger(qty) || qty <= 0) return false;
     this.ensureInventoryModel();
     const playerParty = this.game?.playerParty;
     const normalizedId = this.normalizeCatalogItemId(itemId);
@@ -233,7 +236,8 @@ export class EconomyManager {
     const list = playerParty.inventory.items;
     const idx = list.findIndex((entry) => entry.id === normalizedId);
     if (idx < 0) return false;
-    const next = Math.floor(list[idx].qty ?? 0) - Math.floor(qty);
+    if (!Number.isSafeInteger(list[idx].qty) || list[idx].qty < 0) return false;
+    const next = list[idx].qty - qty;
     if (next < 0) return false;
     if (next === 0) list.splice(idx, 1);
     else list[idx].qty = next;
@@ -256,14 +260,15 @@ export class EconomyManager {
 
   getOrCreateMarketForSettlement(settlement) {
     if (!this.state.markets || typeof this.state.markets !== 'object') this.state.markets = {};
-    if (!settlement?.id) return tradeSystem.initMarket(settlement, this.state?.seed);
-    if (!this.state.markets[settlement.id]) {
-      this.state.markets[settlement.id] = tradeSystem.initMarket(settlement, this.state?.seed);
+    const key = settlement?.id == null ? '' : String(settlement.id);
+    if (!key.trim()) return tradeSystem.initMarket(settlement, this.state?.seed);
+    if (!Object.prototype.hasOwnProperty.call(this.state.markets, key)) {
+      Object.defineProperty(this.state.markets, key, { value: tradeSystem.initMarket(settlement, this.state?.seed), writable: true, enumerable: true, configurable: true });
     }
-    if (!this.state.markets[settlement.id].momentum || typeof this.state.markets[settlement.id].momentum !== 'object') {
-      this.state.markets[settlement.id].momentum = {};
+    if (!this.state.markets[key].momentum || typeof this.state.markets[key].momentum !== 'object') {
+      this.state.markets[key].momentum = {};
     }
-    return this.state.markets[settlement.id];
+    return this.state.markets[key];
   }
 
   generateRecruitOffersForSettlement(settlement) {
@@ -715,7 +720,7 @@ Up/Down select, Enter heal, Esc back`,
 
     if (this.state.markets && typeof this.state.markets === 'object') {
       const settlements = this.state?.map?.settlements || [];
-      const settlementMap = new Map(settlements.filter((s) => s?.id).map((s) => [s.id, s]));
+      const settlementMap = new Map(settlements.filter(s => s?.id != null && String(s.id).trim()).map(s => [String(s.id), s]));
       Object.entries(this.state.markets).forEach(([settlementKey, market]) => {
         const settlement = settlementMap.get(settlementKey);
         if (!settlement) return;
@@ -723,7 +728,7 @@ Up/Down select, Enter heal, Esc back`,
         const biomeKey = this.game?.getBiomeKeyAtTile?.(settlement.tx, settlement.ty);
         tradeSystem.advanceMarketOneDay(settlement, market, {
           seed: this.state?.seed,
-          day: this.state?.day,
+          day: Number.isFinite(day) ? day : this.state?.day,
           settlementKey,
           biomeKey,
           tuning: this.state?.tuning,
