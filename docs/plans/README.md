@@ -56,3 +56,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 25/26](ai-thinking-136/stages/25-property-ownership.md): şehir sahiplik kaydı ve [mal kimliği](ai-thinking-136/stages/26-goods.md); bağımsız mülk sistemi ve tam ekonomi açık.
 
 - [30 Kasım 2026 — CORE 27/28](ai-thinking-136/stages/27-production.md): mevcut günlük market güncellemesi ve [stok hareketi bütünlüğü](ai-thinking-136/stages/28-stock-storage.md); gerçek üretim zinciri ve depo sistemi açık.
+
+- [30 Kasım 2026 — CORE 29/30](ai-thinking-136/stages/29-supply-demand-pricing.md): mevcut fiyat doğrulaması ve [dönemsel nakit akışı](ai-thinking-136/stages/30-money-finance.md); yeni ekonomi politikası yok.

@@ -32,3 +32,6 @@
 
 ## Uygulama 27A
 EconomyManager getOrCreateMarketForSettlement id 0 dahil persistent key, getSettlementOpportunityKey 0 desteği, daily market map String(id) ve processDailyEconomy(day) gerçek gün argümanı. initMarket id 0 seed kimliği korunur; diğer mevcut seed değerleri değişmez. Existing market drift/biome bias ve fiyat katsayıları aynen. Yalnız oluşturulmuş marketler güncellenir; bütün yerleşimleri sürekli simüle etme kararı alınmadı. Numeric/string/id0 exact expected advanceMarketOneDay fixture. Gerçek tarifler, stok girdi-çıktı üretim zincirleri ve atölye etkileri açık; nihai üretim kabulü değil.
+
+## İkinci geçiş / kabul
+Exact 65448966b03ed0be59bfc43540ae584b6be4e44b: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46392452138) ve [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46392452143) completed/success. Reflection ve 01–16 tekrar: mevcut günlük market kimliği ve miktar bütünlüğü düzeltmeleri testle doğrulandı; önceki ekonomi politikası korunur. Gerçek üretim zinciri, bağımsız depolar, tam legacy migration ve doğal transfer senaryoları açık. DONE yalnız mevcut teknik kapsam.

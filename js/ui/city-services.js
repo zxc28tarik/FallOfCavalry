@@ -693,6 +693,8 @@ export default class CityServicesUI {
         };
         const buyPrice = this.tradeSystem.getPrice(this.currentSettlement, market, item.id, 'buy', priceOpts);
         const sellPrice = this.tradeSystem.getPrice(this.currentSettlement, market, item.id, 'sell', priceOpts);
+        const buyValid = Number.isSafeInteger(buyPrice) && buyPrice > 0;
+        const sellValid = Number.isSafeInteger(sellPrice) && sellPrice > 0;
         const invQty = Math.max(0, Math.floor((this.party?.inventory?.items || []).find((entry) => entry.id === item.id)?.qty ?? 0));
         const hasOpportunity = activeOpportunity && activeOpportunity.itemId === item.id && opportunityDaysLeft > 0;
         return `
@@ -700,13 +702,13 @@ export default class CityServicesUI {
             <div class="flex items-center justify-between gap-2">
               <div>
                 <div class="font-bold text-sm">${escapeHtml(item.name)}</div>
-                <div class="text-xs opacity-80">Stok: ${stock} - Envanter: ${invQty} - Al: ${buyPrice}g - Sat: ${sellPrice}g</div>
+                <div class="text-xs opacity-80">Stok: ${stock} - Envanter: ${invQty} - Al: ${buyValid ? buyPrice + 'g' : '—'} - Sat: ${sellValid ? sellPrice + 'g' : '—'}</div>
                 ${hasOpportunity ? `<div class="text-xs text-amber-300">Firsat: +%${Math.round(activeOpportunity.bonusPct)} (${opportunityDaysLeft} gun)</div>` : ''}
               </div>
               <div class="flex items-center gap-2">
                 <input data-qty-for="${item.id}" type="number" value="1" min="1" class="select-dark text-xs w-16" />
-                <button class="action-btn btn-gold text-xs" data-action="buy" data-id="${item.id}">Al</button>
-                <button class="action-btn btn-dark text-xs" data-action="sell" data-id="${item.id}">Sat</button>
+                <button class="action-btn btn-gold text-xs" data-action="buy" data-id="${item.id}" ${buyValid ? '' : 'disabled'}>Al</button>
+                <button class="action-btn btn-dark text-xs" data-action="sell" data-id="${item.id}" ${sellValid ? '' : 'disabled'}>Sat</button>
               </div>
             </div>
           </div>

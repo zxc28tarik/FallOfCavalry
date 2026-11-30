@@ -238,7 +238,6 @@ export class UIManager {
 
     this.state.on('mode:changed', ({ old, new: newMode }) => g.uiManager.onModeChanged(old, newMode));
     this.state.on('day:advanced', (day) => {
-      this.state.dailyLedger = { tradePL: 0 };
       g.uiManager.refreshWeatherState(day);
       const activeEvents = g.gameFlowManager.refreshCurrentEventsSummary(day);
       rollWarEvents({

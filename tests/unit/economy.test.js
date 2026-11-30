@@ -410,6 +410,14 @@ describe('EconomyManager - Phase 5C', () => {
     expect(em.getSettlementOpportunityKey(settlements[0])).toBe('0');
   });
 
+  it('captures the closing trade cash flow once, then resets the new period', () => {
+    const em=createEMForDaily({dailyLedger:{tradePL:-37}});
+    expect(em.processDailyEconomy(2).tradePL).toBe(-37);
+    expect(em.state.lastAccounting.tradePL).toBe(-37);
+    expect(em.state.dailyLedger.tradePL).toBe(0);
+    expect(em.processDailyEconomy(3).tradePL).toBe(0);
+  });
+
   it('processDailyEconomy deducts wages from gold', () => {
     const em = createEMForDaily();
     const goldBefore = em.game.playerParty.gold;

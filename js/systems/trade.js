@@ -135,21 +135,21 @@ export function getPrice(settlement, market, itemId, side = 'buy', options = nul
       price = Math.round(boosted) <= baseRounded ? (baseRounded + 1) : boosted;
     }
   }
-  return Math.max(1, Math.round(price));
+  return Number.isFinite(price) && Number.isSafeInteger(Math.round(price)) && price > 0 ? Math.max(1, Math.round(price)) : NaN;
 }
 
 function getActiveOpportunity(settlement, itemId, options) {
   const data = options && typeof options === 'object' ? options : null;
   const opportunities = data?.marketOpportunities;
   if (!opportunities || typeof opportunities !== 'object') return null;
-  const settlementKey = data.settlementKey || settlement?.id || `${settlement?.tx},${settlement?.ty}`;
+  const settlementKey = data.settlementKey ?? settlement?.id ?? `${settlement?.tx},${settlement?.ty}`;
   const opportunity = opportunities[settlementKey];
-  if (!opportunity) return null;
+  if (!opportunity || !Number.isFinite(opportunity.bonusPct) || opportunity.bonusPct <= 0) return null;
   const normalizedId = CONST.normalizeTradeGoodId?.(itemId) || itemId;
   const opportunityId = CONST.normalizeTradeGoodId?.(opportunity.itemId) || opportunity.itemId;
   if (opportunityId !== normalizedId) return null;
   const day = Number(data?.day ?? 1);
-  if (Number.isFinite(opportunity.expiresDay) && day > Number(opportunity.expiresDay)) return null;
+  if (!Number.isFinite(day) || !Number.isFinite(opportunity.expiresDay) || day > opportunity.expiresDay) return null;
   return opportunity;
 }
 
@@ -211,7 +211,10 @@ export function sell(party, market, settlement, itemId, qty, options) {
   if (!Number.isSafeInteger(total) || total <= 0) return { ok: false, message: 'İşlem değeri geçersiz.' };
   const item = (CONST.TRADE_ITEMS || []).find((it) => it.id === normalizedId);
   if (!Number.isSafeInteger(stock + amount)) return { ok: false, message: 'Stok sınırı aşıldı.' };
-  party.gold = Math.max(0, Math.floor((party.gold || 0) + total));
+  const nextGold = party.gold + total;
+  if (!Number.isFinite(nextGold) || Math.abs(nextGold) > Number.MAX_SAFE_INTEGER) return { ok: false, message: 'Altın sınırı aşıldı.' };
+  // A sale earns exactly its proceeds, including when the balance is negative.
+  party.gold = nextGold;
   entry.id = normalizedId;
   entry.name = item?.name || entry.name || normalizedId;
   entry.qty = have - amount;

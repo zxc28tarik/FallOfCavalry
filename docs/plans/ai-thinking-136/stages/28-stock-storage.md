@@ -24,3 +24,6 @@
 
 ## Uygulama 28A
 Trade buy/sell mevcut stock/entry miktarına safe integer kontrolü, buy alias stack bulup canonical id, sell yalnız tüketilen entry kaldırır, stock overflow guard. EconomyManager add/remove geçersiz kesirli/overflow miktarları reddeder. Mevcut fiyat, partial fill, momentum ve stok ceil politikası değişmedi. Tüm duplicate stack birleştirme, market alias normalize öncesi atomiklik, malformed save repair, legacy trade path ve carryWeight invalid data davranışı ayrı açık; bu paket veri migrasyonu değildir. Unit fixture invalid stock/entry unchanged, legacy stack korunur. Gerçek depolar, stok transfer yetkileri, kervan/ordu lojistiği açık.
+
+## İkinci geçiş / kabul
+Exact 65448966b03ed0be59bfc43540ae584b6be4e44b: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46392452138) ve [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46392452143) completed/success. Reflection ve 01–16 tekrar: mevcut günlük market kimliği ve miktar bütünlüğü düzeltmeleri testle doğrulandı; önceki ekonomi politikası korunur. Gerçek üretim zinciri, bağımsız depolar, tam legacy migration ve doğal transfer senaryoları açık. DONE yalnız mevcut teknik kapsam.

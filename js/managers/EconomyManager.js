@@ -762,11 +762,13 @@ Up/Down select, Enter heal, Esc back`,
       goldAfter: Math.floor(playerParty.gold ?? 0),
       moraleBefore,
       moraleAfter: Math.floor(playerParty.morale ?? 50),
-      tradePL: Number(this.state?.dailyLedger?.tradePL ?? 0),
+      tradePL: Number.isFinite(this.state.dailyLedger.tradePL) ? this.state.dailyLedger.tradePL : null,
       notes,
     };
 
     this.state.lastAccounting = summary;
+    // Close the reporting period only after its cash flow has been captured.
+    this.state.dailyLedger = { tradePL: 0 };
     if (CONST.ACCOUNTING.AUTO_OPEN) {
       this.state.accounting = summary;
       this.state.paused = true;
