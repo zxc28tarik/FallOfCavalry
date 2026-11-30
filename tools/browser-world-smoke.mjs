@@ -386,6 +386,19 @@ async function main() {
     report.status = 'FAIL';
     report.pageErrors.push(String(error));
     console.error('[browser-world-smoke] ' + String(error));
+    // Keep the original assertion and record the live mode if a transition interrupts the UI test.
+    try {
+      report.failureRuntime = await page.evaluate(() => {
+        const g=window.game;
+        return { mode:g?.state?.mode ?? null, gameMode:g?.mode ?? null,
+          encounter:Boolean(g?.state?.encounter), day:g?.state?.day ?? null,
+          hudHidden:document.getElementById('worldHud')?.hidden ?? null };
+      });
+      console.error('[browser-world-smoke] failure-runtime ' + JSON.stringify(report.failureRuntime));
+      await page.screenshot({path:imageDir+'/failure-runtime.png',fullPage:true});
+    } catch (diagnosticError) {
+      console.error('[browser-world-smoke] diagnostic failure ' + String(diagnosticError));
+    }
     process.exitCode = 1;
   } finally {
     writeFileSync(out, JSON.stringify(report, null, 2) + '\n');

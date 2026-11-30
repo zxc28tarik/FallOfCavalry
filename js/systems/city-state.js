@@ -11,6 +11,7 @@ import {
   listInfrastructureBuildingIds,
 } from '../data/city-building-catalog.js';
 import { getCitySceneDef, getDefaultCitySceneIdForFaction } from '../data/city-scene-defs.js';
+import { collectCityLayoutIssues } from './city-layout-validation.js';
 
 export const CITY_PARCEL_STATE = Object.freeze({
   EMPTY: 'empty',
@@ -359,7 +360,7 @@ function getServiceSourceListFromParcels(parcels) {
 }
 
 function validateCityParcels(scene, parcels) {
-  const warnings = [];
+  const warnings = collectCityLayoutIssues(parcels);
   if (!scene?.baseImage) {
     warnings.push({
       code: 'base-scene-placeholder',

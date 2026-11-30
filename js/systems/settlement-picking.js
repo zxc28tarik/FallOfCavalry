@@ -8,10 +8,10 @@ function normalizeSettlementTile(settlement, tileSize) {
   const size = normalizeTileSize(tileSize);
   const tx = Number.isFinite(settlement?.tx)
     ? Number(settlement.tx)
-    : Math.floor(Number(settlement?.x ?? 0) / size);
+    : (Number.isFinite(settlement?.x) ? Math.floor(settlement.x / size) : NaN);
   const ty = Number.isFinite(settlement?.ty)
     ? Number(settlement.ty)
-    : Math.floor(Number(settlement?.y ?? 0) / size);
+    : (Number.isFinite(settlement?.y) ? Math.floor(settlement.y / size) : NaN);
   const px = Number.isFinite(settlement?.x) ? Number(settlement.x) : ((tx + 0.5) * size);
   const py = Number.isFinite(settlement?.y) ? Number(settlement.y) : ((ty + 0.5) * size);
   return { tx, ty, px, py };
@@ -51,6 +51,7 @@ export function distanceToSettlementTiles(settlement, worldX, worldY, { tileSize
   const worldTileX = Number(worldX) / size;
   const worldTileY = Number(worldY) / size;
   const st = normalizeSettlementTile(settlement, size);
+  if (!isFinitePoint(st.tx, st.ty)) return Number.POSITIVE_INFINITY;
   return Math.hypot(worldTileX - st.tx, worldTileY - st.ty);
 }
 

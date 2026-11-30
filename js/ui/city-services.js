@@ -1,5 +1,7 @@
 import * as CONST from '../constants.js';
-import { formatCityNumber } from './city-info-model.js';
+import { formatCityNumber, getSettlementTypeLabel } from './city-info-model.js';
+import { getCitySceneDef } from '../data/city-scene-defs.js';
+import { resolveCityHotspotRect } from '../systems/city-layout-validation.js';
 import { getPlayerStanceToFaction, canBuyTruce } from '../systems/diplomacy.js';
 import {
   CITY_SERVICE,
@@ -209,7 +211,7 @@ export default class CityServicesUI {
 
     if (this.dom.cityTitle) this.dom.cityTitle.textContent = settlement.name || 'Sehir';
     if (this.dom.citySubtitle) {
-      this.dom.citySubtitle.textContent = `${String(settlement.type || 'town').toUpperCase()} - ${cityState.tierLabel || '-'} - ${cityState.roleLabel || '-'}`;
+      this.dom.citySubtitle.textContent = `${getSettlementTypeLabel(settlement.type)} - ${cityState.tierLabel || '-'} - ${cityState.roleLabel || '-'}`;
     }
     if (this.dom.cityRelation) {
       if (factionCtx) {
@@ -233,7 +235,7 @@ export default class CityServicesUI {
       const warnings = cityState.validation?.warnings || [];
       this.dom.cityWarnings.hidden = !debug;
       this.dom.cityWarnings.innerHTML = !debug ? '' : warnings.length
-        ? `<span>${warnings.length} placeholder art uyarisi</span>`
+        ? `<span>${warnings.length} teknik sahne uyarısı</span>`
         : '<span>Art validation temiz</span>';
     }
   }
@@ -246,7 +248,11 @@ export default class CityServicesUI {
     if (cityState.baseImage) this.dom.citySceneStage.style.backgroundImage = `url('${cityState.baseImage}')`;
     else this.dom.citySceneStage.style.backgroundImage = '';
 
+    const scene = getCitySceneDef(cityState.sceneId);
+    const areas = new Map((scene?.areas || []).map(area => [area.id, area]));
     const hotspotMarkup = (cityState.parcels || []).map((parcel) => {
+      const rect = resolveCityHotspotRect(parcel, areas.get(parcel.id));
+      if (!rect) return '';
       const def = getCityBuildingDef(parcel.currentBuildingId);
       const selected = this.currentView?.parcelId === parcel.id;
       const serviceLabel = def?.primaryService ? (CITY_SERVICE_LABELS[def.primaryService] || def.primaryService) : '';
@@ -259,7 +265,7 @@ export default class CityServicesUI {
       return `
         <button
           class="city-scene-hotspot state-${parcel.state}${selected ? ' is-selected' : ''}"
-          style="left:${parcel.x}%;top:${parcel.y}%;width:${parcel.w}%;height:${parcel.h}%"
+          style="left:${rect.x}%;top:${rect.y}%;width:${rect.w}%;height:${rect.h}%"
           data-city-parcel-id="${escapeHtml(parcel.id)}"
           title="${escapeHtml(parcel.label)}"
         >
