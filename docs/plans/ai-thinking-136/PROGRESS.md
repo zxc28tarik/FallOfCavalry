@@ -145,3 +145,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 [Hat uzlaştırma kaydı](BRANCH-RECONCILIATION-2026-11-30.md) ve [136 alan dizini](PRIOR-STAGE-INDEX.md). 01–05 DONE yalnız kök web kapsamı; 06C kök web testleri PASS, ancak 3D hattı kabul edilmedi ve önceki kullanıcı KISS kısıtlarıyla çelişen Canvas HUD port edilmeyecek. 06 BLOCKED: IMP-15D doğal savaş testi FAIL. 07 ve sonraki aşamalar PLANNED; önceki 247 karar yeniden icat edilmez. MASTER değişmedi.
 
 - 30 Kasım devam: IMP-15D 13/26 unfinished; 3D entegre dalda geçici geri dönüş eb61a0fcdc3ac7c95817503a55978919d37c87f7. IMP-15D aday ve geçmiş korunur. 06 BLOCKED, yeniden doğrulama beklenir. Ayrıntı: [hat uzlaştırma kaydı](BRANCH-RECONCILIATION-2026-11-30.md).
+
+- 30 Kasım: [07 şehir ön incelemesi](stages/07-city-ui-preaudit.md) kaynakları ve 22 alt başlık korunarak hazırlandı. 07 PLANNED; 06 kabulü tamamlanmadan kod değişikliği yok.
