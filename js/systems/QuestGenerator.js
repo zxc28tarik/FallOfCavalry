@@ -126,12 +126,20 @@ export class QuestGenerator {
   }
 
   _fillPlaceholders(template, resolved) {
-    let filled = JSON.stringify(template);
-    for (const [key, value] of Object.entries(resolved)) {
-      if (!value) continue;
-      filled = filled.replace(new RegExp(`\\{\\{${key}\\}\\}`, 'g'), String(value));
-    }
-    return JSON.parse(filled);
+    const fill = (value) => {
+      if (typeof value === 'string') {
+        return value.replace(/\{\{([a-zA-Z0-9_]+)\}\}/g, (placeholder, key) =>
+          Object.prototype.hasOwnProperty.call(resolved, key) && resolved[key]
+            ? String(resolved[key])
+            : placeholder);
+      }
+      if (Array.isArray(value)) return value.map(fill);
+      if (value && typeof value === 'object') {
+        return Object.fromEntries(Object.entries(value).map(([key, entry]) => [fill(key), fill(entry)]));
+      }
+      return value;
+    };
+    return fill(template);
   }
 
   _weightedPick(weights) {

@@ -117,3 +117,44 @@ describe('Encounter quest bridge', () => {
     expect(added).toEqual([quest]);
   });
 });
+
+describe('quest record and presentation integrity', () => {
+  it('rejects missing and duplicate IDs including completed or failed quests', () => {
+    const manager = new QuestManager(null, null, null);
+    manager.addQuest({});
+    manager.addQuest({ id: ' ' });
+    manager.addQuest({ id: 'q1', completionPaths: [{ id: 'done' }] });
+    manager.addQuest({ id: 'q1' });
+    expect(manager.activeQuests).toHaveLength(1);
+    manager.completeQuest('q1', 'done');
+    manager.addQuest({ id: 'q1' });
+    manager.addQuest({ id: 'q2' });
+    manager.failQuest('q2', 'expired');
+    manager.addQuest({ id: 'q2' });
+    expect(manager.activeQuests).toHaveLength(0);
+    expect(manager.completedQuests).toHaveLength(1);
+    expect(manager.failedQuests).toHaveLength(1);
+  });
+  it('ignores missing or repeated objective updates and updates an existing overlay in place', () => {
+    const mode = { overlayStack: [], pushOverlay(name, context) { this.overlayStack.push({ name, context }); } };
+    const manager = new QuestManager(mode, null, null);
+    manager.addQuest({ id: 'q1', objectives: [{ id: 'a' }, { id: 'b' }], completionPaths: [
+      { id: 'one', requiredOutcome: 'first' }, { id: 'two', requiredOutcome: 'second' },
+    ] });
+    manager.updateObjective('q1', 'missing', 'first');
+    expect(mode.overlayStack).toHaveLength(0);
+    manager.updateObjective('q1', 'a', 'first');
+    manager.updateObjective('q1', 'a', 'first');
+    manager.updateObjective('q1', 'b', 'second');
+    expect(mode.overlayStack).toHaveLength(1);
+    expect(mode.overlayStack[0].context.paths.map(path => path.available)).toEqual([true, true]);
+  });
+  it('fills template strings literally without JSON escaping errors or recursive replacement', () => {
+    const generator = new QuestGenerator(null, null, null, null);
+    const literal = 'city-"$&-{{targetRouteId}}';
+    const template = { target: '{{targetCityId}}', nested: ['{{targetRouteId}}', 3] };
+    const result = generator._fillPlaceholders(template, { targetCityId: literal, targetRouteId: 'route-1' });
+    expect(result).toEqual({ target: literal, nested: ['route-1', 3] });
+    expect(template.target).toBe('{{targetCityId}}');
+  });
+});

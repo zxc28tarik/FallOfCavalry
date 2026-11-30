@@ -9,7 +9,10 @@ export class QuestManager {
   }
 
   addQuest(questInstance) {
-    if (!questInstance) return;
+    if (!questInstance || typeof questInstance.id !== 'string' || !questInstance.id.trim()) return;
+    if ([this.activeQuests, this.completedQuests, this.failedQuests].some(
+      (quests) => quests.some((quest) => quest.id === questInstance.id),
+    )) return;
     this.activeQuests.push(questInstance);
   }
 
@@ -22,7 +25,8 @@ export class QuestManager {
     const quest = this._findActive(questId);
     if (!quest) return;
     const objective = quest.objectives?.find((item) => item.id === objectiveId);
-    if (objective) objective.outcome = outcome;
+    if (!objective || objective.outcome === outcome) return;
+    objective.outcome = outcome;
     this._checkCompletable(quest);
   }
 
@@ -37,6 +41,14 @@ export class QuestManager {
       };
     });
     if (!availablePaths.some((path) => path.available)) return;
+    const stack = this.modeManager?.overlayStack;
+    const existing = Array.isArray(stack) ? stack.find(
+      (panel) => panel.name === 'questCompletion' && panel.context?.questId === quest.id,
+    ) : null;
+    if (existing) {
+      existing.context.paths = availablePaths;
+      return;
+    }
     this.modeManager?.pushOverlay?.('questCompletion', {
       questId: quest.id,
       title: quest.title ?? quest.templateId,

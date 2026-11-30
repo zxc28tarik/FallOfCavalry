@@ -110,10 +110,10 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 104 | Tüccar ve kervan zekâsı | 13 | IN_PROGRESS | [104](stages/104-caravan-trade-ui-integrity.md) |
 | 105 | Siyasi ve diplomatik zekâ | 14 | BLOCKED | [105](stages/105-diplomatic-ai-scope.md) |
 | 106 | Karşılaşmalar | 17 | IN_PROGRESS | [106](stages/106-encounter-overlay-integrity.md) |
-| 107 | Görev sistemi | 17 | PLANNED | — |
-| 108 | Görev türleri | 15 | PLANNED | — |
-| 109 | Sözleşmeler | 12 | PLANNED | — |
-| 110 | Diyalog sistemi | 14 | PLANNED | — |
+| 107 | Görev sistemi | 17 | IN_PROGRESS | [107](stages/107-quest-record-integrity.md) |
+| 108 | Görev türleri | 15 | IN_PROGRESS | [108](stages/108-quest-template-integrity.md) |
+| 109 | Sözleşmeler | 12 | BLOCKED | [109](stages/109-contract-scope.md) |
+| 110 | Diyalog sistemi | 14 | BLOCKED | [110](stages/110-dialogue-scope.md) |
 | 111 | Dünya olayları | 13 | PLANNED | — |
 | 112 | Oyuncunun yükselişi | 18 | PLANNED | — |
 | 113 | Kampanya devamlılığı ve son oyun | 16 | PLANNED | — |
@@ -209,3 +209,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 102 kampanya simülasyonu yapılandırma bütünlüğü IN_PROGRESS; 99–101 BLOCKED. 50 teknik DONE, 38 BLOCKED, 14 IN_PROGRESS, 34 henüz ele alınmadı. Exact CI açık; yeni AI karar davranışı yok.
 
 - 30 Kasım: 104/106 ortak ticaret paneli yaşam döngüsü IN_PROGRESS; 103/105 BLOCKED. 50 teknik DONE, 40 BLOCKED, 16 IN_PROGRESS, 30 henüz ele alınmadı. Exact CI açık; yeni AI karar davranışı yok.
+
+- 30 Kasım: 107 görev kaydı ve 108 şablon aktarımı IN_PROGRESS; 109/110 BLOCKED. 50 teknik DONE, 42 BLOCKED, 18 IN_PROGRESS, 26 henüz ele alınmadı. Exact CI açık; yeni görev türü veya diyalog içeriği yok.
