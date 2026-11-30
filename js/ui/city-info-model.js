@@ -12,3 +12,10 @@ const SETTLEMENT_LABELS = new Map([
 export function getSettlementTypeLabel(type) {
   return SETTLEMENT_LABELS.get(String(type ?? '').trim().toLowerCase()) ?? 'Tür bilinmiyor';
 }
+
+
+// Population and garrison are independently generated records. Their overlap is unspecified.
+export function getCityPopulationInfo(settlement) {
+  const count = value => Number.isSafeInteger(value) && value >= 0 ? value : null;
+  return { population: count(settlement?.population), garrison: count(settlement?.garrison) };
+}

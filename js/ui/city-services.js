@@ -1,5 +1,5 @@
 import * as CONST from '../constants.js';
-import { formatCityNumber, getSettlementTypeLabel } from './city-info-model.js';
+import { formatCityNumber, getSettlementTypeLabel, getCityPopulationInfo } from './city-info-model.js';
 import { getRecordedBuildingServices, getInfrastructureStatusRows } from './city-service-info.js';
 import { getCitySceneDef } from '../data/city-scene-defs.js';
 import { resolveCityHotspotRect } from '../systems/city-layout-validation.js';
@@ -70,6 +70,7 @@ export default class CityServicesUI {
     this.currentRecruitPool = [];
     this.currentMarket = null;
     this.currentContracts = [];
+    this.managementFeedback = '';
     this.currentView = { type: 'overview', serviceId: null, parcelId: null, buildingId: null };
   }
 
@@ -94,6 +95,7 @@ export default class CityServicesUI {
       const btn = event.target?.closest?.('button[data-action]');
       if (!btn) return;
       const action = btn.dataset.action;
+      this.managementFeedback = '';
       const id = btn.dataset.id;
       const qtyEl = this.getPanelBodyEl().querySelector?.(`[data-qty-for="${id}"]`);
       const qty = Math.max(1, Math.floor(Number(qtyEl?.value || 1)));
@@ -140,6 +142,7 @@ export default class CityServicesUI {
           playerFactionId: this.party?.factionId || CONST.FACTION.ID.PLAYER,
           availableGold: Number(this.party?.gold ?? 0),
         });
+        this.managementFeedback = result.message || (result.ok ? 'İşlem tamamlandı.' : 'İşlem yapılamadı.');
         if (result.ok) {
           this.party.gold = Math.max(0, Number(this.party?.gold ?? 0) - Number(result.cost ?? 0));
           this.onConstruct?.(result);
@@ -157,6 +160,7 @@ export default class CityServicesUI {
 
   show(settlement, { recruitPool, market, contracts } = {}) {
     this.currentSettlement = settlement || null;
+    this.managementFeedback = '';
     this.currentRecruitPool = Array.isArray(recruitPool) ? recruitPool : [];
     this.currentMarket = market || null;
     this.currentContracts = Array.isArray(contracts) ? contracts : [];
@@ -166,6 +170,7 @@ export default class CityServicesUI {
   }
 
   hide() {
+    this.managementFeedback = '';
     this.dom.cityRoot?.classList.add('hidden');
     this.currentView = { type: 'overview', serviceId: null, parcelId: null, buildingId: null };
   }
@@ -179,6 +184,7 @@ export default class CityServicesUI {
   }
 
   openParcel(parcelId) {
+    this.managementFeedback = '';
     const cityState = ensureSettlementCityState(this.currentSettlement);
     const parcel = cityState?.parcels?.find((entry) => entry.id === parcelId);
     if (!parcel) return;
@@ -209,6 +215,7 @@ export default class CityServicesUI {
     const cityState = ensureSettlementCityState(settlement) || {};
     const factionCtx = typeof this.getFactionContext === 'function' ? this.getFactionContext(settlement) : null;
     const debug = Boolean(this.state?.devMode);
+    const populationInfo = getCityPopulationInfo(settlement);
 
     if (this.dom.cityTitle) this.dom.cityTitle.textContent = settlement.name || 'Sehir';
     if (this.dom.citySubtitle) {
@@ -228,7 +235,7 @@ export default class CityServicesUI {
         <div class="city-scene-summary__line"><span>Sehir Rolu</span><strong>${escapeHtml(cityState.roleLabel || '-')}</strong></div>
         <div class="city-scene-summary__line"><span>Dolu Alan</span><strong>${occupied}/${areaCount}</strong></div>
         <div class="city-scene-summary__line"><span>Aktif Servis</span><strong>${Object.values(cityState.services || {}).filter((service) => service.available).length}</strong></div>
-        <div class="city-scene-summary__line"><span>Nüfus</span><strong>${formatCityNumber(settlement.population)}</strong></div>
+        <div class="city-scene-summary__line"><span>Kayıtlı nüfus</span><strong>${formatCityNumber(populationInfo.population)}</strong></div>
         ${debug ? `<div class="city-scene-summary__line"><span>Art Uyarisi</span><strong>${cityState.validation?.warningCount || 0}</strong></div>` : ''}
       `;
     }
@@ -342,7 +349,10 @@ export default class CityServicesUI {
   setPanelChrome(title, meta = '', body = '') {
     if (this.dom.cityPanelTitle) this.dom.cityPanelTitle.textContent = title;
     if (this.dom.cityPanelMeta) this.dom.cityPanelMeta.innerHTML = meta;
-    this.getPanelBodyEl().innerHTML = body;
+    const target = this.getPanelBodyEl();
+    if (target) target.innerHTML = (this.managementFeedback
+      ? `<div role="status" class="city-overview-row"><span>${escapeHtml(this.managementFeedback)}</span></div>`
+      : '') + body;
   }
 
   renderOverview() {
@@ -364,10 +374,14 @@ export default class CityServicesUI {
             <div class="city-overview-card__sub">${availableServices.map((service) => escapeHtml(service.label)).join(', ') || 'Yok'}</div>
           </div>
           <div class="city-overview-card">
-            <div class="city-overview-card__label">Gelistirilebilir Alan</div>
-            <div class="city-overview-card__value">${buildable}</div>
+            <div class="city-overview-card__label">Geliştirilebilir alan</div>
+            <div class="city-overview-card__value">${ownership ? buildable : '—'}</div>
             <div class="city-overview-card__sub">${ownership ? 'Alanlara yeni bina eklenebilir.' : 'Sadece kendi sehrinde gelisim yapabilirsin.'}</div>
           </div>
+        </div>
+        <div class="city-overview-section">
+          <div class="city-overview-section__title">Yönetim yetkisi</div>
+          <div class="text-sm opacity-80">${ownership ? 'Bu şehirde mevcut bina geliştirme yetkin var.' : 'Bina geliştirme yetkin yok.'}</div>
         </div>
         <div class="city-overview-section">
           <div class="city-overview-section__title">Servis Kilitleri</div>
@@ -804,17 +818,18 @@ export default class CityServicesUI {
 
   renderTaxPanel() {
     const settlement = this.currentSettlement || {};
+    const populationInfo = getCityPopulationInfo(settlement);
     this.setPanelChrome(
       'Defterhane-i Amire',
       '<div class="city-panel-meta-line">Servis: Vergi ve Idare</div>',
       `
         <div class="city-overview-section">
           <div class="city-overview-row"><span>Vergi oranı</span><strong>${formatCityNumber(settlement.taxRate, { percent: true })}</strong></div>
-          <div class="city-overview-row"><span>Nufus</span><strong>${formatCityNumber(settlement.population)}</strong></div>
-          <div class="city-overview-row"><span>Garnizon</span><strong>${formatCityNumber(settlement.garrison)}</strong></div>
+          <div class="city-overview-row"><span>Kayıtlı nüfus</span><strong>${formatCityNumber(populationInfo.population)}</strong></div>
+          <div class="city-overview-row"><span>Kayıtlı garnizon</span><strong>${formatCityNumber(populationInfo.garrison)}</strong></div>
         </div>
         <div class="text-sm opacity-80">
-          Bu panel ilk fazda salt bilgi ekranidir. Vergi-idare servisi artik Defterhane-i Amire ve ilgili ticaret yapilari uzerinden acilir.
+          Nüfus ve garnizon ayrı kayıtlardır. Sivil nüfus, meslek ve mahalle dağılımları hesaplanmış değildir. Bu ekran salt bilgi sunar.
         </div>
       `,
     );

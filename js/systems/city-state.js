@@ -695,9 +695,10 @@ export function listBuildOptionsForParcel(settlement, parcelId) {
 }
 
 export function canPlayerManageSettlement(settlement, playerFactionId = CONST.FACTION.ID.PLAYER) {
-  if (!settlement) return false;
-  const ownerId = getCurrentOwnerFactionId(settlement);
-  return String(ownerId) === String(playerFactionId);
+  if (!settlement || typeof playerFactionId !== 'string' || !playerFactionId.trim()) return false;
+  // Authorization must use recorded ownership, never the historical-art fallback.
+  const ownerId = settlement.ownerFactionId || settlement.owner;
+  return typeof ownerId === 'string' && ownerId.trim() !== '' && ownerId === playerFactionId;
 }
 
 function recalcParcelStateAfterConstruction(parcel) {
@@ -710,11 +711,11 @@ export function constructBuildingOnParcel(settlement, parcelId, buildingId, {
   playerFactionId = CONST.FACTION.ID.PLAYER,
   availableGold = 0,
 } = {}) {
+  if (!canPlayerManageSettlement(settlement, playerFactionId)) {
+    return { ok: false, message: 'Bu şehir için yönetim yetkin yok.' };
+  }
   const cityState = ensureSettlementCityState(settlement);
   if (!cityState) return { ok: false, message: 'Sehir verisi olusturulamadi.' };
-  if (!canPlayerManageSettlement(settlement, playerFactionId)) {
-    return { ok: false, message: 'Bu sehir sana ait degil.' };
-  }
 
   const parcel = cityState.parcels.find((entry) => entry.id === parcelId);
   if (!parcel) return { ok: false, message: 'Alan bulunamadi.' };
