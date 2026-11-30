@@ -4,6 +4,7 @@
  */
 
 import * as CONST from '../constants.js';
+import { getRecordedSettlementOwner } from '../systems/settlement-ownership.js';
 import { buyTruce, canBuyTruce, improveRelations, declareWar } from '../systems/diplomacy.js';
 import { createInitialFactionState, getRelation, getStance, setRelation } from '../systems/factions.js';
 import { createInitialWarState, ensureWar, markPeace, updateCrisisFlag, findWar } from '../systems/faction-wars.js';
@@ -93,7 +94,7 @@ export class DiplomacyManager {
 
   getCityFactionContext(settlement) {
     const g = this.game;
-    const ownerFactionId = settlement?.ownerFactionId || null;
+    const ownerFactionId = getRecordedSettlementOwner(settlement);
     if (!ownerFactionId || !this.state?.factions) return null;
     const dipCfg = g.tuningManager.getEffectiveTuning().DIPLOMACY_RELATIONS || CONST.DIPLOMACY_RELATIONS;
     const relation = getRelation(this.state.factions, CONST.FACTION.ID.PLAYER, ownerFactionId);

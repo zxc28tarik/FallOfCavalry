@@ -26,10 +26,10 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 20 | Bina tasarımı | 24 | DONE | [20](stages/20-building-design.md) |
 | 21 | Şehirdeki işlevsel yapılar | 22 | DONE | [21](stages/21-city-functional-buildings.md) |
 | 22 | Şehir altyapısı | 10 | DONE | [22](stages/22-city-infrastructure.md) |
-| 23 | Şehir nüfusu | 16 | IN_PROGRESS | [23](stages/23-city-population.md) |
-| 24 | Şehir yönetimi | 20 | IN_PROGRESS | [24](stages/24-city-management.md) |
-| 25 | Mülkler ve mülkiyet | 15 | PLANNED | — |
-| 26 | Mal sistemi | 20 | PLANNED | — |
+| 23 | Şehir nüfusu | 16 | DONE | [23](stages/23-city-population.md) |
+| 24 | Şehir yönetimi | 20 | DONE | [24](stages/24-city-management.md) |
+| 25 | Mülkler ve mülkiyet | 15 | IN_PROGRESS | [25](stages/25-property-ownership.md) |
+| 26 | Mal sistemi | 20 | IN_PROGRESS | [26](stages/26-goods.md) |
 | 27 | Üretim sistemi | 23 | PLANNED | — |
 | 28 | Stok ve depolama | 15 | PLANNED | — |
 | 29 | Arz, talep ve fiyatlandırma | 16 | PLANNED | — |
@@ -165,3 +165,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 19/20 exact 401b42bddd2cfc46ef5e3bd1659d1725b04c5fb3 Web/Chromium PASS; mevcut teknik kapsam DONE. 21/22 IN_PROGRESS. Final bina çizimi, gerçek hizmet ve altyapı simülasyonu açık.
 
 - 30 Kasım: 21/22 exact fc4201eeac2a28e413bfccd2dd874f4b554336fb Web + Chromium PASS, mevcut teknik kapsam DONE. 23/24 IN_PROGRESS, demografi ve idari organik simülasyon açık.
+
+- 30 Kasım: 23/24 exact 0028bbc11d1225f790df8524bdb53e8e803e74f6 Web/Chromium PASS, mevcut teknik kapsam DONE. 25/26 IN_PROGRESS; gerçek estate ve tam ekonomi simülasyonu açık.

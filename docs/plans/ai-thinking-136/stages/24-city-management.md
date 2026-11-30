@@ -29,3 +29,6 @@
 
 ## 24A
 3eaa11f037b6300402a53b07f73e1df7dad1fee6: canPlayerManageSettlement kayıtlı current owner string ile açık eşleşme, tarihsel fallback yetki vermiyor. constructBuildingOnParcel authorization state oluşturmadan önce; mevcut ücret ve inşa koşulları korunur. Overview yetkisiz oyuncuya geliştirilebilir alan sayısı — ve yetki durumu; click sonucu role=status geri bildirim, alan değiştirme/şehir açma-kapama reset. Unit geçerli/eksik/çelişkili sahiplik ve rejected construction no mutation; browser overview permission metni. Gerçek başarılı/reddedilen inşa DOM akışı ve kayıt işlemi ayrı açık, bu tur atomik finans değişikliği yok. getCurrentOwnerFactionId art/display fallback diğer kullanım yerlerinde korunur. Eski GDD memur/adalet/rapor/organik ilişkileri tasarım olarak korunur, sahte metrik veya kişi oluşturulmadı.
+
+## İkinci geçiş / kabul
+Exact 0028bbc11d1225f790df8524bdb53e8e803e74f6: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46390780748) ve [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46390780591) completed/success. Reflection ve 01–16 tekrar: mevcut kayıt sunumu, yetki ve reddedilen state mutation kapsamı testle kabul; gerçek demografi, makamlar, doğal inşa akışı ve organik şehir metrikleri açık. DONE yalnız mevcut teknik kapsam.

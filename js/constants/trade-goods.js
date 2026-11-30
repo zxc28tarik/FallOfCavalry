@@ -55,5 +55,13 @@ export const TRADE_GOOD_ID_ALIASES = Object.freeze({
 
 export function normalizeTradeGoodId(itemId) {
   const raw = String(itemId || '').trim();
-  return TRADE_GOOD_ID_ALIASES[raw] || raw;
+  return Object.prototype.hasOwnProperty.call(TRADE_GOOD_ID_ALIASES, raw)
+    ? TRADE_GOOD_ID_ALIASES[raw] : raw;
+}
+
+
+// Unknown and inherited object keys are not tradeable catalogue identities.
+export function getTradeGoodDefinition(itemId) {
+  const id = normalizeTradeGoodId(itemId);
+  return Object.prototype.hasOwnProperty.call(TRADE_GOOD_BY_ID, id) ? TRADE_GOOD_BY_ID[id] : null;
 }

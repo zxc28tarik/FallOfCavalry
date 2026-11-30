@@ -52,3 +52,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 21/22](ai-thinking-136/stages/21-city-functional-buildings.md): gerçek servis kaynakları ve [altyapı kayıt durumu](ai-thinking-136/stages/22-city-infrastructure.md), organik etkiler ayrı açık.
 
 - [30 Kasım 2026 — CORE 23/24](ai-thinking-136/stages/23-city-population.md): nüfus kayıtları ve [şehir yönetim yetkisi](ai-thinking-136/stages/24-city-management.md); demografi ve yeni idari mekanikler ayrı.
+
+- [30 Kasım 2026 — CORE 25/26](ai-thinking-136/stages/25-property-ownership.md): şehir sahiplik kaydı ve [mal kimliği](ai-thinking-136/stages/26-goods.md); bağımsız mülk sistemi ve tam ekonomi açık.

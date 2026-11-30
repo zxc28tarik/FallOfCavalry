@@ -1,4 +1,5 @@
 import * as CONST from '../constants.js';
+import { getTradeGoodDefinition } from '../constants/trade-goods.js';
 import { getStance } from './factions.js';
 import { getWarTradeTariffMultiplier } from './events.js';
 
@@ -153,15 +154,19 @@ function getActiveOpportunity(settlement, itemId, options) {
 }
 
 export function buy(party, market, settlement, itemId, qty, options) {
+  if (!getTradeGoodDefinition(itemId)) return { ok: false, message: 'Tanımsız mal.' };
+  if (!Number.isSafeInteger(qty) || qty <= 0) return { ok: false, message: 'Geçersiz miktar.' };
+  if (!party || !market || !Number.isFinite(party.gold)) return { ok: false, message: 'İşlem verisi geçersiz.' };
   ensureInventory(party);
   normalizeMarket(market);
   const normalizedId = CONST.normalizeTradeGoodId?.(itemId) || itemId;
-  const count = Math.max(1, Math.floor(qty || 1));
+  const count = qty;
   const stock = Math.max(0, Math.floor(market?.stocks?.[normalizedId] ?? 0));
   if (stock <= 0) return { ok: false, message: 'Stok yok.' };
   const amount = Math.min(stock, count);
   const price = getPrice(settlement, market, normalizedId, 'buy', options);
   const total = price * amount;
+  if (!Number.isSafeInteger(total) || total <= 0) return { ok: false, message: 'İşlem değeri geçersiz.' };
   if ((party.gold || 0) < total) return { ok: false, message: 'Altın yetersiz.' };
 
   party.gold -= total;
@@ -183,10 +188,13 @@ export function buy(party, market, settlement, itemId, qty, options) {
 }
 
 export function sell(party, market, settlement, itemId, qty, options) {
+  if (!getTradeGoodDefinition(itemId)) return { ok: false, message: 'Tanımsız mal.' };
+  if (!Number.isSafeInteger(qty) || qty <= 0) return { ok: false, message: 'Geçersiz miktar.' };
+  if (!party || !market || !Number.isFinite(party.gold)) return { ok: false, message: 'İşlem verisi geçersiz.' };
   ensureInventory(party);
   normalizeMarket(market);
   const normalizedId = CONST.normalizeTradeGoodId?.(itemId) || itemId;
-  const count = Math.max(1, Math.floor(qty || 1));
+  const count = qty;
   const entry = party.inventory.items.find((it) => (CONST.normalizeTradeGoodId?.(it.id) || it.id) === normalizedId);
   const have = Math.max(0, Math.floor(entry?.qty ?? 0));
   if (have <= 0) return { ok: false, message: 'Envanterde yok.' };
@@ -194,6 +202,7 @@ export function sell(party, market, settlement, itemId, qty, options) {
   const amount = Math.min(have, count);
   const price = getPrice(settlement, market, normalizedId, 'sell', options);
   const total = price * amount;
+  if (!Number.isSafeInteger(total) || total <= 0) return { ok: false, message: 'İşlem değeri geçersiz.' };
   const item = (CONST.TRADE_ITEMS || []).find((it) => it.id === normalizedId);
   party.gold = Math.max(0, Math.floor((party.gold || 0) + total));
   entry.id = normalizedId;

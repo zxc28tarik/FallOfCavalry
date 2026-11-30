@@ -25,3 +25,6 @@
 
 ## 23A
 3eaa11f037b6300402a53b07f73e1df7dad1fee6: getCityPopulationInfo population/garrison ayrı safe nonnegative integer veya null. CityServicesUI header ve Defterhane mevcut kayıt etiketleri; sivil/meslek/mahalle ayrımı hesaplanmadığı açık. Görsel format, mevcut generator ve save schema korunur. Garrison > population fixture bağımsızlığı test eder; iki sayının gerçek ilişkisi hakkında karar verilmedi. Yeni demografi, kapasite, nüfus hareketi ve ekonomik katsayı yok. GDD'deki organik bağlantılar tasarım olarak korunur.
+
+## İkinci geçiş / kabul
+Exact 0028bbc11d1225f790df8524bdb53e8e803e74f6: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46390780748) ve [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46390780591) completed/success. Reflection ve 01–16 tekrar: mevcut kayıt sunumu, yetki ve reddedilen state mutation kapsamı testle kabul; gerçek demografi, makamlar, doğal inşa akışı ve organik şehir metrikleri açık. DONE yalnız mevcut teknik kapsam.

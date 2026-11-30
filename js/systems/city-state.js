@@ -12,6 +12,7 @@ import {
 } from '../data/city-building-catalog.js';
 import { getCitySceneDef, getDefaultCitySceneIdForFaction } from '../data/city-scene-defs.js';
 import { collectCityLayoutIssues } from './city-layout-validation.js';
+import { getRecordedSettlementOwner } from './settlement-ownership.js';
 
 export const CITY_PARCEL_STATE = Object.freeze({
   EMPTY: 'empty',
@@ -113,7 +114,7 @@ function getHistoricalFactionId(settlement) {
 }
 
 function getCurrentOwnerFactionId(settlement) {
-  return String(settlement?.ownerFactionId || settlement?.owner || CONST.FACTION.ID.OTTOMAN);
+  return getRecordedSettlementOwner(settlement);
 }
 
 function hashString(input) {
@@ -697,8 +698,7 @@ export function listBuildOptionsForParcel(settlement, parcelId) {
 export function canPlayerManageSettlement(settlement, playerFactionId = CONST.FACTION.ID.PLAYER) {
   if (!settlement || typeof playerFactionId !== 'string' || !playerFactionId.trim()) return false;
   // Authorization must use recorded ownership, never the historical-art fallback.
-  const ownerId = settlement.ownerFactionId || settlement.owner;
-  return typeof ownerId === 'string' && ownerId.trim() !== '' && ownerId === playerFactionId;
+  return getRecordedSettlementOwner(settlement) === playerFactionId;
 }
 
 function recalcParcelStateAfterConstruction(parcel) {
