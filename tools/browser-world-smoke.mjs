@@ -232,6 +232,18 @@ async function main() {
     await page.locator('#citySceneModal').waitFor({state:'hidden'});
     await page.waitForFunction(()=>window.game.state.mode==='map');
     stage('city-service-entry-navigation-exit',{entry:true,building:true,overview:true,diagnosticsHidden:true,exit:true});
+    // Invalid transfer must neither overwrite an existing slot nor close its dialog.
+    await page.evaluate(()=>{const g=window.game;g.saveManager.openSaveLoadPanel();g.saveManager.saveLoadCursor=2;g.saveManager.openSaveTransfer(g.saveManager.getSelectedSaveSlot());});
+    await page.locator('#saveTransferModal').waitFor({state:'visible'});
+    if (await page.locator('#saveTransferSlot').textContent()!=='manual2') throw new Error('Save transfer selected slot mismatch');
+    await page.locator('#saveTransferText').fill('invalid-json-fixture');
+    await page.locator('#btnImportSave').click();
+    if (!(await page.locator('#saveTransferModal').isVisible()) || !(await page.locator('#saveTransferStatus').textContent()).includes('aktarılamadı')) throw new Error('Invalid save transfer feedback missing');
+    if (await page.locator('#saveTransferText').inputValue()!=='invalid-json-fixture') throw new Error('Invalid save text was lost');
+    await page.keyboard.press('Escape');
+    await page.locator('#saveTransferModal').waitFor({state:'hidden'});
+    await page.evaluate(()=>window.game.saveManager.closeSaveLoadPanel());
+    stage('save-transfer-invalid-input',{slot:'manual2',failureVisible:true,textPreserved:true,escape:true});
     report.map = await page.evaluate(() => {
       const g = window.game, map = g?.worldManager?.state?.mapData || g?.state?.mapData;
       const canvas = document.getElementById('gameCanvas');

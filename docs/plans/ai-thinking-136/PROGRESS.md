@@ -10,8 +10,8 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 04 | Genel arayüz sistemi | 28 | DONE | [04](stages/04-shared-ui.md) |
 | 05 | Dünya haritası HUD'u | 23 | DONE | [05](stages/05-world-hud.md) |
 | 06 | Savaş HUD'u | 22 | DONE | [06](stages/06-battle-hud.md) |
-| 07 | Şehir arayüzü | 22 | IN_PROGRESS | [07](stages/07-city-ui-preaudit.md) |
-| 08 | Diğer oyun ekranları | 23 | PLANNED | — |
+| 07 | Şehir arayüzü | 22 | DONE | [07](stages/07-city-ui-preaudit.md) |
+| 08 | Diğer oyun ekranları | 23 | IN_PROGRESS | [08](stages/08-other-screens.md) |
 | 09 | Kontroller ve etkileşim | 19 | PLANNED | — |
 | 10 | Kamera sistemi | 15 | PLANNED | — |
 | 11 | Dünya haritasının yapısı | 20 | PLANNED | — |
