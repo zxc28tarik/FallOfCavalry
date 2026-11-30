@@ -194,17 +194,19 @@ export class UIManager {
       }
     });
     if (btnTransfer) btnTransfer.addEventListener('click', () => {
-      document.getElementById('saveTransferModal')?.classList.remove('hidden');
+      g.saveManager.openSaveTransfer(g.saveManager.getSelectedSaveSlot());
     });
     if (btnExport) btnExport.addEventListener('click', () => {
-      g.saveManager.exportSelectedSaveToTextarea('manual1');
+      g.saveManager.exportSelectedSaveToTextarea(g.saveManager.saveTransferSlot);
     });
     if (btnImport) btnImport.addEventListener('click', () => {
-      g.saveManager.importTextareaToSlotAndLoad('manual1');
-      document.getElementById('saveTransferModal')?.classList.add('hidden');
+      if (g.saveManager.importTextareaToSlotAndLoad(g.saveManager.saveTransferSlot)) {
+        g.saveManager.closeSaveTransfer();
+        g.saveManager.closeSaveLoadPanel();
+      }
     });
     if (btnCloseTransfer) btnCloseTransfer.addEventListener('click', () => {
-      document.getElementById('saveTransferModal')?.classList.add('hidden');
+      g.saveManager.closeSaveTransfer();
     });
 
     if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
@@ -398,6 +400,7 @@ export class UIManager {
       onSetWatch: (level) => {
         campSystem.setWatch(this.state, level);
       },
+      getInfo: () => this.getCampDisplayInfo(),
     });
 
     this.campUI.bind({
@@ -533,7 +536,7 @@ export class UIManager {
   }
 
   isInformationOverlayOpen() {
-    return Boolean(this.settingsUI?.visible || this.codexUI?.visible || this.helpOverlayVisible || this.isWorldMapVisible());
+    return Boolean(this.settingsUI?.visible || this.codexUI?.visible || this.helpOverlayVisible || this.isWorldMapVisible() || this.game?.saveManager?.isSaveTransferOpen?.());
   }
 
   toggleHelpOverlay(force = null) {
@@ -584,6 +587,12 @@ export class UIManager {
 
   // ─── Phase 11C: Camp & accounting UI ─────────────────────────────────────────
 
+  getCampDisplayInfo() {
+    const { weight, cap } = this.game.economyManager.getLogisticsSpeedMult();
+    const mult = CONST.CAMP.WATCH_MULT[this.state?.camp?.watch || 'med'] ?? 1;
+    return { weight, capacity: cap, raidChance: `${Math.round(CONST.CAMP.RAID_BASE_CHANCE * mult * 100)}%` };
+  }
+
   toggleCampMode() {
     const g = this.game;
     campSystem.ensureCampState(this.state);
@@ -591,10 +600,7 @@ export class UIManager {
     if (active) g.uiManager.maybeShowTutorialHint({ nearSettlement: false, nearPoi: false, inCamp: true, inBattleDeploy: false, inBattleFight: false, inEncounter: false });
     if (active) {
       g.worldManager.cancelPlayerDestination();
-      const { weight, cap } = g.economyManager.getLogisticsSpeedMult();
-      const mult = CONST.CAMP.WATCH_MULT[this.state?.camp?.watch || 'med'] ?? 1;
-      const raidChance = `${Math.round(CONST.CAMP.RAID_BASE_CHANCE * mult * 100)}%`;
-      this.campUI?.show?.({ weight, capacity: cap, raidChance });
+      this.campUI?.show?.(this.getCampDisplayInfo());
       g.gameFlowManager.setLastEventLog('Kamp kuruldu.');
     } else {
       this.campUI?.hide?.();

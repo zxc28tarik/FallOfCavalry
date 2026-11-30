@@ -338,6 +338,13 @@ export class GameInputManager {
 
     this.keyboardHandler = (e) => {
       if (!e || typeof e.key !== 'string') return;
+      if (g.saveManager?.isSaveTransferOpen?.()) {
+        if (e.key === 'Escape') {
+          e.preventDefault?.();
+          g.saveManager.closeSaveTransfer();
+        }
+        return;
+      }
       if (g.uiManager.settingsUI?.visible) {
         if (e.key === 'Escape') {
           e.preventDefault?.();
@@ -524,25 +531,17 @@ export class GameInputManager {
         }
         if (e.key === 'l' || e.key === 'L') {
           e.preventDefault?.();
-          g.saveManager.loadFromSlot(slot);
-          g.saveManager.closeSaveLoadPanel();
+          if (g.saveManager.loadFromSlot(slot)) g.saveManager.closeSaveLoadPanel();
           return;
         }
         if (e.key === 'e' || e.key === 'E') {
           e.preventDefault?.();
-          g.saveManager.exportSelectedSaveToTextarea(slot);
-          g.state.uiPanel = g.saveManager.buildSaveLoadPanelData();
-          g.worldManager.updateTransientUIState();
+          if (g.saveManager.openSaveTransfer(slot)) g.saveManager.exportSelectedSaveToTextarea(slot);
           return;
         }
         if (e.key === 'i' || e.key === 'I') {
           e.preventDefault?.();
-          const loaded = g.saveManager.importTextareaToSlotAndLoad(slot);
-          if (loaded) g.saveManager.closeSaveLoadPanel();
-          else {
-            g.state.uiPanel = g.saveManager.buildSaveLoadPanelData();
-            g.worldManager.updateTransientUIState();
-          }
+          g.saveManager.openSaveTransfer(slot);
           return;
         }
 

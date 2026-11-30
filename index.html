@@ -618,17 +618,18 @@
         </div>
 
         <!-- Save Transfer Modal -->
-        <div id="saveTransferModal" class="modal-wrap hidden">
+        <div id="saveTransferModal" class="modal-wrap hidden" role="dialog" aria-modal="true" aria-labelledby="saveTransferTitle">
             <div class="modal-card max-w-2xl">
                 <div class="flex items-start justify-between gap-4">
                     <div>
-                        <div class="royal-font text-2xl font-extrabold">Save Transfer</div>
-                        <div class="text-sm opacity-85 mt-1">Kayıt dışa aktar / içe aktar</div>
+                        <div id="saveTransferTitle" class="royal-font text-2xl font-extrabold">Kayıt aktarımı</div>
+                        <div class="text-sm opacity-85 mt-1">Seçili kayıt: <strong id="saveTransferSlot">manual1</strong></div>
                     </div>
                     <button id="btnCloseSaveTransfer" class="action-btn btn-dark">Kapat</button>
                 </div>
 
-                <textarea id="saveTransferText" class="textarea-dark mt-4 w-full" rows="10" placeholder="Save JSON burada..."></textarea>
+                <textarea id="saveTransferText" class="textarea-dark mt-4 w-full" rows="10" aria-label="Kayıt metni" placeholder="Kayıt metnini buraya yapıştırın."></textarea>
+                <div id="saveTransferStatus" role="status" class="text-sm mt-2"></div>
 
                 <div class="mt-3 flex flex-wrap gap-2">
                     <button id="btnExportSave" class="action-btn btn-gold">Dışa Aktar</button>

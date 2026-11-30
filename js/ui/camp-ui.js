@@ -1,8 +1,10 @@
 export default class CampUI {
-  constructor({ state, onClose, onSetWatch }) {
+  constructor({ state, onClose, onSetWatch, getInfo }) {
     this.state = state;
     this.onClose = onClose;
     this.onSetWatch = onSetWatch;
+    this.getInfo = getInfo;
+    this.info = {};
     this.bound = false;
     this.dom = {};
   }
@@ -22,6 +24,7 @@ export default class CampUI {
   }
 
   show(info = {}) {
+    this.info = {};
     this.refresh(info);
     this.dom.root?.classList.remove('hidden');
   }
@@ -31,15 +34,19 @@ export default class CampUI {
   }
 
   refresh(info = {}) {
+    this.info = { ...this.info, ...info, ...(this.getInfo?.() || {}) };
     const watch = this.state?.camp?.watch || 'med';
-    const food = Number(this.state?.supplies?.food ?? 0).toFixed(1);
+    const watchLabel = { low: 'Düşük', med: 'Orta', high: 'Yüksek' }[watch] || '—';
+    const food = Number.isFinite(this.state?.supplies?.food) ? this.state.supplies.food.toFixed(1) : '—';
+    const number = value => Number.isFinite(value) ? String(value) : '—';
     if (this.dom.status) {
-      this.dom.status.textContent = `Food: ${food} | Carry: ${info.weight ?? 0}/${info.capacity ?? 0} | Raid: ${info.raidChance ?? '0%'} | Watch: ${watch}`;
+      this.dom.status.textContent = `Erzak: ${food} | Yük: ${number(this.info.weight)}/${number(this.info.capacity)} | Baskın olasılığı: ${this.info.raidChance ?? '—'} | Nöbet: ${watchLabel}`;
     }
 
     if (this.dom.root) {
       this.dom.root.querySelectorAll('[data-watch-level]').forEach((el) => {
         const active = el.dataset.watchLevel === watch;
+        el.setAttribute?.('aria-pressed', String(active));
         el.classList.toggle('btn-gold', active);
         el.classList.toggle('btn-dark', !active);
       });

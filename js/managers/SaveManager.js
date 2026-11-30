@@ -66,6 +66,7 @@ export class SaveManager {
     this.saveSystem = null;
     this.saveLoadRows = ['autosave', 'manual1', 'manual2'];
     this.saveLoadCursor = 0;
+    this.saveTransferSlot = 'manual1';
     this.saveLoadPreviousMode = 'map';
     this.autosaveIntervalMs = 60000;
     this.autosaveTimerId = null;
@@ -89,20 +90,20 @@ export class SaveManager {
     const rosterSize = (this.game?.playerParty?.roster || []).length;
     const rows = this.saveLoadRows.map((slot, idx) => {
       const mark = idx === this.saveLoadCursor ? '>' : ' ';
-      const has = this.saveSystem?.hasSlot?.(slot) ? 'saved' : 'empty';
+      const has = this.saveSystem?.hasSlot?.(slot) ? 'kayıt var' : 'boş';
       return `${mark} ${slot} (${has})`;
     }).join('\n');
     return {
-      title: 'Save / Load',
-      body: `Day ${day}  Gold ${gold}  Roster ${rosterSize}
+      title: 'Kayıt / Yükleme',
+      body: `Mevcut sefer: Gün ${day}  Altın ${gold}  Asker ${rosterSize}
 
 ${rows}
 
-Up/Down select slot
-S save  L load
-E export to textarea  I import from textarea
-Esc close`,
-      footer: 'Slots: autosave / manual1 / manual2',
+Yukarı/Aşağı: kayıt seç
+S: kaydet  L: yükle
+E: dışa aktar  I: içe aktar
+Esc: kapat`,
+      footer: 'Kayıtlar: autosave / manual1 / manual2',
     };
   }
 
@@ -203,9 +204,43 @@ Esc close`,
     return true;
   }
 
+  isSaveTransferOpen() {
+    const root = typeof document !== 'undefined' ? document.getElementById('saveTransferModal') : null;
+    return Boolean(root && !root.classList.contains('hidden'));
+  }
+
+  setSaveTransferMessage(message) {
+    const el = typeof document !== 'undefined' ? document.getElementById('saveTransferStatus') : null;
+    if (el) el.textContent = message;
+  }
+
+  openSaveTransfer(slot = this.getSelectedSaveSlot()) {
+    const root = typeof document !== 'undefined' ? document.getElementById('saveTransferModal') : null;
+    if (!root || !this.saveLoadRows.includes(slot)) return false;
+    this.saveTransferSlot = slot;
+    const label = document.getElementById('saveTransferSlot');
+    if (label) label.textContent = slot;
+    this.setSaveTransferMessage('');
+    const text = this.game?.dom?.saveTransferText;
+    if (text) text.value = '';
+    root.classList.remove('hidden');
+    this.game?.input?.reset?.();
+    text?.focus?.();
+    return true;
+  }
+
+  closeSaveTransfer() {
+    if (!this.isSaveTransferOpen()) return false;
+    this.game?.dom?.saveTransferText?.blur?.();
+    document.getElementById('saveTransferModal').classList.add('hidden');
+    this.game?.canvas?.focus?.({ preventScroll: true });
+    return true;
+  }
+
   exportSelectedSaveToTextarea(slot) {
     const json = this.saveSystem?.exportSlot?.(slot);
     if (!json) {
+      this.setSaveTransferMessage('Bu kayıt dışa aktarılamadı.');
       this.game?.setLastEventLog?.('Export failed');
       return false;
     }
@@ -214,6 +249,7 @@ Esc close`,
       this.game.dom.saveTransferText.focus?.();
       this.game.dom.saveTransferText.select?.();
     }
+    this.setSaveTransferMessage('Kayıt metni hazır. Kopyalayabilirsiniz.');
     this.game?.setLastEventLog?.(`Exported ${slot}`);
     return true;
   }
@@ -221,15 +257,19 @@ Esc close`,
   importTextareaToSlotAndLoad(slot) {
     const text = this.game?.dom?.saveTransferText?.value;
     if (!text || typeof text !== 'string') {
+      this.setSaveTransferMessage('Önce kayıt metnini girin.');
       this.game?.setLastEventLog?.('Import text is empty');
       return false;
     }
     const imported = this.saveSystem?.importToSlot?.(slot, text);
     if (!imported?.ok) {
+      this.setSaveTransferMessage('Kayıt içe aktarılamadı. Metni veya kayıt biçimini kontrol edin.');
       this.game?.setLastEventLog?.(`Import failed: ${imported?.reason || 'invalid json'}`);
       return false;
     }
-    return this.loadFromSlot(slot);
+    const loaded = this.loadFromSlot(slot);
+    if (!loaded) this.setSaveTransferMessage('Kayıt aktarıldı ancak yüklenemedi.');
+    return loaded;
   }
 
   // ── Phase 4C: Core serialization ──────────────────────────────────
