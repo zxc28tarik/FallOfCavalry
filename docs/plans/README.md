@@ -90,3 +90,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 87–90](ai-thinking-136/stages/87-character-appearance-scope.md): [görsel havuz](ai-thinking-136/stages/88-visual-pool-integrity.md), [at modeli kapsamı](ai-thinking-136/stages/89-horse-model-scope.md), [sivil model kapsamı](ai-thinking-136/stages/90-civilian-model-scope.md). İlk tur teknik veri kontrolü; yeni sanat yok.
 
 - [30 Kasım 2026 — CORE 91–94](ai-thinking-136/stages/91-environment-prop-scope.md): [görünürlük indeksi](ai-thinking-136/stages/92-anchor-query-integrity.md), [frame sözleşmesi](ai-thinking-136/stages/93-animation-frame-contract.md), [insan animasyonu kapsamı](ai-thinking-136/stages/94-human-animation-scope.md). İlk tur teknik kontroller; yeni sanat yok.
+
+- [30 Kasım 2026 — CORE 95–98](ai-thinking-136/stages/95-animation-lifecycle-integrity.md): [at animasyonu](ai-thinking-136/stages/96-horse-animation-scope.md), [binici animasyonu](ai-thinking-136/stages/97-mounted-animation-scope.md), [çevre animasyonu](ai-thinking-136/stages/98-environment-animation-scope.md). İlk tur yaşam döngüsü kontrolleri; sanat kapıları korunur.

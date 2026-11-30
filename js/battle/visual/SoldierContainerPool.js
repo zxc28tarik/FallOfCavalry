@@ -40,6 +40,8 @@ export class SoldierContainerPool {
    * @param {string}  [opts.atlasKey='']   Tüm container'larca paylaşılan atlas anahtarı.
    */
   constructor(scene, { capacity = 350, atlasKey = '' } = {}) {
+    if (!Number.isSafeInteger(capacity) || capacity < 0) throw new RangeError('Invalid container pool capacity');
+    this._destroyed = false;
     this._scene    = scene;
     this._capacity = capacity;
     this._atlasKey = atlasKey;
@@ -69,6 +71,18 @@ export class SoldierContainerPool {
    * @returns {SoldierContainer|null}
    */
   acquire({ atlasKey, visualEquipment = {}, x = 0, y = 0, masterState = {} } = {}) {
+    if (this._destroyed || !Number.isFinite(x) || !Number.isFinite(y)) return null;
+    if (!visualEquipment || typeof visualEquipment !== 'object' || Array.isArray(visualEquipment)) return null;
+    if (!masterState || typeof masterState !== 'object' || Array.isArray(masterState)) return null;
+    const state = {
+      action: masterState.action ?? 'idle',
+      direction: masterState.direction ?? 'south',
+      frameIndex: masterState.frameIndex ?? 0,
+    };
+    if (typeof state.action !== 'string' || !state.action.trim() ||
+        typeof state.direction !== 'string' || !state.direction.trim() ||
+        !Number.isFinite(state.frameIndex) || state.frameIndex < 0 ||
+        !Number.isSafeInteger(Math.floor(state.frameIndex))) return null;
     let sc;
 
     if (this._available.length > 0) {
@@ -89,7 +103,8 @@ export class SoldierContainerPool {
 
     // Acquire: yapılandır + görünür + aktif yap
     sc.setEquipment(visualEquipment);
-    sc.setMasterState(masterState);
+    sc.setMasterState(state);
+    sc.setScale(1);
     sc.setPosition(x, y);
     sc.setVisible(true);
     sc.container.setActive(true);
@@ -141,6 +156,8 @@ export class SoldierContainerPool {
    * Pool artık kullanılamaz.
    */
   destroy() {
+    if (this._destroyed) return;
+    this._destroyed = true;
     for (const sc of this._all) {
       sc.destroy();
     }

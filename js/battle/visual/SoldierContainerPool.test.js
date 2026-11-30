@@ -291,3 +291,35 @@ describe('SoldierContainerPool — destroy', () => {
   });
 
 });
+
+describe('container lifecycle integrity', () => {
+  it('resets omitted animation state and scale on reuse', () => {
+    const pool = new SoldierContainerPool(makeScene(), { capacity: 1, atlasKey: 'atlas' });
+    const first = pool.acquire({ masterState: { action: 'walk', direction: 'north', frameIndex: 3 } });
+    first.setScale(2);
+    pool.release(first);
+    const next = pool.acquire({ visualEquipment: { body: true } });
+    expect(next).toBe(first);
+    expect(next.masterState).toEqual({ action: 'idle', direction: 'south', frameIndex: 0 });
+    expect(next.container._scale).toBe(1);
+  });
+  it('rejects malformed inputs without consuming a slot', () => {
+    const pool = new SoldierContainerPool(makeScene(), { capacity: 1 });
+    for (const options of [{ x: NaN }, { y: Infinity }, { visualEquipment: null }, { masterState: null }, { masterState: { frameIndex: -1 } }]) {
+      expect(pool.acquire(options)).toBeNull();
+    }
+    expect(pool.getStats()).toEqual({ capacity: 1, inUse: 0, available: 0, created: 0 });
+  });
+  it('rejects invalid capacity and cannot allocate after destroy', () => {
+    const scene = makeScene();
+    for (const capacity of [-1, Infinity, 1.5, '1']) {
+      expect(() => new SoldierContainerPool(scene, { capacity })).toThrow(RangeError);
+    }
+    const pool = new SoldierContainerPool(scene, { capacity: 1 });
+    pool.acquire();
+    pool.destroy();
+    pool.destroy();
+    expect(pool.acquire()).toBeNull();
+    expect(pool.getStats().created).toBe(0);
+  });
+});
