@@ -1287,3 +1287,6 @@ body{
 .battle-live-hud .battle-command-bar{position:relative;left:auto;bottom:auto;transform:none;z-index:auto;pointer-events:auto;display:flex;flex-wrap:wrap;gap:5px;max-width:100%;background:rgba(20,21,19,.96);border:1px solid var(--ui-border);border-radius:6px;padding:6px}
 .battle-live-hud .battle-command-bar .action-btn{font:inherit;min-height:32px;padding:5px 9px;box-shadow:none;border-radius:4px;text-shadow:none}
 @media(max-width:650px){.battle-live-hud{left:6px;right:6px;top:6px}.battle-live-summary,.battle-live-detail{gap:8px;padding:6px 8px}.battle-live-detail dl{gap:8px}}
+
+/* CORE 08C: transfer is a child dialog above the existing save panel (z55). */
+#saveTransferModal{z-index:60}

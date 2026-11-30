@@ -33,6 +33,8 @@ export class GameInputManager {
     this.partyContextMenuHandler = null;
     this.partyPointerMoveHandler = null;
     this.partyPointerUpHandler = null;
+    this.partyPointerLeaveHandler = null;
+    this.partyPointerBlurHandler = null;
     this.keyboardHandler = null;
   }
 
@@ -199,11 +201,21 @@ export class GameInputManager {
     return true;
   }
 
+  cancelPointerTracking() {
+    this.rightPointerTracking = false;
+    this.rightPointerMoved = false;
+  }
+
+  isPointerUiBlocked() {
+    return this.game?.mode === 'paused' || this.game?.mode === 'menu' || this.game?.uiManager?.isInformationOverlayOpen?.() === true;
+  }
+
   setupPartyInputHandlers() {
     const g = this.game;
     if (!g?.canvas || this.partyPointerHandler || this.partyContextMenuHandler || this.partyPointerMoveHandler || this.partyPointerUpHandler) return;
 
     this.partyPointerHandler = (event) => {
+      if (this.isPointerUiBlocked()) { this.cancelPointerTracking(); return; }
       if (g.state?.mode === 'battle') {
         if (event?.button !== 0) return;
         const rect = g.canvas.getBoundingClientRect();
@@ -263,6 +275,7 @@ export class GameInputManager {
     };
 
     this.partyPointerMoveHandler = (event) => {
+      if (this.isPointerUiBlocked()) { this.cancelPointerTracking(); return; }
       if (g.state?.mode === 'battle') {
         return;
       }
@@ -282,6 +295,7 @@ export class GameInputManager {
     };
 
     this.partyPointerUpHandler = (event) => {
+      if (this.isPointerUiBlocked()) { this.cancelPointerTracking(); return; }
       if (g.state?.mode === 'battle') return;
 
       if (event?.button !== 2 || !this.rightPointerTracking || !g.playerParty || g.mode === 'menu' || g.state?.mode !== 'map') return;
@@ -311,6 +325,10 @@ export class GameInputManager {
       event?.preventDefault?.();
     };
 
+    this.partyPointerLeaveHandler = () => this.cancelPointerTracking();
+    this.partyPointerBlurHandler = () => this.cancelPointerTracking();
+    g.canvas.addEventListener('mouseleave', this.partyPointerLeaveHandler);
+    globalThis.window?.addEventListener?.('blur', this.partyPointerBlurHandler);
     g.canvas.addEventListener('mousedown', this.partyPointerHandler, { passive: false });
     g.canvas.addEventListener('mousemove', this.partyPointerMoveHandler, { passive: false });
     g.canvas.addEventListener('mouseup', this.partyPointerUpHandler, { passive: false });
@@ -319,14 +337,9 @@ export class GameInputManager {
     if (g.canvas && !this._wheelBound) {
       this._wheelBound = true;
       g.canvas.addEventListener('wheel', (e) => {
-        if (g.state?.mode !== 'map') return;
+        if (g.state?.mode !== 'map' || this.isPointerUiBlocked() || !Number.isFinite(e.deltaY) || e.deltaY === 0) return;
         e.preventDefault();
-        const cam = g.worldManager.getCameraSafe();
-        const minZoom = Math.max(0.01, Number(CONST.WORLD?.MIN_ZOOM ?? CONST.WORLD?.CAMERA_MIN_ZOOM) || 0.42);
-        const maxZoom = Math.max(minZoom, Number(CONST.WORLD?.CAMERA_MAX_ZOOM) || 2.5);
-        const factor = e.deltaY < 0 ? 1.1 : 0.9;
-        cam.zoom = Math.max(minZoom, Math.min(maxZoom, cam.zoom * factor));
-        g.worldManager.clampCameraToWorld();
+        g.worldManager.zoomMapCamera(e.deltaY < 0 ? 1.1 : 0.9);
       }, { passive: false });
     }
   }

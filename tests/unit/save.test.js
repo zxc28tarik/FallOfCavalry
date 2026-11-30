@@ -73,10 +73,10 @@ describe('SaveManager - Phase 4A', () => {
   it('buildSaveLoadPanelData returns correct structure', () => {
     const sm = createSM();
     const data = sm.buildSaveLoadPanelData();
-    expect(data.title).toBe('Save / Load');
-    expect(data.body).toContain('Day 5');
-    expect(data.body).toContain('Gold 100');
-    expect(data.body).toContain('Roster 2');
+    expect(data.title).toBe('Kayıt / Yükleme');
+    expect(data.body).toContain('Gün 5');
+    expect(data.body).toContain('Altın 100');
+    expect(data.body).toContain('Asker 2');
     expect(data.footer).toContain('autosave');
   });
 

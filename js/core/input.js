@@ -137,6 +137,7 @@ export class InputManager {
   }
 
   handleMouseDown(e) {
+    if (this.isUiInputBlocked?.()) return;
     if (e?.button === 0) {
       this.mouse.leftButton = true;
       this.mouse.leftClick = true;
@@ -165,6 +166,7 @@ export class InputManager {
   }
 
   handleWheel(e) {
+    if (this.isUiInputBlocked?.()) return;
     e?.preventDefault?.();
     this.wheelDelta = e?.deltaY ?? 0;
   }
@@ -208,6 +210,7 @@ export class InputManager {
   // ========================================================================
 
   handleTouchStart(e) {
+    if (this.isUiInputBlocked?.()) return;
     e?.preventDefault?.();
 
     const rect = this.getCanvasRect();
@@ -230,6 +233,7 @@ export class InputManager {
   }
 
   handleTouchMove(e) {
+    if (this.isUiInputBlocked?.()) return;
     e?.preventDefault?.();
 
     const rect = this.getCanvasRect();
@@ -309,28 +313,28 @@ export class InputManager {
    * Left click this frame?
    */
   isLeftClick() {
-    return this.mouse.leftClick;
+    return !this.isUiInputBlocked?.() && this.mouse.leftClick;
   }
 
   /**
    * Right click this frame?
    */
   isRightClick() {
-    return this.mouse.rightClick;
+    return !this.isUiInputBlocked?.() && this.mouse.rightClick;
   }
 
   /**
    * Mouse button held?
    */
   isLeftButton() {
-    return this.mouse.leftButton;
+    return !this.isUiInputBlocked?.() && this.mouse.leftButton;
   }
 
   /**
    * Wheel delta al ve sıfırla
    */
   getWheelDelta() {
-    const delta = this.wheelDelta;
+    const delta = this.isUiInputBlocked?.() ? 0 : this.wheelDelta;
     this.wheelDelta = 0;
     return delta;
   }

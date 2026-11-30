@@ -39,6 +39,7 @@ export class WorldSimManager {
   getMapCameraPanInput() {
     const input = this.game?.input;
     const canvas = this.game?.canvas;
+    if (this.game?.uiManager?.isInformationOverlayOpen?.() || this.game?.mode === 'paused') return { x: 0, y: 0, magnitude: 0 };
     const allowKeyboard = !this.hasTypingFocus();
     let moveX = 0;
     let moveY = 0;
@@ -93,6 +94,11 @@ export class WorldSimManager {
     const camera = this.world?.getCameraSafe?.();
     if (!camera || !Number.isFinite(dt) || dt <= 0) return false;
 
+    if (this.game?.uiManager?.isInformationOverlayOpen?.() || this.game?.mode === 'paused') {
+      this.cameraPanVelocity.x = 0;
+      this.cameraPanVelocity.y = 0;
+      return false;
+    }
     const panInput = this.getMapCameraPanInput();
     const hasInput = panInput.magnitude > 0.001;
     const shiftBoost = this.game?.input?.isKeyDown?.('shift') ? 1.7 : 1.0;

@@ -519,6 +519,24 @@ export class WorldManager {
     return camera;
   }
 
+  zoomMapCamera(factor) {
+    const camera = this.getCameraSafe();
+    const canvas = this.game?.canvas;
+    if (!canvas || !Number.isFinite(canvas.width) || !Number.isFinite(canvas.height) || !Number.isFinite(factor) || factor <= 0) return false;
+    const minZoom = Math.max(0.01, Number(CONST.WORLD?.MIN_ZOOM ?? CONST.WORLD?.CAMERA_MIN_ZOOM) || 0.42);
+    const maxZoom = Math.max(minZoom, Number(CONST.WORLD?.CAMERA_MAX_ZOOM) || 2.5);
+    const next = Math.max(minZoom, Math.min(maxZoom, camera.zoom * factor));
+    if (next === camera.zoom) return false;
+    // Both map projections derive their anchor from the viewport center.
+    const cx = camera.x + canvas.width / (2 * camera.zoom);
+    const cy = camera.y + canvas.height / (2 * camera.zoom);
+    camera.zoom = next;
+    camera.x = cx - canvas.width / (2 * next);
+    camera.y = cy - canvas.height / (2 * next);
+    this.clampCameraToWorld();
+    return true;
+  }
+
   centerCameraOnParty() {
     if (!this.game?.playerParty || !this.game?.canvas) return false;
 

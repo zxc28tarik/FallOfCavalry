@@ -536,7 +536,7 @@ export class UIManager {
   }
 
   isInformationOverlayOpen() {
-    return Boolean(this.settingsUI?.visible || this.codexUI?.visible || this.helpOverlayVisible || this.isWorldMapVisible() || this.game?.saveManager?.isSaveTransferOpen?.());
+    return Boolean(this.settingsUI?.visible || this.codexUI?.visible || this.helpOverlayVisible || this.isWorldMapVisible() || this.game?.saveManager?.isSaveTransferOpen?.() || this.state?.saveLoadOpen || this.state?.accounting);
   }
 
   toggleHelpOverlay(force = null) {

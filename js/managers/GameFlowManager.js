@@ -504,9 +504,11 @@ export class GameFlowManager {
       if (g.inputManager.partyPointerHandler) g.canvas.removeEventListener('mousedown', g.inputManager.partyPointerHandler);
       if (g.inputManager.partyPointerMoveHandler) g.canvas.removeEventListener('mousemove', g.inputManager.partyPointerMoveHandler);
       if (g.inputManager.partyPointerUpHandler) g.canvas.removeEventListener('mouseup', g.inputManager.partyPointerUpHandler);
+      if (g.inputManager.partyPointerLeaveHandler) g.canvas.removeEventListener('mouseleave', g.inputManager.partyPointerLeaveHandler);
       if (g.inputManager.partyContextMenuHandler) g.canvas.removeEventListener('contextmenu', g.inputManager.partyContextMenuHandler);
     }
 
+    if (g.inputManager.partyPointerBlurHandler) globalThis.window?.removeEventListener?.('blur', g.inputManager.partyPointerBlurHandler);
     const destroyables = [g.input, g.gameLoop, g.renderer, g.hudManager];
     destroyables.forEach((sys) => sys?.destroy?.());
 
@@ -515,6 +517,8 @@ export class GameFlowManager {
     g.inputManager.partyPointerHandler = null;
     g.inputManager.partyPointerMoveHandler = null;
     g.inputManager.partyPointerUpHandler = null;
+    g.inputManager.partyPointerLeaveHandler = null;
+    g.inputManager.partyPointerBlurHandler = null;
     g.inputManager.partyContextMenuHandler = null;
     g.inputManager.rightPointerTracking = false;
     g.inputManager.rightPointerMoved = false;
