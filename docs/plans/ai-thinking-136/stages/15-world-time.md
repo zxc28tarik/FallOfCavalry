@@ -25,3 +25,6 @@
 
 ## 15A
 881adf8d01096210fc29a1714f93197dfc3400d3: js/core/game-loop.js negatif/invalid frame elapsed no-op, cap korunur; gün geçişinde advanceDay önceki event'leri aynı sırada tetikler, kalan süre yeniden dayTimer'a yazılır, onDayTick mevcut. Tek gün/tick korunur (normal tick cap 0.05, hidden 0.25); büyük sentetik dt ile çok gün toplu işlem yeni mekanik değil. Unit test gerçek GameLoop API ve day boundary/pause/mode/invalid. Kayıt formatı, ekonomi, olaylar, 3D savaş motoru değiştirilmedi; timeSec görsel saat, takvim değil. Yeni CI beklenir.
+
+## 30 Kasım — ilk doğrulama
+Exact 2b7ed6947b593db216ad0b18c468a726569c35b3: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46387242811) PASS, [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46387242723) FAIL job 141740557157. start-preview matches, worldHud wait görünür, ardından #worldHudPause click timeout hidden. Yeni world-overview-knowledge aşamasına ulaşmadı. Kesin neden bilinmiyor; doğal rastlantısal geçiş olası fakat kanıt yok. 39656baa0c9fe5e8d631601f9f3cf88b05d24610 smoke catch'e mode/gameMode/encounter/day/hudHidden ve failure screenshot eklendi. Eski assertion, oyun davranışı ve yeni overview pixel testi değiştirilmedi, encounter kapatılmadı. Tekrar CI ile doğrula; 15/16 IN_PROGRESS.

@@ -20,8 +20,8 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 14 | Dünya üzerindeki varlıklar | 16 | DONE | [14](stages/14-world-entities.md) |
 | 15 | Zaman ve dünya simülasyonu | 16 | IN_PROGRESS | [15](stages/15-world-time.md) |
 | 16 | Dünya bilgisi ve keşif | 12 | IN_PROGRESS | [16](stages/16-world-knowledge.md) |
-| 17 | Yerleşim türleri | 12 | PLANNED | — |
-| 18 | Şehirlerin fiziksel tasarımı | 22 | PLANNED | — |
+| 17 | Yerleşim türleri | 12 | IN_PROGRESS | [17](stages/17-settlement-types.md) |
+| 18 | Şehirlerin fiziksel tasarımı | 22 | IN_PROGRESS | [18](stages/18-city-physical-design.md) |
 | 19 | Şehirlerin dokuz işlevsel alanı | 17 | PLANNED | — |
 | 20 | Bina tasarımı | 24 | PLANNED | — |
 | 21 | Şehirdeki işlevsel yapılar | 22 | PLANNED | — |
@@ -157,3 +157,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 11/12 exact 75a1ade5757e577c9fd58ace8cc2ccfbb646f22c Chromium PASS, full test FAIL 937 passed/1 failed/1 skipped (kamera sarsıntısı random assertion). 13+14 aynı pakette, test düzeltmesi dahil; 11–14 IN_PROGRESS. Final dünya/sanat onay kapıları değişmedi.
 
 - 30 Kasım: 11–14 exact 2952b49ee5b6fc8c4e02017ebf10dae315e2089f Web + Chromium PASS; mevcut teknik kapsam DONE. Nihai coğrafya/art ve aktif rota/kalıcı varlık sistemi açık. 15/16 IN_PROGRESS; yeni CI bekleniyor.
+
+- 30 Kasım: 15/16 exact 2b7ed6947b593db216ad0b18c468a726569c35b3 Web validation PASS, Chromium FAIL worldHudPause hidden before overview step. 17/18 code/validation IN_PROGRESS. Yeni browser test failure-runtime diagnostics, assertion korunur. 15–18 exact CI bekleniyor; final atlas/art açık.

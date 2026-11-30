@@ -44,3 +44,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 13 ve 14](ai-thinking-136/stages/13-roads-travel.md): mevcut seyahat API ve [dünya varlıkları](ai-thinking-136/stages/14-world-entities.md) teknik doğrulama; önceki dünya kararları korunur.
 
 - [30 Kasım 2026 — CORE 15 ve 16](ai-thinking-136/stages/15-world-time.md): mevcut gün sayacı ve [keşif bilgi sunumu](ai-thinking-136/stages/16-world-knowledge.md); yeni takvim/atlas yok.
+
+- [30 Kasım 2026 — CORE 17 ve 18](ai-thinking-136/stages/17-settlement-types.md): mevcut yerleşim türleri ve [şehir fiziksel şablonları](ai-thinking-136/stages/18-city-physical-design.md), onaylı alan tasarımı korunur.
