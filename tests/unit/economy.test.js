@@ -1424,8 +1424,9 @@ describe('EconomyManager - Phase 5C', () => {
     it('buildBattleResultPanelData returns default when battle result is missing', () => {
       const { em } = makeEM10B();
       const result = em.buildBattleResultPanelData();
-      expect(result.title).toBe('Battle Result');
-      expect(result.body).toBe('No battle result data');
+      expect(result.title).toBe('Savaş sonucu');
+      expect(result.body).toBe('Savaş sonucu henüz mevcut değil.');
+      expect(result.footer).toBe('Enter: Devam et');
     });
 
     it('buildEncounterPanelData lists type-specific options', () => {
