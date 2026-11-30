@@ -98,3 +98,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 103–106](ai-thinking-136/stages/103-city-ai-scope.md): [ticaret paneli](ai-thinking-136/stages/104-caravan-trade-ui-integrity.md), [diplomatik kapsam](ai-thinking-136/stages/105-diplomatic-ai-scope.md), [karşılaşma paneli](ai-thinking-136/stages/106-encounter-overlay-integrity.md). İlk tur ortak teknik UI kontrolü.
 
 - [30 Kasım 2026 — CORE 107–110](ai-thinking-136/stages/107-quest-record-integrity.md): [şablon aktarımı](ai-thinking-136/stages/108-quest-template-integrity.md), [sözleşme kapsamı](ai-thinking-136/stages/109-contract-scope.md), [diyalog kapsamı](ai-thinking-136/stages/110-dialogue-scope.md). İlk tur görev kayıt kontrolleri.
+
+- [30 Kasım 2026 — CORE 111–114](ai-thinking-136/stages/111-world-event-record-integrity.md): [oyuncu ilerleme kapsamı](ai-thinking-136/stages/112-player-progression-scope.md), [kampanya devamlılığı](ai-thinking-136/stages/113-campaign-continuity-scope.md), [sanat yönetimi](ai-thinking-136/stages/114-art-direction-scope.md). İlk tur olay kaydı kontrolleri.

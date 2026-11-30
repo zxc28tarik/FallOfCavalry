@@ -70,3 +70,35 @@ describe('events', () => {
     assert.equal(noWarState.activeEvents.length, 0, 'no wars should not spawn war events');
   });
 });
+
+describe('campaign event record integrity', () => {
+  it('ignores repeated IDs in active and historical records', () => {
+    const state = createInitialEventState();
+    const event = { id: 'same', type: EVENT_TYPES.WAR_TAX, startDay: 1, endDay: 2 };
+    addEvent(state, event, cfg);
+    addEvent(state, { ...event }, cfg);
+    assert.equal(state.activeEvents.length, 1);
+    getActiveEvents(state, 3);
+    addEvent(state, { ...event }, cfg);
+    assert.equal(state.activeEvents.length, 0);
+    assert.equal(state.history.length, 1);
+  });
+  it('rejects malformed records without displacing valid events', () => {
+    const state = createInitialEventState();
+    const event = { id: 'valid', type: EVENT_TYPES.WAR_TAX, startDay: 1, endDay: 2 };
+    addEvent(state, event, cfg);
+    for (const invalid of [{ ...event, id: '' }, { ...event, id: 'bad1', startDay: NaN },
+      { ...event, id: 'bad2', endDay: Infinity }, { ...event, id: 'bad3', endDay: 0 }]) {
+      addEvent(state, invalid, { ...cfg, MAX_ACTIVE_EVENTS: 1 });
+    }
+    assert.deepEqual(state.activeEvents, [event]);
+    assert.deepEqual(state.history, []);
+  });
+  it('preserves the configured cap for valid positive integer limits', () => {
+    const state = createInitialEventState();
+    addEvent(state, { id: 'a', startDay: 1, endDay: 5 }, { ...cfg, MAX_ACTIVE_EVENTS: 1 });
+    addEvent(state, { id: 'b', startDay: 1, endDay: 5 }, { ...cfg, MAX_ACTIVE_EVENTS: 1 });
+    assert.deepEqual(state.activeEvents.map(e => e.id), ['b']);
+    assert.deepEqual(state.history.map(e => e.id), ['a']);
+  });
+});

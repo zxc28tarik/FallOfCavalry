@@ -114,10 +114,10 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 108 | Görev türleri | 15 | IN_PROGRESS | [108](stages/108-quest-template-integrity.md) |
 | 109 | Sözleşmeler | 12 | BLOCKED | [109](stages/109-contract-scope.md) |
 | 110 | Diyalog sistemi | 14 | BLOCKED | [110](stages/110-dialogue-scope.md) |
-| 111 | Dünya olayları | 13 | PLANNED | — |
-| 112 | Oyuncunun yükselişi | 18 | PLANNED | — |
-| 113 | Kampanya devamlılığı ve son oyun | 16 | PLANNED | — |
-| 114 | Genel sanat yönetimi | 14 | PLANNED | — |
+| 111 | Dünya olayları | 13 | IN_PROGRESS | [111](stages/111-world-event-record-integrity.md) |
+| 112 | Oyuncunun yükselişi | 18 | BLOCKED | [112](stages/112-player-progression-scope.md) |
+| 113 | Kampanya devamlılığı ve son oyun | 16 | BLOCKED | [113](stages/113-campaign-continuity-scope.md) |
+| 114 | Genel sanat yönetimi | 14 | BLOCKED | [114](stages/114-art-direction-scope.md) |
 | 115 | Malzeme ve yüzeyler | 18 | PLANNED | — |
 | 116 | Işıklandırma | 16 | PLANNED | — |
 | 117 | Atmosfer ve hava | 15 | PLANNED | — |
@@ -211,3 +211,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 104/106 ortak ticaret paneli yaşam döngüsü IN_PROGRESS; 103/105 BLOCKED. 50 teknik DONE, 40 BLOCKED, 16 IN_PROGRESS, 30 henüz ele alınmadı. Exact CI açık; yeni AI karar davranışı yok.
 
 - 30 Kasım: 107 görev kaydı ve 108 şablon aktarımı IN_PROGRESS; 109/110 BLOCKED. 50 teknik DONE, 42 BLOCKED, 18 IN_PROGRESS, 26 henüz ele alınmadı. Exact CI açık; yeni görev türü veya diyalog içeriği yok.
+
+- 30 Kasım: 111 olay kaydı IN_PROGRESS; 112–114 BLOCKED. 50 teknik DONE, 45 BLOCKED, 19 IN_PROGRESS, 22 henüz ele alınmadı. Exact CI açık; yeni kampanya veya sanat içeriği yok.

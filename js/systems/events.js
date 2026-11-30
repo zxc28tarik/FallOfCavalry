@@ -76,8 +76,14 @@ export function getActiveEvents(eventState, currentDay) {
 
 export function addEvent(eventState, event, cfg = CONST.EVENTS) {
   const state = normalizeEventState(eventState);
-  if (!event || typeof event !== 'object') return;
-  const maxActive = Math.max(1, Number(cfg?.MAX_ACTIVE_EVENTS ?? CONST.EVENTS.MAX_ACTIVE_EVENTS));
+  if (!event || typeof event !== 'object' || typeof event.id !== 'string' || !event.id.trim()) return;
+  if (!Number.isFinite(event.startDay) || !Number.isFinite(event.endDay) || event.endDay < event.startDay) return;
+  if (state.activeEvents.some((entry) => entry?.id === event.id) ||
+      state.history.some((entry) => entry?.id === event.id)) return;
+  const configuredMax = Number(cfg?.MAX_ACTIVE_EVENTS ?? CONST.EVENTS.MAX_ACTIVE_EVENTS);
+  const maxActive = Number.isSafeInteger(configuredMax) && configuredMax > 0
+    ? configuredMax
+    : Math.max(1, CONST.EVENTS.MAX_ACTIVE_EVENTS);
   while (state.activeEvents.length >= maxActive) {
     const oldest = state.activeEvents.shift();
     if (oldest) state.history.push(oldest);
