@@ -4,7 +4,8 @@ const numeric = (v, digits = 0) => Number.isFinite(v) ? Number(v.toFixed(digits)
 export function getWorldHudModel(state, { tileSize = 32, dayLength = 0 } = {}) {
   const party = state?.playerParty;
   const roster = Array.isArray(party?.roster) ? party.roster : null;
-  const living = roster?.filter(unit => unit && unit.status !== 'dead' && (!Number.isFinite(unit.hp) || unit.hp > 0));
+  const living = roster?.filter(unit => unit && typeof unit === 'object' && !Array.isArray(unit) &&
+    unit.status !== 'dead' && (unit.hp == null || (Number.isFinite(unit.hp) && unit.hp > 0)));
   const tile = (x, y) => Number.isFinite(x) && Number.isFinite(y) && tileSize > 0
     ? `${Math.floor(x / tileSize)}, ${Math.floor(y / tileSize)}` : '—';
   const progress = Number.isFinite(state?.dayTimer) && dayLength > 0

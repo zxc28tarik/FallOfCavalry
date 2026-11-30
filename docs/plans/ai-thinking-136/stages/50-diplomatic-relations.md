@@ -27,3 +27,6 @@
 diplomacy.js ortak hedef doğrulama, mevcut işlem invalid delta reddi ve boolean sonuç; DiplomacyManager yalnız başarılı işlemde mevcut warState kaydını günceller, mevcut crisis flag yeniden hesaplanır; CityServicesUI sonuç gerçek callback dönüşüne bağlı, olmayan callback başarı sayılmaz. Mevcut ilişki değerleri ve mevcut işlem semantiği korunur. Test manager ve UI method fixture; doğal DOM işlemi ve legacy anlaşma/geçmiş açık.
 
 Rollback: ilgili dosya ve tests/unit/political-record-integrity.test.js değişikliği revert. Reflection exact CI sonrası.
+
+## İkinci geçiş / kabul
+Exact 99166dd1ddd155166a11535ca2dedfc50170ba7e: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46423721158), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46423721025) completed/success. Reflection ve 01–16 yeniden tarama: mevcut bölge tarihi/diplomasi işlem sonucu kontrolleri kabul. Gerçek yerel siyaset, topluluk, teklif/anlaşma sicili ve doğal işlem akışları açık. DONE yalnız mevcut teknik kapsam.

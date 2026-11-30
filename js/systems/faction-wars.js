@@ -1,5 +1,11 @@
 import * as CONST from '../constants.js';
 
+function validPair(aId, bId) {
+  return typeof aId === 'string' && typeof bId === 'string' &&
+    aId.trim().length > 0 && bId.trim().length > 0 &&
+    !aId.includes(':') && !bId.includes(':') && aId !== bId;
+}
+
 function normalizePair(aId, bId) {
   const a = String(aId || '');
   const b = String(bId || '');
@@ -17,13 +23,13 @@ export function createInitialWarState() {
 }
 
 export function findWar(state, aId, bId) {
-  if (!state || !Array.isArray(state.wars) || !aId || !bId || aId === bId) return null;
+  if (!state || !Array.isArray(state.wars) || !validPair(aId, bId)) return null;
   const [left, right] = normalizePair(aId, bId);
   return state.wars.find((war) => war?.aId === left && war?.bId === right) || null;
 }
 
 export function ensureWar(state, aId, bId, currentDay = 1) {
-  if (!state || !aId || !bId || aId === bId) return null;
+  if (!state || !validPair(aId, bId) || !Number.isSafeInteger(currentDay) || currentDay < 1) return null;
   if (!Array.isArray(state.wars)) state.wars = [];
   const [left, right] = normalizePair(aId, bId);
   let war = state.wars.find((w) => w?.aId === left && w?.bId === right) || null;
@@ -51,6 +57,9 @@ export function markPeace(state, aId, bId) {
 }
 
 export function addWarscore(state, aId, bId, delta, cfg = CONST.FACTION_WAR) {
+  if (!Number.isFinite(delta)) return;
+  const existing = findWar(state, aId, bId);
+  if (existing && !Number.isFinite(existing.warscore)) return;
   const war = ensureWar(state, aId, bId, 1);
   if (!war) return;
   war.warscore = clamp(Number(war.warscore ?? 0) + Number(delta ?? 0), -200, 200);
@@ -60,7 +69,7 @@ export function addWarscore(state, aId, bId, delta, cfg = CONST.FACTION_WAR) {
 export function updateCrisisFlag(state, factionsState, cfg = CONST.FACTION_WAR) {
   if (!state || !Array.isArray(state.wars)) return;
   const threshold = Number(cfg?.CRISIS_WAR_COUNT_THRESHOLD ?? 2);
-  const activeCount = state.wars.filter((war) => war?.active !== false).length;
+  const activeCount = state.wars.filter(war => war && validPair(war.aId, war.bId) && war.active !== false).length;
   state.crisisActive = activeCount >= threshold;
 }
 

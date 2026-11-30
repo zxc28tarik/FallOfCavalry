@@ -68,3 +68,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 43–46](ai-thinking-136/stages/43-player-organization.md): [görev yetkisi](ai-thinking-136/stages/44-assignment-authority.md), [devletler](ai-thinking-136/stages/45-states.md), [devlet yönetimi](ai-thinking-136/stages/46-state-governance.md). Mevcut faction/ödeme kontrolleri, organizasyon ve görev tasarım bağımlılıkları.
 
 - [30 Kasım 2026 — CORE 47–50](ai-thinking-136/stages/47-local-factions.md): [iç siyaset](ai-thinking-136/stages/48-internal-politics.md), [din ve mezhep](ai-thinking-136/stages/49-religion-denomination.md), [diplomatik ilişkiler](ai-thinking-136/stages/50-diplomatic-relations.md). Mevcut bölge tarihi/işlem sonucu düzeltmeleri; gerçek kişi ve topluluk sicili açık.
+
+- [30 Kasım 2026 — CORE 51–54](ai-thinking-136/stages/51-messengers-communication.md): [raporlar](ai-thinking-136/stages/52-reports-knowledge.md), [devletler arası savaş kayıtları](ai-thinking-136/stages/53-interstate-war-records.md), [ordu kayıtları](ai-thinking-136/stages/54-army-records.md). Haberleşme bağımlılığı ve mevcut teknik kayıt kontrolleri.

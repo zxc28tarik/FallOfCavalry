@@ -26,3 +26,6 @@
 region-state.js: geçersiz ters tarih aralığı reddedilir, aynı ID/region string-normalized güncellenir, gelecekteki modifier başlangıç gününe kadar etkin değildir ama kayıt korunur. Eski başlangıç günü eksik kayıtların mevcut davranışı korunur. Mevcut süre/katsayılar değişmedi. Bu gerçek iç siyaset motoru değildir; 47/44/38 açık.
 
 Rollback: ilgili dosya ve tests/unit/political-record-integrity.test.js değişikliği revert. Reflection exact CI sonrası.
+
+## İkinci geçiş / kabul
+Exact 99166dd1ddd155166a11535ca2dedfc50170ba7e: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46423721158), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46423721025) completed/success. Reflection ve 01–16 yeniden tarama: mevcut bölge tarihi/diplomasi işlem sonucu kontrolleri kabul. Gerçek yerel siyaset, topluluk, teklif/anlaşma sicili ve doğal işlem akışları açık. DONE yalnız mevcut teknik kapsam.
