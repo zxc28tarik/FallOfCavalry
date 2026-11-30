@@ -33,3 +33,6 @@
 
 ## 20A
 city-building-catalog listCityBuildingDefs ve listCityBuildingsForService mevcut derin alan kopyası helper'ını kullanır; kaynak array mutation önlenir, katalog değerleri değişmez. tests/unit/city-area-catalog.test.js beş sahnenin bina referans/slot uyumu, altyapı görünmezliği, kaynak array koruması ve 19 görsel doluluk kontrolü. Osmanlı manifest status template, boş baseImage; final G09/G02/G03 açık. Bu tur yeni geometri, cephe, sanat veya mekanik üretilmedi. 
+
+## İkinci geçiş / kabul
+Exact 401b42bddd2cfc46ef5e3bd1659d1725b04c5fb3: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46389436193) ve [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46389436043) completed/success. Reflection + 01–16 tekrar: mevcut görsel doluluk ve kaynak veri problemleri kapsamındaki küçük düzeltme ve test başarılı; önceki GDD korunur, yeni mekanik veya final art kabulü yok. DONE mevcut teknik kapsamla sınırlı; gerçek inşa sınırı, başlangıç dağılımı, kilitli dolu legacy kayıt ve görseller açık.

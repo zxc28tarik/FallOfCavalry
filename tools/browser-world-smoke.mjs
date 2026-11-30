@@ -227,6 +227,8 @@ async function main() {
     if (!(await cityPanel.textContent()).includes('Katalog: amaçlanan faydalar')) throw new Error('City building detail not rendered');
     await cityPanel.locator('[data-action="show-overview"]').click();
     if (await page.locator('#cityScenePanelTitle').textContent() !== 'Şehir bilgileri') throw new Error('City overview navigation failed');
+    const infrastructureText=await cityPanel.textContent();
+    if (!infrastructureText.includes('hizmet kalitesi ölçümü değildir') || !infrastructureText.includes('Kuyu') || !infrastructureText.includes('Sarnic')) throw new Error('City infrastructure records missing');
     await page.screenshot({path:imageDir+'/03-city-ui.png',fullPage:true});
     await page.locator('#btnCloseCityScene').click();
     await page.locator('#citySceneModal').waitFor({state:'hidden'});

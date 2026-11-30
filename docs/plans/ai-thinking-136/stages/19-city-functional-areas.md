@@ -26,3 +26,6 @@
 
 ## 19A
 city-state: inferFillFromAreaBuildings mevcut full görsel kapasitesini esas alır; mevcut inşa izinleri korunur. listBuildOptions locked guard, construct finite altın kontrolü; normalizeSavedParcel kilitli dolu alanı occupied yapabilen eski davranış ayrıca açık. UI mevcut yapı/tam görünüm sayısı ve şu anda eklenemeyen katalog yapıları; kilit sebepleri ayrıntısı açık. İstanbul beş başlangıç yapı listesi korunur. GDD'deki başlangıç Pazar/Han tek yapı ifadesi ile mevcut generator'ın doluluk bazlı starter+aday dağılımı arasında olası fark var; yeni şehir başlangıç dağılımı bu tur değiştirilmedi. 
+
+## İkinci geçiş / kabul
+Exact 401b42bddd2cfc46ef5e3bd1659d1725b04c5fb3: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46389436193) ve [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46389436043) completed/success. Reflection + 01–16 tekrar: mevcut görsel doluluk ve kaynak veri problemleri kapsamındaki küçük düzeltme ve test başarılı; önceki GDD korunur, yeni mekanik veya final art kabulü yok. DONE mevcut teknik kapsamla sınırlı; gerçek inşa sınırı, başlangıç dağılımı, kilitli dolu legacy kayıt ve görseller açık.

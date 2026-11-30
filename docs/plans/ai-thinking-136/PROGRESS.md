@@ -22,10 +22,10 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 16 | Dünya bilgisi ve keşif | 12 | DONE | [16](stages/16-world-knowledge.md) |
 | 17 | Yerleşim türleri | 12 | DONE | [17](stages/17-settlement-types.md) |
 | 18 | Şehirlerin fiziksel tasarımı | 22 | DONE | [18](stages/18-city-physical-design.md) |
-| 19 | Şehirlerin dokuz işlevsel alanı | 17 | IN_PROGRESS | [19](stages/19-city-functional-areas.md) |
-| 20 | Bina tasarımı | 24 | IN_PROGRESS | [20](stages/20-building-design.md) |
-| 21 | Şehirdeki işlevsel yapılar | 22 | PLANNED | — |
-| 22 | Şehir altyapısı | 10 | PLANNED | — |
+| 19 | Şehirlerin dokuz işlevsel alanı | 17 | DONE | [19](stages/19-city-functional-areas.md) |
+| 20 | Bina tasarımı | 24 | DONE | [20](stages/20-building-design.md) |
+| 21 | Şehirdeki işlevsel yapılar | 22 | IN_PROGRESS | [21](stages/21-city-functional-buildings.md) |
+| 22 | Şehir altyapısı | 10 | IN_PROGRESS | [22](stages/22-city-infrastructure.md) |
 | 23 | Şehir nüfusu | 16 | PLANNED | — |
 | 24 | Şehir yönetimi | 20 | PLANNED | — |
 | 25 | Mülkler ve mülkiyet | 15 | PLANNED | — |
@@ -161,3 +161,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 15/16 exact 2b7ed6947b593db216ad0b18c468a726569c35b3 Web validation PASS, Chromium FAIL worldHudPause hidden before overview step. 17/18 code/validation IN_PROGRESS. Yeni browser test failure-runtime diagnostics, assertion korunur. 15–18 exact CI bekleniyor; final atlas/art açık.
 
 - 30 Kasım: 15–18 exact 563a570baa3a8ccedf88570e538cf0d1fff7d083 Web/Chromium PASS, overview hidden 447541 pixels/leaked 0/visible 70. Mevcut teknik kapsam DONE, doğal HUD hatası tekrarlanmadı ama kök neden kesin değil. 19–20 IN_PROGRESS.
+
+- 30 Kasım: 19/20 exact 401b42bddd2cfc46ef5e3bd1659d1725b04c5fb3 Web/Chromium PASS; mevcut teknik kapsam DONE. 21/22 IN_PROGRESS. Final bina çizimi, gerçek hizmet ve altyapı simülasyonu açık.

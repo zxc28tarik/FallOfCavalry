@@ -1,5 +1,6 @@
 import * as CONST from '../constants.js';
 import { formatCityNumber, getSettlementTypeLabel } from './city-info-model.js';
+import { getRecordedBuildingServices, getInfrastructureStatusRows } from './city-service-info.js';
 import { getCitySceneDef } from '../data/city-scene-defs.js';
 import { resolveCityHotspotRect } from '../systems/city-layout-validation.js';
 import { getPlayerStanceToFaction, canBuyTruce } from '../systems/diplomacy.js';
@@ -347,6 +348,8 @@ export default class CityServicesUI {
   renderOverview() {
     const cityState = ensureSettlementCityState(this.currentSettlement);
     const availableServices = Object.values(cityState.services || {}).filter((service) => service.available);
+    const infrastructureRows = getInfrastructureStatusRows(cityState.infrastructure);
+    const infrastructureStatus = { recorded: 'Kayıtlı', 'not-recorded': 'Kurulum kaydı yok', unknown: 'Bilinmiyor' };
     const buildable = (cityState.parcels || []).filter((parcel) => !parcel.buildDisabled && listBuildOptionsForParcel(this.currentSettlement, parcel.id).length > 0).length;
     const ownership = canPlayerManageSettlement(this.currentSettlement, this.party?.factionId || CONST.FACTION.ID.PLAYER);
     this.setPanelChrome(
@@ -371,15 +374,18 @@ export default class CityServicesUI {
           ${Object.values(cityState.services || []).map((service) => `
             <div class="city-overview-row">
               <span>${escapeHtml(service.label)}</span>
-              <strong>${service.available ? 'Acilmis' : `Gerekli: ${escapeHtml(getCityServiceRequirementText(service.id))}`}</strong>
+              <strong>${service.available ? 'Açık · ' + escapeHtml((service.sourceBuildingIds || []).map(id => getCityBuildingDef(id)?.name || id).join(', ')) : `Gerekli: ${escapeHtml(getCityServiceRequirementText(service.id))}`}</strong>
             </div>
           `).join('')}
         </div>
         <div class="city-overview-section">
           <div class="city-overview-section__title">Sehir Kethudasi</div>
           <div class="text-sm opacity-80">
-            ${escapeHtml(cityState.infrastructure?.managerLabel || 'Sehir Kethudasi')} altyapi ve sehir hizmetlerini yonetir. Bu grup buyuk bina olarak cizilmez.
+            Şehir altyapısı ayrı yönetilir. Aşağıdaki durumlar mevcut kurulum kayıtlarını gösterir; hizmet kalitesi ölçümü değildir.
           </div>
+          ${infrastructureRows.map(row => `
+            <div class="city-overview-row"><span>${escapeHtml(row.name)}</span><strong>${infrastructureStatus[row.status]}</strong></div>
+          `).join('')}
         </div>
         <div class="city-overview-section">
           <div class="city-overview-section__title">Yapman gereken</div>
@@ -412,8 +418,7 @@ export default class CityServicesUI {
     const buildingRows = (parcel.buildingIds || []).map((buildingId) => {
       const def = getCityBuildingDef(buildingId);
       if (!def) return '';
-      const serviceButtons = (def.services || [])
-        .filter((serviceId) => canUseCityService(this.currentSettlement, serviceId))
+      const serviceButtons = getRecordedBuildingServices(cityState, parcel.id, buildingId)
         .map((serviceId) => `
           <button class="action-btn btn-gold text-xs" data-action="open-service" data-id="${serviceId}" data-parcel-id="${escapeHtml(parcel.id)}">
             ${escapeHtml(CITY_SERVICE_LABELS[serviceId] || serviceId)}
@@ -499,7 +504,7 @@ export default class CityServicesUI {
       return;
     }
 
-    const serviceButtons = (def.services || []).map((serviceId) => `
+    const serviceButtons = getRecordedBuildingServices(cityState, parcel.id, resolvedBuildingId).map((serviceId) => `
       <button class="action-btn btn-gold text-xs" data-action="open-service" data-id="${serviceId}" data-parcel-id="${escapeHtml(parcel.id)}">
         ${escapeHtml(CITY_SERVICE_LABELS[serviceId] || serviceId)}
       </button>
