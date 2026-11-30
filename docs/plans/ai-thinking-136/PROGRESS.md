@@ -24,10 +24,10 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 18 | Şehirlerin fiziksel tasarımı | 22 | DONE | [18](stages/18-city-physical-design.md) |
 | 19 | Şehirlerin dokuz işlevsel alanı | 17 | DONE | [19](stages/19-city-functional-areas.md) |
 | 20 | Bina tasarımı | 24 | DONE | [20](stages/20-building-design.md) |
-| 21 | Şehirdeki işlevsel yapılar | 22 | IN_PROGRESS | [21](stages/21-city-functional-buildings.md) |
-| 22 | Şehir altyapısı | 10 | IN_PROGRESS | [22](stages/22-city-infrastructure.md) |
-| 23 | Şehir nüfusu | 16 | PLANNED | — |
-| 24 | Şehir yönetimi | 20 | PLANNED | — |
+| 21 | Şehirdeki işlevsel yapılar | 22 | DONE | [21](stages/21-city-functional-buildings.md) |
+| 22 | Şehir altyapısı | 10 | DONE | [22](stages/22-city-infrastructure.md) |
+| 23 | Şehir nüfusu | 16 | IN_PROGRESS | [23](stages/23-city-population.md) |
+| 24 | Şehir yönetimi | 20 | IN_PROGRESS | [24](stages/24-city-management.md) |
 | 25 | Mülkler ve mülkiyet | 15 | PLANNED | — |
 | 26 | Mal sistemi | 20 | PLANNED | — |
 | 27 | Üretim sistemi | 23 | PLANNED | — |
@@ -163,3 +163,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 15–18 exact 563a570baa3a8ccedf88570e538cf0d1fff7d083 Web/Chromium PASS, overview hidden 447541 pixels/leaked 0/visible 70. Mevcut teknik kapsam DONE, doğal HUD hatası tekrarlanmadı ama kök neden kesin değil. 19–20 IN_PROGRESS.
 
 - 30 Kasım: 19/20 exact 401b42bddd2cfc46ef5e3bd1659d1725b04c5fb3 Web/Chromium PASS; mevcut teknik kapsam DONE. 21/22 IN_PROGRESS. Final bina çizimi, gerçek hizmet ve altyapı simülasyonu açık.
+
+- 30 Kasım: 21/22 exact fc4201eeac2a28e413bfccd2dd874f4b554336fb Web + Chromium PASS, mevcut teknik kapsam DONE. 23/24 IN_PROGRESS, demografi ve idari organik simülasyon açık.

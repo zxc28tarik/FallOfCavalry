@@ -31,3 +31,6 @@
 
 ## 21A
 js/ui/city-service-info.js getRecordedBuildingServices gerçek mevcut bina ve service.available/sourceParcelIds/sourceBuildingIds kontrolü. Area/detail düğmeleri aynı helper; genel görünüm açık servis kaynak isimleri. Mevcut CityManager işlemleri, ekonomi, katalog ve servis kilitleri değiştirilmedi. Kaynak kayıtlarının çift ilişkisi bağımsız listelerden türetilir, birebir source pair modeli değil; legacy hatalı kayıt ve kapsamlı gerçek hizmet işlemleri açık. Askerî/liman aktivasyonu yok. Unit ve Chromium bekleniyor.
+
+## İkinci geçiş / kabul
+Exact fc4201eeac2a28e413bfccd2dd874f4b554336fb: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46390044837) ve [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46390044767) completed/success. Reflection ve 01–16 tekrar: mevcut hizmet kaynağı/altyapı bilgi sunumu, korunmuş kaynak veri, gerçek test ve kapsam sınırları incelendi. Yeni organik simülasyon veya estetik onay gerektiren kapsam değişmedi; DONE yalnız mevcut teknik değerlendirme. Gerçek hizmet kalite/kapasitesi, yatırımlar ve ekonomik etkiler açık.

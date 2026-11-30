@@ -19,3 +19,6 @@
 
 ## 22A
 getInfrastructureStatusRows mevcut dokuz tanım ve installedBuildingIds üzerinden salt okunur durumlar. UI Şehir Kethüdası genel bakışında dokuz kayıt satırı, açık kalite ölçümü değildir notu. Bilinmeyen eski ID silinmez; ayrı gösterilmez. Normalized cityState eksik altyapıyı mevcut generator/clone ile doldurabildiğinden unknown tüm legacy kayıtlar için garanti değil; helper raw unknown ayrımı test edilir. Yeni inşa, maliyet, kapasite, su, sağlık, nüfus veya üretim simülasyonu yok. Mevcut save schema ve seed davranışı korunur. Unit roundtrip, gerçek şehir DOM kontrolü eklenir. Nihai G09-11 ve gerçek organik simülasyon açık.
+
+## İkinci geçiş / kabul
+Exact fc4201eeac2a28e413bfccd2dd874f4b554336fb: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46390044837) ve [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46390044767) completed/success. Reflection ve 01–16 tekrar: mevcut hizmet kaynağı/altyapı bilgi sunumu, korunmuş kaynak veri, gerçek test ve kapsam sınırları incelendi. Yeni organik simülasyon veya estetik onay gerektiren kapsam değişmedi; DONE yalnız mevcut teknik değerlendirme. Gerçek hizmet kalite/kapasitesi, yatırımlar ve ekonomik etkiler açık.

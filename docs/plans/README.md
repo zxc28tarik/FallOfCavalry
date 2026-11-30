@@ -50,3 +50,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 19/20](ai-thinking-136/stages/19-city-functional-areas.md): alan doluluk ve [bina katalog sözleşmesi](ai-thinking-136/stages/20-building-design.md), mevcut GDD ve final sanat kapıları korunur.
 
 - [30 Kasım 2026 — CORE 21/22](ai-thinking-136/stages/21-city-functional-buildings.md): gerçek servis kaynakları ve [altyapı kayıt durumu](ai-thinking-136/stages/22-city-infrastructure.md), organik etkiler ayrı açık.
+
+- [30 Kasım 2026 — CORE 23/24](ai-thinking-136/stages/23-city-population.md): nüfus kayıtları ve [şehir yönetim yetkisi](ai-thinking-136/stages/24-city-management.md); demografi ve yeni idari mekanikler ayrı.
