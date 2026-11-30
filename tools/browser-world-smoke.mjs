@@ -291,6 +291,35 @@ async function main() {
     if (!report.map.settlements) throw new Error('World has no settlements');
     if (!report.map.canvasWidth || !report.map.canvasHeight) throw new Error('Canvas has zero dimensions');
     if (report.map.bootErrorVisible) throw new Error('Boot error banner visible');
+    // Reference captures only: temporary procedural rendering, not final art acceptance.
+    const zoomState = await page.evaluate(() => {
+      const g=window.game,c=g.worldManager.getCameraSafe();
+      const saved={x:c.x,y:c.y,zoom:c.zoom,follow:g.followParty,over:g.input.mouse.over};
+      g.followParty=false;g.input.mouse.over=false;
+      return saved;
+    });
+    report.worldVisualReferences=[];
+    try {
+      for (const [label,factor] of [['near',1.25],['far',0.60]]) {
+        const zoom=await page.evaluate(f=>{
+          const g=window.game,w=g.worldManager,c=w.getCameraSafe();
+          w.zoomMapCamera(f);return c.zoom;
+        },factor);
+        if (!Number.isFinite(zoom)||zoom<=0) throw new Error('Invalid visual reference zoom');
+        await page.waitForTimeout(450);
+        const path=imageDir+'/world-'+label+'.png';
+        await page.screenshot({path,fullPage:true});
+        report.worldVisualReferences.push({label,zoom,path});
+      }
+      stage('temporary-world-visual-references',{captures:report.worldVisualReferences});
+    } finally {
+      await page.evaluate(saved=>{
+        const g=window.game,c=g.worldManager.getCameraSafe();
+        c.x=saved.x;c.y=saved.y;c.zoom=saved.zoom;
+        g.followParty=saved.follow;g.input.mouse.over=saved.over;
+        g.worldManager.clampCameraToWorld();
+      },zoomState);
+    }
     // CI runs in a disposable browser context: saving is safe and does not touch user files.
     const roundtrip = await page.evaluate(() => {
       const g = window.game;

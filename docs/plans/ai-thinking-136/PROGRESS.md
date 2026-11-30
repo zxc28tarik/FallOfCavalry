@@ -11,11 +11,11 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 05 | Dünya haritası HUD'u | 23 | DONE | [05](stages/05-world-hud.md) |
 | 06 | Savaş HUD'u | 22 | DONE | [06](stages/06-battle-hud.md) |
 | 07 | Şehir arayüzü | 22 | DONE | [07](stages/07-city-ui-preaudit.md) |
-| 08 | Diğer oyun ekranları | 23 | IN_PROGRESS | [08](stages/08-other-screens.md) |
-| 09 | Kontroller ve etkileşim | 19 | IN_PROGRESS | [09](stages/09-controls.md) |
-| 10 | Kamera sistemi | 15 | IN_PROGRESS | [10](stages/10-camera.md) |
-| 11 | Dünya haritasının yapısı | 20 | PLANNED | — |
-| 12 | Dünya haritasının görsel tasarımı | 23 | PLANNED | — |
+| 08 | Diğer oyun ekranları | 23 | DONE | [08](stages/08-other-screens.md) |
+| 09 | Kontroller ve etkileşim | 19 | DONE | [09](stages/09-controls.md) |
+| 10 | Kamera sistemi | 15 | DONE | [10](stages/10-camera.md) |
+| 11 | Dünya haritasının yapısı | 20 | IN_PROGRESS | [11](stages/11-world-structure.md) |
+| 12 | Dünya haritasının görsel tasarımı | 23 | IN_PROGRESS | [12](stages/12-world-visuals.md) |
 | 13 | Yollar ve ulaşım | 18 | PLANNED | — |
 | 14 | Dünya üzerindeki varlıklar | 16 | PLANNED | — |
 | 15 | Zaman ve dünya simülasyonu | 16 | PLANNED | — |
@@ -151,3 +151,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım devam: 06 doğru 3D IMP-15C geri yükleme exact SHA eb61a0fcdc3ac7c95817503a55978919d37c87f7 beş test PASS; DONE yalnız HUD değerlendirmesi, ertelenen ve IMP-15D ayrı açık. Eski Canvas HUD port edilmez; root UI çelişkisi açık. 07 IN_PROGRESS, gerçek kaynak eksikleri üzerine küçük kod değişikliği ve test.
 
 - 30 Kasım: kullanıcı isteğiyle 09+10 ve sonraki işler ikişerli paket; her sıra ve ayrı test kabulü korunur. 08 FAIL, 08C düzeltildi ama yeni test bekleniyor. 09/10 IN_PROGRESS, DONE değil.
+
+- 30 Kasım: 08/09/10 exact f0036dac54fc95168f165e93e542d7219d78e6eb Web validation + Chromium PASS; mevcut teknik kapsam DONE. 11/12 IN_PROGRESS, nihai D00/G02/G03 kararları açık; yeni atlas/asset üretilmez.

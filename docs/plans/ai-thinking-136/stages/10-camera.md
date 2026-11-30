@@ -25,3 +25,6 @@
 
 ## Uygulama 10A
 2a096208b456d47e83e331e3502a8930b2c437d4: WorldManager.zoomMapCamera mevcut factor/min/max/clamp, iç viewport merkezi korunur; InputManager wheel bu API, delta=0/invalid yok. WorldSimManager overlay/paused pan engeli ve hız sıfırlama; mevcut zoom/hız/Shift/ivme/sönümleme/followParty korunur. Unit tests/map-camera-zoom.test.js merkez/no-op/invalid; Chromium runtime API fixture center, overlay edge pan, pointer cancel. Gerçek kullanıcı fare tekerleği, sınır ve diğer renderer tam doğrulaması açık. 3D/Unity değiştirilmedi. 
+
+## İkinci geçiş / kabul 30 Kasım
+Exact f0036dac54fc95168f165e93e542d7219d78e6eb: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46382684733), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46382684686) completed/success. 524/524 unit; full 936 passed, 1 skipped. Reflection ve 01–16 tekrar: mevcut teknik amaç ve gerçek test korundu, yeni tasarım gerekmiyor; kaynak/girdi ve scope açık, mevcut callback ve 2D/3D ayrımı korunur, kullanıcı deneyimi ve bütün doğal akışlar ölçülmedi, gerçek testte doğrulanan davranışla sınırlı kabul. 08 kayıt aktarım invalid metin ve Esc, 09 pointer/camera izolasyonu, 10 merkez no-op kontrolü geçti. DONE yalnız mevcut teknik kapsam; doğal successful import ve full input/renderer/visual kabulü ayrı. 

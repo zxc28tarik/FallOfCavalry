@@ -10,6 +10,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import WorldGenerator from '../js/world/world-generator.js';
 import { TERRAIN, FLAGS } from '../js/world/map-data.js';
+import { BIOME } from '../js/constants/world.js';
 
 const REQUIRED_LAYERS = Object.freeze({
   terrain: Uint8Array,
@@ -19,6 +20,8 @@ const REQUIRED_LAYERS = Object.freeze({
   fog: Uint8Array,
 });
 const TERRAIN_NAMES = new Map(Object.entries(TERRAIN).map(([name, code]) => [code, name]));
+const BIOME_NAMES = new Map(Object.entries(BIOME).map(([name, code]) => [code, name]));
+const KNOWN_FLAGS = Object.values(FLAGS).reduce((mask, flag) => mask | flag, 0);
 
 function fnv32(layer) {
   let h = 2166136261;
@@ -39,12 +42,12 @@ export function auditWorldData(world) {
   const width = world?.width;
   const height = world?.height;
   const validDimensions = Number.isSafeInteger(width) && Number.isSafeInteger(height) && width > 0 && height > 0;
-  const count = validDimensions ? width * height : 0;
+  const count = validDimensions && Number.isSafeInteger(width * height) ? width * height : 0;
   const add = (list, code, detail) => {
     if (list.length < 30) list.push({ code, detail });
   };
 
-  if (!validDimensions || !Number.isSafeInteger(count)) {
+  if (!validDimensions || count === 0) {
     add(errors, 'INVALID_DIMENSIONS', { width, height });
   }
   const layers = {};
@@ -60,6 +63,39 @@ export function auditWorldData(world) {
   if (world?.politicalOwnerMap != null && (!(world.politicalOwnerMap instanceof Uint8Array) || world.politicalOwnerMap.length !== count)) {
     add(errors, 'INVALID_POLITICAL_OWNER_LAYER', { length: world.politicalOwnerMap?.length ?? null, expectedLength: count });
   }
+  const biomeValid = world?.biomes instanceof Uint8Array && world.biomes.length === count && count > 0;
+  const politicalValid = world?.politicalOwnerMap instanceof Uint8Array && world.politicalOwnerMap.length === count && count > 0;
+  const ownerIds = Array.isArray(world?.politicalOwnerIds) ? world.politicalOwnerIds : [];
+  const biomeTiles = {};
+  const fogTiles = { unexplored: 0, explored: 0, visible: 0 };
+  let unknownBiome = 0, unknownFlags = 0, unknownFog = 0, unknownPoliticalOwner = 0;
+  let minHeight = 65535, maxHeight = 0;
+  for (let i = 0; i < count && (layers.flags.valid || layers.fog.valid || layers.heightMap.valid || biomeValid || politicalValid); i++) {
+    if (layers.flags.valid && (world.flags[i] & ~KNOWN_FLAGS)) unknownFlags++;
+    if (layers.fog.valid) {
+      const v = world.fog[i];
+      if (v === 0) fogTiles.unexplored++;
+      else if (v === 1) fogTiles.explored++;
+      else if (v === 2) fogTiles.visible++;
+      else unknownFog++;
+    }
+    if (layers.heightMap.valid) {
+      minHeight = Math.min(minHeight, world.heightMap[i]);
+      maxHeight = Math.max(maxHeight, world.heightMap[i]);
+    }
+    if (biomeValid) {
+      const name = BIOME_NAMES.get(world.biomes[i]);
+      if (name) biomeTiles[name] = (biomeTiles[name] || 0) + 1;
+      else unknownBiome++;
+    }
+    if (politicalValid && world.politicalOwnerMap[i] !== 0 && !ownerIds[world.politicalOwnerMap[i]]) unknownPoliticalOwner++;
+  }
+  for (const [code, n] of [
+    ['UNKNOWN_BIOME_IDS', unknownBiome],
+    ['UNKNOWN_FLAG_BITS', unknownFlags],
+    ['UNKNOWN_FOG_LEVELS', unknownFog],
+    ['UNKNOWN_POLITICAL_OWNER_IDS', unknownPoliticalOwner],
+  ]) if (n) add(errors, code, { count: n });
   const geometry = {};
   const terrain = {};
   const flags = { roads: 0, rivers: 0, settlements: 0, forests: 0, mountains: 0 };
@@ -134,6 +170,8 @@ export function auditWorldData(world) {
   const crossings = Array.isArray(world?.crossings) ? world.crossings : [];
   const roadPoints = roads.flatMap((r) => Array.isArray(r?.path) ? r.path : []);
   const riverPoints = rivers.flatMap((r) => Array.isArray(r) ? r : []);
+  const malformedRivers = rivers.filter(r => !Array.isArray(r) || r.length < 2).length;
+  if (malformedRivers) add(errors, 'MALFORMED_RIVERS', { count: malformedRivers });
   geometry.roads = { segments: roads.length, ...scanPoints('road', roadPoints) };
   geometry.rivers = { segments: rivers.length, ...scanPoints('river', riverPoints) };
   geometry.crossings = scanPoints('crossing', crossings);
@@ -164,6 +202,10 @@ export function auditWorldData(world) {
     dimensions: { width: width ?? null, height: height ?? null, tiles: count },
     layers,
     terrainTiles: terrain,
+    biomeTiles: biomeValid ? biomeTiles : null,
+    fogTiles: layers.fog.valid ? fogTiles : null,
+    heightRangeNormalized: layers.heightMap.valid ? { min: minHeight / 65535, max: maxHeight / 65535 } : null,
+    invalidValues: { biome: unknownBiome, flags: unknownFlags, fog: unknownFog, politicalOwner: unknownPoliticalOwner },
     invalidTerrainTiles,
     flagTiles: flags,
     ownership: {
@@ -176,6 +218,10 @@ export function auditWorldData(world) {
     fingerprint: {
       terrain: layers.terrain.valid ? fnv32(world.terrain) : null,
       owner: layers.owner.valid ? fnv32(world.owner) : null,
+      heightMap: layers.heightMap.valid ? fnv32(world.heightMap) : null,
+      flags: layers.flags.valid ? fnv32(world.flags) : null,
+      fog: layers.fog.valid ? fnv32(world.fog) : null,
+      biomes: biomeValid ? fnv32(world.biomes) : null,
       politicalOwner: world?.politicalOwnerMap instanceof Uint8Array ? fnv32(world.politicalOwnerMap) : null,
       terrainCombined: layers.terrain.valid ? (h >>> 0).toString(16).padStart(8, '0') : null,
     },
@@ -201,7 +247,9 @@ export async function runAudit(argv = process.argv.slice(2)) {
     result: report.result, seed, tiles: report.dimensions.tiles,
     settlements: report.settlements.count, roads: report.geometry.roads.segments,
     rivers: report.geometry.rivers.segments, crossings: report.geometry.crossings.points,
-    errors: report.errors.length, warnings: report.warnings.length, output: path,
+    errors: report.errors.length, warnings: report.warnings.length,
+    issueCodes: [...report.errors, ...report.warnings].map(issue => issue.code),
+    invalidValues: report.invalidValues, output: path,
   }));
   if (argv.includes('--strict') && report.errors.length) process.exitCode = 1;
   return report;
