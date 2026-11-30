@@ -60,6 +60,8 @@ export class HUDManager {
     this.warnedKeys = new Set();
     this.transientHintTimer = null;
     this.transientHintRestore = null;
+    this.worldHudFields = new Map();
+    this.lastWorldHudRefresh = -Infinity;
 
     this.setupElements();
     this.setupListeners();
@@ -170,19 +172,24 @@ export class HUDManager {
 
   setWorldHudVisible(visible) {
     safeClass(this.elements.worldHud, visible ? 'remove' : 'add', 'hidden');
-    if (visible) this.updateWorldHud();
+    if (visible) this.updateWorldHud(true);
   }
 
-  updateWorldHud() {
-    if (!this.elements.worldHud || this.state?.mode !== 'map') return;
+  updateWorldHud(force = false) {
+    if (!this.elements.worldHud || this.state?.mode !== 'map' || this.elements.worldHud.classList.contains('hidden')) return;
+    const now = globalThis.performance?.now?.() ?? Date.now();
+    if (!force && now - this.lastWorldHudRefresh < 100) return;
+    this.lastWorldHudRefresh = now;
     const model = getWorldHudModel(this.state, { tileSize: WORLD.TILE_SIZE, dayLength: GAME.DAY_LENGTH_SEC });
     for (const [key, value] of Object.entries(model)) {
       if (key === 'progress') continue;
-      const el = this.elements.worldHud.querySelector('#worldHud' + key[0].toUpperCase() + key.slice(1));
+      if (!this.worldHudFields.has(key)) this.worldHudFields.set(key, this.elements.worldHud.querySelector('#worldHud' + key[0].toUpperCase() + key.slice(1)));
+      const el = this.worldHudFields.get(key);
       const next = String(value);
       if (el && el.textContent !== next) el.textContent = next;
     }
-    const progress = this.elements.worldHud.querySelector('#worldHudDayProgress');
+    if (!this.worldHudFields.has('progress')) this.worldHudFields.set('progress', this.elements.worldHud.querySelector('#worldHudDayProgress'));
+    const progress = this.worldHudFields.get('progress');
     if (progress) {
       progress.hidden = model.progress === null;
       if (model.progress !== null && progress.value !== model.progress) progress.value = model.progress;

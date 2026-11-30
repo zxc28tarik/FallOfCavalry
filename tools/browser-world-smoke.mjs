@@ -129,7 +129,28 @@ async function main() {
     }
     if (!(initialActual.x > 0 && initialActual.y > 0)) throw new Error('Starting position not initialized');
     stage('start-preview-matches-runtime', { initialPreview, initialActual });
-    await page.keyboard.press('j');
+    const worldHud = page.locator('#worldHud');
+    await worldHud.waitFor({ state: 'visible', timeout: 10000 });
+    await page.waitForFunction(() => {
+      const g = window.game;
+      const text = id => document.getElementById(id)?.textContent;
+      return text('worldHudGold') === Number(g.playerParty.gold).toLocaleString('tr-TR') &&
+        text('worldHudArmy') === String(g.playerParty.roster.filter(u => u.status !== 'dead' && (!Number.isFinite(u.hp) || u.hp > 0)).length) &&
+        text('worldHudDay') === String(g.state.day) &&
+        text('worldHudPosition') === Math.floor(g.playerParty.x / 32) + ', ' + Math.floor(g.playerParty.y / 32);
+    }, null, { timeout: 10000 });
+    if (await page.locator('#worldHudFood').textContent() === '—') throw new Error('Food HUD missing');
+    await page.screenshot({ path: imageDir + '/02-world-hud.png', fullPage: true });
+    await page.locator('#worldHudPause').click();
+    await page.waitForFunction(() => window.game.mode === 'paused' && !window.game.gameLoop.running);
+    await page.locator('#worldHudResume').click();
+    await page.waitForFunction(() => window.game.mode === 'playing' && window.game.gameLoop.running);
+    await page.locator('#worldHudSettings').click();
+    await settings.waitFor({ state: 'visible' });
+    await page.keyboard.press('Escape');
+    if (await settings.isVisible()) throw new Error('World HUD settings failed to close');
+    stage('world-hud-live-data-and-pause', { visible: true, liveResources: true, pauseResume: true, settings: true });
+    await page.locator('#worldHudGuide').click();
     const codex = page.locator('#codexOverlay');
     await codex.waitFor({ state: 'visible' });
     const search = codex.locator('[data-role="search"]');
