@@ -244,6 +244,33 @@ async function main() {
     await page.locator('#saveTransferModal').waitFor({state:'hidden'});
     await page.evaluate(()=>window.game.saveManager.closeSaveLoadPanel());
     stage('save-transfer-invalid-input',{slot:'manual2',failureVisible:true,textPreserved:true,escape:true});
+    // Actual runtime input and camera API; avoid comparing moving world objects.
+    const cameraControl = await page.evaluate(()=>{
+      const g=window.game,w=g.worldManager,c=w.getCameraSafe(),sim=w.simManager;
+      const original={x:c.x,y:c.y,zoom:c.zoom,follow:g.followParty,over:g.input.mouse.over,mouseX:g.input.mouse.x,mouseY:g.input.mouse.y};
+      try {
+        g.followParty=false;
+        c.x=2000;c.y=3000;c.zoom=1;w.clampCameraToWorld();
+        const center=()=>({x:c.x+g.canvas.width/(2*c.zoom),y:c.y+g.canvas.height/(2*c.zoom)});
+        const before=center();w.zoomMapCamera(1.1);const after=center();
+        const centered=Math.abs(before.x-after.x)<.01&&Math.abs(before.y-after.y)<.01;
+        g.saveManager.openSaveLoadPanel();
+        g.input.mouse.over=true;g.input.mouse.x=0;g.input.mouse.y=0;
+        const panBefore={x:c.x,y:c.y};
+        const moved=sim.updateMapCameraPan(.1);
+        const isolated=!moved&&c.x===panBefore.x&&c.y===panBefore.y;
+        const im=g.inputManager;im.rightPointerTracking=true;im.rightPointerMoved=true;
+        im.partyPointerLeaveHandler();
+        const cancelled=!im.rightPointerTracking&&!im.rightPointerMoved;
+        return {centered,isolated,cancelled};
+      } finally {
+        g.saveManager.closeSaveLoadPanel();
+        c.x=original.x;c.y=original.y;c.zoom=original.zoom;g.followParty=original.follow;
+        g.input.mouse.over=original.over;g.input.mouse.x=original.mouseX;g.input.mouse.y=original.mouseY;
+      }
+    });
+    if (!Object.values(cameraControl).every(Boolean)) throw new Error('Map control/camera mismatch: '+JSON.stringify(cameraControl));
+    stage('map-control-camera-isolation',cameraControl);
     report.map = await page.evaluate(() => {
       const g = window.game, map = g?.worldManager?.state?.mapData || g?.state?.mapData;
       const canvas = document.getElementById('gameCanvas');

@@ -12,8 +12,8 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 06 | Savaş HUD'u | 22 | DONE | [06](stages/06-battle-hud.md) |
 | 07 | Şehir arayüzü | 22 | DONE | [07](stages/07-city-ui-preaudit.md) |
 | 08 | Diğer oyun ekranları | 23 | IN_PROGRESS | [08](stages/08-other-screens.md) |
-| 09 | Kontroller ve etkileşim | 19 | PLANNED | — |
-| 10 | Kamera sistemi | 15 | PLANNED | — |
+| 09 | Kontroller ve etkileşim | 19 | IN_PROGRESS | [09](stages/09-controls.md) |
+| 10 | Kamera sistemi | 15 | IN_PROGRESS | [10](stages/10-camera.md) |
 | 11 | Dünya haritasının yapısı | 20 | PLANNED | — |
 | 12 | Dünya haritasının görsel tasarımı | 23 | PLANNED | — |
 | 13 | Yollar ve ulaşım | 18 | PLANNED | — |
@@ -149,3 +149,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: [07 şehir ön incelemesi](stages/07-city-ui-preaudit.md) kaynakları ve 22 alt başlık korunarak hazırlandı. 07 PLANNED; 06 kabulü tamamlanmadan kod değişikliği yok.
 
 - 30 Kasım devam: 06 doğru 3D IMP-15C geri yükleme exact SHA eb61a0fcdc3ac7c95817503a55978919d37c87f7 beş test PASS; DONE yalnız HUD değerlendirmesi, ertelenen ve IMP-15D ayrı açık. Eski Canvas HUD port edilmez; root UI çelişkisi açık. 07 IN_PROGRESS, gerçek kaynak eksikleri üzerine küçük kod değişikliği ve test.
+
+- 30 Kasım: kullanıcı isteğiyle 09+10 ve sonraki işler ikişerli paket; her sıra ve ayrı test kabulü korunur. 08 FAIL, 08C düzeltildi ama yeni test bekleniyor. 09/10 IN_PROGRESS, DONE değil.
