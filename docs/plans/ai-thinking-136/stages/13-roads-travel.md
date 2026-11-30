@@ -27,3 +27,6 @@
 
 ## Uygulama
 Pathfinder.findPath: nullish score fallback, sıfır geçerli; NaN/Infinity/invalid maxSteps reddi. Heuristic, komşuluk, mevcut hareket maliyeti değiştirilmedi; optimal rota iddiası yok. WorldManager.setPlayerDestination: nonfinite hedefi mevcut state değişmeden reddet. Unit fixture ve mevcut testler. Dünya geometrisi, geçit/seyahat hızları, NPC hareketi değiştirilmedi. Gerçek yol ağı (world-ai.findRoadPath düz interpolasyon), segment engelleri ve doğal seyahat ayrıca açık.
+
+## İkinci geçiş ve kabul 30 Kasım
+Exact 2952b49ee5b6fc8c4e02017ebf10dae315e2089f [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46384826603), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46384826580) completed/success. Unit 529 PASS, full 941 PASS, 1 skipped. Audit 762552 tiles, 881 settlements, 304 roads, 3 rivers, 4 crossings; 0 errors, 1 warning TILE_OWNERS_UNASSIGNED; invalid biome/flags/fog/politicalOwner all 0. Reflection/01–16 tekrar: gerçek sorun ve kapsam korunur, mevcut kaynak/test kanıtı, yeni sistem gerekmiyor, kullanıcı tasarım onayı yerine geçmez, önceki kararlar ve sınırlı uygulama korunur, ölçülmeyen kapsam açık. DONE yalnız mevcut teknik değerlendirme; gerçek final atlas/estetik/rota/varlık yaşam döngüsü değil. 

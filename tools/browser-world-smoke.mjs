@@ -271,6 +271,29 @@ async function main() {
     });
     if (!Object.values(cameraControl).every(Boolean)) throw new Error('Map control/camera mismatch: '+JSON.stringify(cameraControl));
     stage('map-control-camera-isolation',cameraControl);
+    // Inspect the actual overview backing canvas against the runtime exploration layer.
+    const knowledge = await page.evaluate(()=>{
+      const g=window.game,ui=g.uiManager, map=g.state.map, fog=g.state.mapData?.fog || map?.fog;
+      if (!ui.toggleWorldMapOverlay(true)) return {opened:false};
+      try {
+        const base=ui.worldMapOverlay.cache.baseCanvas;
+        if (!base || !fog) return {opened:true,base:false};
+        const ctx=base.getContext('2d');
+        const pixels=ctx.getImageData(0,0,base.width,base.height).data;
+        let hidden=0, leaked=0, visible=0;
+        for(let y=0;y<base.height;y++)for(let x=0;x<base.width;x++){
+          const tx=Math.min(map.width-1,Math.floor(x/base.width*map.width));
+          const ty=Math.min(map.height-1,Math.floor(y/base.height*map.height));
+          const i=(y*base.width+x)*4,level=fog[ty*map.width+tx];
+          const dark=pixels[i]===16&&pixels[i+1]===18&&pixels[i+2]===20;
+          if(level===0){hidden++;if(!dark)leaked++;}
+          if(level===2&&!dark)visible++;
+        }
+        return {opened:true,base:true,hidden,leaked,visible};
+      } finally {ui.toggleWorldMapOverlay(false);}
+    });
+    if (!knowledge.opened || !knowledge.base || !knowledge.hidden || knowledge.leaked!==0 || !knowledge.visible) throw new Error('World overview knowledge mismatch: '+JSON.stringify(knowledge));
+    stage('world-overview-knowledge',knowledge);
     report.map = await page.evaluate(() => {
       const g = window.game, map = g?.worldManager?.state?.mapData || g?.state?.mapData;
       const canvas = document.getElementById('gameCanvas');

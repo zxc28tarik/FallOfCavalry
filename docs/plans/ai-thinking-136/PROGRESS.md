@@ -14,12 +14,12 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 08 | Diğer oyun ekranları | 23 | DONE | [08](stages/08-other-screens.md) |
 | 09 | Kontroller ve etkileşim | 19 | DONE | [09](stages/09-controls.md) |
 | 10 | Kamera sistemi | 15 | DONE | [10](stages/10-camera.md) |
-| 11 | Dünya haritasının yapısı | 20 | IN_PROGRESS | [11](stages/11-world-structure.md) |
-| 12 | Dünya haritasının görsel tasarımı | 23 | IN_PROGRESS | [12](stages/12-world-visuals.md) |
-| 13 | Yollar ve ulaşım | 18 | IN_PROGRESS | [13](stages/13-roads-travel.md) |
-| 14 | Dünya üzerindeki varlıklar | 16 | IN_PROGRESS | [14](stages/14-world-entities.md) |
-| 15 | Zaman ve dünya simülasyonu | 16 | PLANNED | — |
-| 16 | Dünya bilgisi ve keşif | 12 | PLANNED | — |
+| 11 | Dünya haritasının yapısı | 20 | DONE | [11](stages/11-world-structure.md) |
+| 12 | Dünya haritasının görsel tasarımı | 23 | DONE | [12](stages/12-world-visuals.md) |
+| 13 | Yollar ve ulaşım | 18 | DONE | [13](stages/13-roads-travel.md) |
+| 14 | Dünya üzerindeki varlıklar | 16 | DONE | [14](stages/14-world-entities.md) |
+| 15 | Zaman ve dünya simülasyonu | 16 | IN_PROGRESS | [15](stages/15-world-time.md) |
+| 16 | Dünya bilgisi ve keşif | 12 | IN_PROGRESS | [16](stages/16-world-knowledge.md) |
 | 17 | Yerleşim türleri | 12 | PLANNED | — |
 | 18 | Şehirlerin fiziksel tasarımı | 22 | PLANNED | — |
 | 19 | Şehirlerin dokuz işlevsel alanı | 17 | PLANNED | — |
@@ -155,3 +155,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 08/09/10 exact f0036dac54fc95168f165e93e542d7219d78e6eb Web validation + Chromium PASS; mevcut teknik kapsam DONE. 11/12 IN_PROGRESS, nihai D00/G02/G03 kararları açık; yeni atlas/asset üretilmez.
 
 - 30 Kasım: 11/12 exact 75a1ade5757e577c9fd58ace8cc2ccfbb646f22c Chromium PASS, full test FAIL 937 passed/1 failed/1 skipped (kamera sarsıntısı random assertion). 13+14 aynı pakette, test düzeltmesi dahil; 11–14 IN_PROGRESS. Final dünya/sanat onay kapıları değişmedi.
+
+- 30 Kasım: 11–14 exact 2952b49ee5b6fc8c4e02017ebf10dae315e2089f Web + Chromium PASS; mevcut teknik kapsam DONE. Nihai coğrafya/art ve aktif rota/kalıcı varlık sistemi açık. 15/16 IN_PROGRESS; yeni CI bekleniyor.
