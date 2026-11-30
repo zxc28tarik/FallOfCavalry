@@ -28,7 +28,8 @@ export class DeployScreen {
     this.onDeployConfirmed  = onDeployConfirmed;
 
     /** Kullanıcının seçtiği sektör sayısı. Başlangıç: önerilen değer. */
-    this.selectedSectorCount = sectorManager.recommendedCount;
+    this.selectedSectorCount = Math.min(sectorManager.maxAllowed,
+      Math.max(sectorManager.minAllowed, sectorManager.recommendedCount));
 
     /**
      * Her grubun atandığı sektör indeksi.
@@ -148,6 +149,12 @@ export class DeployScreen {
    * Geçemezse uyarı gösterir.
    */
   _confirmDeploy() {
+    if (!Number.isSafeInteger(this.selectedSectorCount) ||
+        this.selectedSectorCount < this.sectorManager.minAllowed ||
+        this.selectedSectorCount > this.sectorManager.maxAllowed) {
+      if (this._visible) this._showWarning('Geçersiz sektör sayısı.');
+      return;
+    }
     if (!this._validateSectors()) {
       if (this._visible) {
         this._showWarning(

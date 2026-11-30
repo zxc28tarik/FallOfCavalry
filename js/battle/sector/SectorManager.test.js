@@ -233,3 +233,28 @@ describe('getResult', () => {
     expect(result.sectors[0]).toHaveProperty('casualties');
   });
 });
+
+describe('sector count record integrity', () => {
+  it('keeps allowed bounds ordered for zero and large totals', () => {
+    for (const total of [0, 6000, Number.MAX_SAFE_INTEGER]) {
+      const sm = new SectorManager(total);
+      expect(sm.minAllowed).toBeGreaterThanOrEqual(1);
+      expect(sm.minAllowed).toBeLessThanOrEqual(sm.maxAllowed);
+      expect(sm.maxAllowed).toBeLessThanOrEqual(12);
+    }
+  });
+  it('rejects malformed total counts', () => {
+    for (const total of [NaN, Infinity, -1, 1.5, '300', null]) {
+      expect(() => new SectorManager(total)).toThrow(RangeError);
+    }
+  });
+  it('rejects malformed sector counts before modifying existing state', () => {
+    const sm = new SectorManager(300);
+    sm.initSectors(1, [], []);
+    const previous = sm.sectors;
+    for (const count of [NaN, Infinity, 1.5, '2', null]) {
+      expect(() => sm.initSectors(count, [], [])).toThrow(RangeError);
+      expect(sm.sectors).toBe(previous);
+    }
+  });
+});

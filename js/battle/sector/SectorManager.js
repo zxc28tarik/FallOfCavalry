@@ -18,6 +18,9 @@ export class SectorManager {
    * @param {number} totalSoldiers  Savaştaki toplam asker sayısı
    */
   constructor(totalSoldiers) {
+    if (!Number.isSafeInteger(totalSoldiers) || totalSoldiers < 0) {
+      throw new RangeError('Invalid totalSoldiers');
+    }
     this.totalSoldiers = totalSoldiers;
 
     /** @type {SectorState[]} */
@@ -29,8 +32,8 @@ export class SectorManager {
     // ── Sektör sayısı formülü ─────────────────────────────────────────────
     // Her 300 asker için 1 sektör önerilir.
     this.recommendedCount = Math.ceil(totalSoldiers / 300);
-    this.minAllowed       = Math.max(1,  this.recommendedCount - 4);
     this.maxAllowed       = Math.min(12, this.recommendedCount + 4);
+    this.minAllowed       = Math.min(this.maxAllowed, Math.max(1, this.recommendedCount - 4));
   }
 
   // ── Başlangıç ─────────────────────────────────────────────────────────────
@@ -44,6 +47,9 @@ export class SectorManager {
    * @param {import('../unit/UnitGroup.js').UnitGroup[]}        enemyGroups
    */
   initSectors(sectorCount, playerGroups, enemyGroups) {
+    if (!Number.isSafeInteger(sectorCount)) {
+      throw new RangeError('Invalid sectorCount');
+    }
     const clamped = Math.min(
       this.maxAllowed,
       Math.max(this.minAllowed, sectorCount),

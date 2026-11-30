@@ -312,3 +312,16 @@ describe('applyBattleResult', () => {
     expect(attackerArmy.units[0].count).toBe(30);
   });
 });
+
+describe('equipment record ownership isolation', () => {
+  it('creates independent nested default records per generated soldier', () => {
+    const { playerGroups } = createBattleData(makeAttackerArmy({count: 2}), makeDefenderArmy());
+    const [first, second] = playerGroups[0].soldiers;
+    expect(first.weaponLoadout).not.toBe(second.weaponLoadout);
+    expect(first.weaponLoadout.ammo).not.toBe(second.weaponLoadout.ammo);
+    expect(first.armorLoadout).not.toBe(second.armorLoadout);
+    expect(first.armorLoadout.quality).not.toBe(second.armorLoadout.quality);
+    first.armorLoadout.quality.armor = 'test-metadata';
+    expect(second.armorLoadout.quality.armor).toBe('orta');
+  });
+});

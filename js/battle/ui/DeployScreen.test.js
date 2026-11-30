@@ -213,3 +213,19 @@ describe('_adjustGroupSector', () => {
     expect(ds.assignments.get('g0')).toBe(1); // değişmemeli
   });
 });
+
+describe('sector selection record integrity', () => {
+  it('starts within the existing allowed interval', () => {
+    expect(makeDeployScreen(makeSectorManager({recommended: 0, min: 1, max: 4}), []).selectedSectorCount).toBe(1);
+    expect(makeDeployScreen(makeSectorManager({recommended: 20, min: 12, max: 12}), []).selectedSectorCount).toBe(12);
+  });
+  it('does not confirm an invalid numerical selection', () => {
+    const onConfirm = vi.fn();
+    const ds = makeDeployScreen(makeSectorManager(), [], onConfirm);
+    for (const count of [0, 7, 1.5, NaN, Infinity, '2']) {
+      ds.selectedSectorCount = count;
+      ds._confirmDeploy();
+    }
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+});

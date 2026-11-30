@@ -78,3 +78,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 63–66](ai-thinking-136/stages/63-morale-reporting.md): [katalog kapsamı](ai-thinking-136/stages/64-weapon-catalogue-audit.md), [G14 görsel kapısı](ai-thinking-136/stages/65-weapon-visual-gate.md), [mekanik kapsamı](ai-thinking-136/stages/66-weapon-mechanics-scope.md). Mevcut moral raporu ve açık bağımlılıklar; yeni silah/görsel/mekanik yok.
 
 - [30 Kasım 2026 — CORE 67–70](ai-thinking-136/stages/67-armor-clothing-records.md): [mekanik kapsam](ai-thinking-136/stages/68-armor-mechanics-scope.md), [kalkan sicili](ai-thinking-136/stages/69-shield-records-scope.md), [binek profil bütünlüğü](ai-thinking-136/stages/70-mount-profile-integrity.md). Mevcut kayıt ve profil kontrolleri; yeni içerik ve sanat yok.
+
+- [30 Kasım 2026 — CORE 71–74](ai-thinking-136/stages/71-equipment-record-scope.md): [başlangıç veri kontrolü](ai-thinking-136/stages/72-deploy-input-integrity.md), [arazi kapsamı](ai-thinking-136/stages/73-battlefield-scope.md), [sektör sayısı bütünlüğü](ai-thinking-136/stages/74-sector-count-integrity.md). Mevcut geçerli akış korunur; nihai ekipman ve coğrafya açık.

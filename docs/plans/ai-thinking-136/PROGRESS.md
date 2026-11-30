@@ -74,10 +74,10 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 68 | Zırhların mekanik özellikleri | 11 | BLOCKED | [68](stages/68-armor-mechanics-scope.md) |
 | 69 | Kalkanlar | 13 | BLOCKED | [69](stages/69-shield-records-scope.md) |
 | 70 | Atlar ve binekler | 22 | IN_PROGRESS | [70](stages/70-mount-profile-integrity.md) |
-| 71 | Ekipman yönetimi | 20 | PLANNED | — |
-| 72 | Savaşın başlatılması | 13 | PLANNED | — |
-| 73 | Savaş alanı tasarımı | 20 | PLANNED | — |
-| 74 | Savaş sektörleri | 14 | PLANNED | — |
+| 71 | Ekipman yönetimi | 20 | BLOCKED | [71](stages/71-equipment-record-scope.md) |
+| 72 | Savaşın başlatılması | 13 | IN_PROGRESS | [72](stages/72-deploy-input-integrity.md) |
+| 73 | Savaş alanı tasarımı | 20 | BLOCKED | [73](stages/73-battlefield-scope.md) |
+| 74 | Savaş sektörleri | 14 | IN_PROGRESS | [74](stages/74-sector-count-integrity.md) |
 | 75 | Savaş öncesi konuşlandırma | 13 | PLANNED | — |
 | 76 | Formasyonlar | 22 | PLANNED | — |
 | 77 | Savaş emirleri | 22 | PLANNED | — |
@@ -191,3 +191,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 59/61/62 exact ff5decec2e38e3238afa66da6c4819e3ddf24a0a Web/Chromium PASS; teknik DONE. 60 BLOCKED. 63 moral raporu IN_PROGRESS; 64–66 BLOCKED, mevcut içerik ve G14 kararı korunur. 50 teknik DONE, 15 BLOCKED, 1 IN_PROGRESS, 70 henüz ele alınmadı.
 
 - 30 Kasım: 63 düzeltme ve regresyon 5881f333d777ec6669ff259c64f4377525ccf3a1; exact CI henüz doğrulanmadı. 67/70 mevcut kayıt/profil kontrolleri IN_PROGRESS; 68/69 BLOCKED. 50 teknik DONE, 17 BLOCKED, 3 IN_PROGRESS, 66 henüz ele alınmadı. G14 ve ayrı 3D kararları korunur.
+
+- 30 Kasım: 71/73 BLOCKED; 72/74 mevcut arayüz ve veri sınırı kontrolleri IN_PROGRESS. 63/67/70 exact CI doğrulanmadı. 50 teknik DONE, 19 BLOCKED, 5 IN_PROGRESS, 62 henüz ele alınmadı.
