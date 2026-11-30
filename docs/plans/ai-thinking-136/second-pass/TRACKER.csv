@@ -1,5 +1,5 @@
 "id","stage","title","package","status","outcome","acceptance","evidence","commit","blocker","record"
-"01.01","01","Menü genel yerleşimi","P2-01.01","VERIFY_PENDING","NEW_IMPLEMENTATION","4 viewport; doğru sütun; tek scroll; 46px hedefler; eski akış korunur","HTML/CSS uygulama; browser smoke matrisi eklendi; çalıştırılmadı","","Exact CI ve tam oyun Chromium; gerçek CORE ikinci geçişi açık","P2-01.01.md"
+"01.01","01","Menü genel yerleşimi","P2-01.01","VERIFY_PENDING","NEW_IMPLEMENTATION","4 viewport; doğru sütun; tek scroll; 46px hedefler; eski akış korunur","HTML/CSS uygulama; izole Chromium 4/4 PASS; tam oyun smoke çalıştırılmadı","3ec28902f277e36afc33dfb5483e067f90c393e2","Exact CI ve tam oyun Chromium; gerçek CORE ikinci geçişi açık","P2-01.01.md"
 "01.02","01","Arka plan","P2-01.02","PLANNED","","","","","",""
 "01.03","01","Oyun logosu","P2-01.03-01.04","PLANNED","","","","","",""
 "01.04","01","Oyun adı ve tipografisi","P2-01.03-01.04","PLANNED","","","","","",""

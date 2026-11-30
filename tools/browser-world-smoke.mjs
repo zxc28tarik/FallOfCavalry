@@ -77,10 +77,14 @@ async function main() {
       if (layout.split !== split || !layout.noHorizontalOverflow || !layout.topReachable ||
           !layout.oneScrollOwner || !layout.allTargets) throw new Error('Menu layout mismatch: ' + JSON.stringify({width, height, ...layout}));
       await page.locator('#menuBtnSettings').scrollIntoViewIfNeeded();
-      if (!(await page.locator('#menuBtnSettings').isVisible())) throw new Error('Menu bottom action inaccessible');
+      const bottomReachable = await page.locator('#menuBtnSettings').evaluate(el => {
+        const bounds = el.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= innerHeight;
+      });
+      if (!bottomReachable) throw new Error('Menu bottom action outside viewport after scroll');
       await menu.evaluate(root => { root.scrollTop = 0; });
       await page.screenshot({ path: imageDir + '/00-menu-' + width + 'x' + height + '.png' });
-      menuLayouts.push({width, height, ...layout});
+      menuLayouts.push({width, height, ...layout, bottomReachable});
     }
     await page.setViewportSize({ width: 1366, height: 768 });
     stage('main-menu-responsive-layout', {viewports: menuLayouts});
