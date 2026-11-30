@@ -218,3 +218,23 @@ describe('missing animation record integrity', () => {
     expect(() => resolveAndPlay(null, { visualProfileId: 'tiny_warrior' }, 'walk')).not.toThrow();
   });
 });
+
+describe('animation metadata type integrity', () => {
+  it('does not return inherited or malformed animation names', () => {
+    const inherited = Object.create({ idle: 'inherited' });
+    expect(resolveAnimationKey({}, 'idle', makeProfile(inherited))).toBeNull();
+    for (const value of [false, 1, {}, [], '   ']) {
+      expect(resolveAnimationKey({}, 'idle', makeProfile({ idle: value }))).toBeNull();
+      expect(resolveAnimationKey({}, 'walk', makeProfile({ walk: value }))).toBeNull();
+    }
+  });
+  it('preserves a valid registered animation name', () => {
+    expect(resolveAnimationKey({}, 'idle', makeProfile({ idle: 'valid_idle' }))).toBe('valid_idle');
+    expect(resolveAnimationKey({}, 'walk', makeProfile({ walk: 'valid_walk' }))).toBe('valid_walk');
+  });
+  it('does not call the visual wrapper when the action has no registered mapping', () => {
+    const visual = { playAnimation: vi.fn() };
+    resolveAndPlay(visual, { visualProfileId: 'tiny_warrior' }, 'unknown');
+    expect(visual.playAnimation).not.toHaveBeenCalled();
+  });
+});

@@ -51,8 +51,11 @@ const WEAPON_ANIM_MAP = {
  * @returns {string}
  */
 function _weaponToAnimKey(activeWeapon) {
-  if (!activeWeapon) return 'melee_attack';
-  return WEAPON_ANIM_MAP[activeWeapon.toLowerCase()] ?? 'melee_attack';
+  if (typeof activeWeapon !== 'string') return 'melee_attack';
+  const key = activeWeapon.toLowerCase();
+  return Object.prototype.hasOwnProperty.call(WEAPON_ANIM_MAP, key)
+    ? WEAPON_ANIM_MAP[key]
+    : 'melee_attack';
 }
 
 // ── Profile lookup yardımcısı ─────────────────────────────────────────────────
@@ -68,16 +71,21 @@ function _weaponToAnimKey(activeWeapon) {
  * @param {string}      key
  * @returns {string|null}
  */
+function _readAnimationName(table, key) {
+  if (!table || !Object.prototype.hasOwnProperty.call(table, key)) return null;
+  const value = table[key];
+  return typeof value === 'string' && value.trim().length > 0 ? value : null;
+}
+
 function _resolveFromProfile(profile, key) {
   // 1. Doğrudan animations tablosuna bak
-  const direct = profile.animations?.[key] ?? null;
+  const direct = _readAnimationName(profile.animations, key);
   if (direct) return direct;
 
   // 2. Fallback tablosunda aranan key için alternatif key var mı?
-  const fallbackKey = profile.fallbackAnimations?.[key] ?? null;
+  const fallbackKey = _readAnimationName(profile.fallbackAnimations, key);
   if (fallbackKey) {
-    const viaFallback = profile.animations?.[fallbackKey] ?? null;
-    if (viaFallback) return viaFallback;
+    return _readAnimationName(profile.animations, fallbackKey);
   }
 
   return null;
@@ -106,14 +114,14 @@ export function resolveAnimationKey(soldier, action, profile) {
     return (
       _resolveFromProfile(profile, weaponKey)
       ?? _resolveFromProfile(profile, 'melee_attack')
-      ?? profile.animations?.idle
+      ?? _readAnimationName(profile.animations, 'idle')
       ?? null
     );
   }
 
   // ── Ölüm ────────────────────────────────────────────────────────────────
   if (action === 'death') {
-    return profile.animations?.death ?? null;
+    return _readAnimationName(profile.animations, 'death') ?? null;
   }
 
   // ── Yürüyüş ─────────────────────────────────────────────────────────────
@@ -122,18 +130,18 @@ export function resolveAnimationKey(soldier, action, profile) {
     if (isMounted) {
       // Atlı birimler önce gallop, sonra walk, son çare idle
       return (
-        profile.animations?.gallop
-        ?? profile.animations?.walk
-        ?? profile.animations?.idle
+        _readAnimationName(profile.animations, 'gallop')
+        ?? _readAnimationName(profile.animations, 'walk')
+        ?? _readAnimationName(profile.animations, 'idle')
         ?? null
       );
     }
-    return profile.animations?.walk ?? null;
+    return _readAnimationName(profile.animations, 'walk') ?? null;
   }
 
   // ── Boşta ───────────────────────────────────────────────────────────────
   if (action === 'idle') {
-    return profile.animations?.idle ?? null;
+    return _readAnimationName(profile.animations, 'idle') ?? null;
   }
 
   return null;
