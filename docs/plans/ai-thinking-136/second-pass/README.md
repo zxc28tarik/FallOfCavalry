@@ -17,7 +17,7 @@ Her pakette karar kaydı, birinci CORE geçişinin sonucu, gerçek uygulama, gö
 
 ## Sonraki iş
 
-P2-01.01 — Menü genel yerleşimi. P2-00 exact CI ve gerçek tarayıcı kanıtı henüz açık; bağımsız kaynak incelemesi ve izinli uygulama sürdürülebilir, görsel ve işlevsel kabul kanıtı uydurulamaz.
+[P2-01.01 — Menü genel yerleşimi](P2-01.01.md): VERIFY_PENDING; gerçek responsive uygulama ve tarayıcı matrisi eklendi. P2-00 exact CI ve gerçek tarayıcı kanıtı açık. 01.01 gerçek ikinci geçiş ve kabul bekliyor; 01.02 sırada.
 
 ## Ana başlık envanteri
 
