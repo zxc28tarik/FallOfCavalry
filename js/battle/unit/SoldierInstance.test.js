@@ -83,4 +83,19 @@ describe('SoldierInstance', () => {
     a.bodyArmor = 'zirh';
     expect(b.bodyArmor).toBeNull();
   });
+  it('keeps independent armor metadata and does not invent mount equipment', () => {
+    const a = new SoldierInstance({ id: 'a', unitClass: 'sipahi', bodyType: 'mounted', mountType: 'horse' });
+    const b = new SoldierInstance({ id: 'b', unitClass: 'azap' });
+    expect(a.mountType).toBe('horse');
+    expect(b.mountType).toBeNull();
+    expect(a.armorLoadout.horseArmor).toBeNull();
+    expect(b.armorLoadout.horseArmor).toBeNull();
+    expect(a.armorLoadout.shield).toBeNull();
+    expect(a.weaponLoadout.shield).toBeNull();
+    expect(a.armorLoadout.quality).not.toBe(b.armorLoadout.quality);
+    a.armorLoadout.bodyArmor = 'test-metadata';
+    a.armorLoadout.quality.armor = 'test-metadata';
+    expect(b.armorLoadout.bodyArmor).toBeNull();
+    expect(b.armorLoadout.quality.armor).toBe('orta');
+  });
 });

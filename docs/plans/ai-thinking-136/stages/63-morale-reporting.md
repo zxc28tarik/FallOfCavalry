@@ -28,3 +28,6 @@
 EconomyManager mevcut günlük aşamaların öncesi/sonrası gerçek moral farkını moraleChanges içine kaydeder; AccountingUI kaydedilen farkları gösterir, eski kayıtlar için detay uydurmaz. Toplam gün farkı tüm nedenlerin eksiksiz ayrıştırılması olarak sunulmaz. Mevcut moral kuralları ve oyun davranışları değişmedi. Mevcut düşük moralde ücret koşulundaki alt sınırın yukarı doğru değişim yapabildiği gözlendi; bu tur denge değiştirilmedi, kayıtta gerçek fark gösterilir. SaveManager mevcut lastAccounting snapshot korunur, ayrı save roundtrip ve doğal arayüz QA açık.
 
 Rollback: ilgili EconomyManager/AccountingUI ve unit test değişiklikleri revert. Reflection exact CI sonrası.
+
+## Takip düzeltmesi
+5881f333d777ec6669ff259c64f4377525ccf3a1: maaş ve erzak bildirimleri gözlenen moral farkını kullanır; sonlu fark kontrolü ve düşük moral regresyonu eklendi. Mevcut kural değişmedi; exact CI doğrulanmadı.

@@ -132,5 +132,7 @@ export { VISUAL_PROFILES };
 
 /** Return the visual profile for the given id, or null if not found. */
 export function getVisualProfile(id) {
-  return VISUAL_PROFILES[id] ?? null;
+  return typeof id === 'string' && Object.prototype.hasOwnProperty.call(VISUAL_PROFILES, id)
+    ? VISUAL_PROFILES[id] ?? null
+    : null;
 }
