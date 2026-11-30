@@ -1,4 +1,6 @@
 import * as CONST from '../constants.js';
+import { listAvailableRecruitOffers } from '../systems/recruitment.js';
+import { getRecruitClassLabel } from './recruit-info-model.js';
 import { formatCityNumber, getSettlementTypeLabel, getCityPopulationInfo } from './city-info-model.js';
 import { getRecordedBuildingServices, getInfrastructureStatusRows } from './city-service-info.js';
 import { getCitySceneDef } from '../data/city-scene-defs.js';
@@ -101,8 +103,11 @@ export default class CityServicesUI {
       const qty = Math.max(1, Math.floor(Number(qtyEl?.value || 1)));
 
       if (action === 'hire') {
-        const unit = this.currentRecruitPool.find((entry) => String(entry.uid) === String(id));
-        if (unit) this.onRecruit?.(unit);
+        const unit = listAvailableRecruitOffers(this.currentRecruitPool, this.party?.roster).find(entry => entry.uid === id);
+        if (unit) {
+          const result = this.onRecruit?.(unit);
+          if (result?.message) this.managementFeedback = result.message;
+        }
       } else if (action === 'buy') {
         this.onBuy?.(id, qty);
       } else if (action === 'sell') {
@@ -633,7 +638,7 @@ export default class CityServicesUI {
   }
 
   renderRecruit() {
-    const pool = this.currentRecruitPool || [];
+    const pool = listAvailableRecruitOffers(this.currentRecruitPool, this.party?.roster);
     if (!pool.length) {
       this.setPanelChrome('Askeri Alan', '', '<div class="text-sm opacity-80">Bu yerlesimde kiralanabilir birlik yok.</div>');
       return;
@@ -648,7 +653,7 @@ export default class CityServicesUI {
           <div class="frame-dark p-3 mb-2 flex items-center justify-between gap-2">
             <div>
               <div class="font-bold text-sm">${escapeHtml(unit.label || unit.name)}</div>
-                  <div class="text-xs opacity-80">Sinif: ${escapeHtml(unit.class)} - Maliyet: ${Number(unit.cost || 0)}g</div>
+                  <div class="text-xs opacity-80">Sınıf: ${escapeHtml(getRecruitClassLabel(unit.class))} - Maliyet: ${formatCityNumber(unit.cost)}g</div>
             </div>
             <button class="action-btn ${canHire ? 'btn-gold' : 'btn-dark'} text-xs" data-action="hire" data-id="${escapeHtml(unit.uid)}" ${canHire ? '' : 'disabled'}>Kirala</button>
           </div>

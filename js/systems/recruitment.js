@@ -22,12 +22,12 @@ function mulberry32(seed) {
 
 export function ensureRosterModel(roster) {
   if (!Array.isArray(roster)) return [];
-  return roster.map((unit, index) => ({
+  return roster.filter(unit => unit && typeof unit === 'object' && !Array.isArray(unit)).map((unit, index) => ({
     ...unit,
     id: unit.id || `unit-${Date.now()}-${index}`,
     name: unit.name || unit.label || `Unit ${index + 1}`,
     class: unit.class || 'infantry',
-    hp: Math.min(
+    hp: unit.status === 'dead' || unit.hp === 0 ? 0 : Math.min(
       Math.max(1, Math.floor(Number.isFinite(unit.maxHp) ? unit.maxHp : Number.isFinite(unit.hp) ? unit.hp : 100)),
       Math.max(1, Math.floor(Number.isFinite(unit.hp) ? unit.hp : Number.isFinite(unit.maxHp) ? unit.maxHp : 100)),
     ),
@@ -50,7 +50,7 @@ export function getRecruitPool(settlement, seed) {
     ? settlement.tier
     : CONST.SETTLEMENT_TIER[String(settlement?.type || '').toLowerCase()] || CONST.SETTLEMENT_TIER.village;
   const templates = CONST.RECRUIT_POOL_BY_TIER[tier] || CONST.RECRUIT_POOL_BY_TIER[1] || [];
-  const rng = mulberry32(hashSeed(`${settlement?.id || 'settlement'}:${seed || 1}:${tier}`));
+  const rng = mulberry32(hashSeed(`${settlement?.id ?? 'settlement'}:${seed || 1}:${tier}`));
   const count = 6 + Math.floor(rng() * 7);
   const pool = [];
   for (let i = 0; i < count; i += 1) {
@@ -58,7 +58,7 @@ export function getRecruitPool(settlement, seed) {
     if (!tpl) continue;
     pool.push({
       ...tpl,
-      uid: `${settlement?.id || 's'}-${seed}-${i}-${tpl.id}`,
+      uid: `${settlement?.id ?? 's'}-${seed}-${i}-${tpl.id}`,
       cost: Math.max(1, Math.floor(tpl.cost * (0.9 + rng() * 0.3))),
       hp: tpl.hp ?? 100,
       maxHp: tpl.maxHp ?? tpl.hp ?? 100,
@@ -76,6 +76,17 @@ export function getRecruitPool(settlement, seed) {
   return pool;
 }
 
+// A recruit offer already represented in the current roster is not available again.
+export function listAvailableRecruitOffers(pool, roster) {
+  const existing = new Set((Array.isArray(roster) ? roster : []).filter(unit => unit?.id != null).map(unit => String(unit.id)));
+  const seen = new Set();
+  return (Array.isArray(pool) ? pool : []).filter(offer => {
+    if (!offer || typeof offer.uid !== 'string' || !offer.uid.trim() || existing.has(offer.uid) || seen.has(offer.uid)) return false;
+    seen.add(offer.uid);
+    return true;
+  });
+}
+
 export function canHire(playerGold, unit) {
   return Number.isFinite(playerGold) && Number.isSafeInteger(unit?.cost) && unit.cost > 0 && playerGold >= unit.cost;
 }
@@ -83,7 +94,7 @@ export function canHire(playerGold, unit) {
 export function hireUnit(party, unit) {
   if (!party || !unit) return { ok: false, message: 'Geçersiz birim.' };
   if (!canHire(party.gold, unit)) return { ok: false, message: 'Altın yetersiz.' };
-  if (unit.uid && Array.isArray(party.roster) && party.roster.some(entry => entry?.id === unit.uid)) {
+  if (unit.uid && Array.isArray(party.roster) && party.roster.some(entry => entry?.id != null && String(entry.id) === String(unit.uid))) {
     return { ok: false, message: 'Bu kişi zaten birliğinde.' };
   }
   if (!Array.isArray(party.roster)) party.roster = [];

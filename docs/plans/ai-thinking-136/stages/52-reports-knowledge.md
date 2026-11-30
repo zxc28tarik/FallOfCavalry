@@ -30,3 +30,6 @@
 AccountingUI mevcut source/day ve snapshot açıklaması; eksik starvation/raid/camp/morale delta ve hız çarpanı varsayılmaz. Gerçek false/zero korunur; save schema ve hesaplama değişmez. Test DOM-benzeri body fixture, gerçek browser rapor akışı ayrıca açık.
 
 Rollback: ilgili kaynak ve tests/unit/campaign-report-records.test.js değişiklikleri revert. Reflection exact CI sonrası.
+
+## İkinci geçiş / kabul
+Exact 12b4f12109ef30b67edbd2c1e39c7f485e6dcc37: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46430063542), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46430063555) completed/success. Mevcut teknik kayıt kontrolleri kabul; gerçek rapor, devlet/ordu sicili ve doğal özel UI akışları açık. DONE yalnız mevcut teknik kapsam.

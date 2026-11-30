@@ -70,3 +70,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 47–50](ai-thinking-136/stages/47-local-factions.md): [iç siyaset](ai-thinking-136/stages/48-internal-politics.md), [din ve mezhep](ai-thinking-136/stages/49-religion-denomination.md), [diplomatik ilişkiler](ai-thinking-136/stages/50-diplomatic-relations.md). Mevcut bölge tarihi/işlem sonucu düzeltmeleri; gerçek kişi ve topluluk sicili açık.
 
 - [30 Kasım 2026 — CORE 51–54](ai-thinking-136/stages/51-messengers-communication.md): [raporlar](ai-thinking-136/stages/52-reports-knowledge.md), [devletler arası savaş kayıtları](ai-thinking-136/stages/53-interstate-war-records.md), [ordu kayıtları](ai-thinking-136/stages/54-army-records.md). Haberleşme bağımlılığı ve mevcut teknik kayıt kontrolleri.
+
+- [30 Kasım 2026 — CORE 55–58](ai-thinking-136/stages/55-command-structure.md): [temin](ai-thinking-136/stages/56-recruitment.md), [sınıf sunumu](ai-thinking-136/stages/57-soldier-class-catalogue.md), [bireysel kayıt](ai-thinking-136/stages/58-individual-soldier-records.md). Mevcut veri/sunum düzeltmeleri ve açık komutan sicili.

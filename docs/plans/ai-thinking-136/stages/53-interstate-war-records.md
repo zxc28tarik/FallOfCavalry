@@ -29,3 +29,6 @@
 faction-wars.js geçersiz taraf çifti/gün ve nonfinite kayıt güncellemesi reddi, null/geçersiz çiftler kriz sayımına girmez. Mevcut geçerli oyun kuralları, skor katsayıları, savaş/harita davranışları değişmez. Eski asimetrik veya duplicate kayıt onarımı yok; gerçek devlet strateji motoru açık.
 
 Rollback: ilgili kaynak ve tests/unit/campaign-report-records.test.js değişiklikleri revert. Reflection exact CI sonrası.
+
+## İkinci geçiş / kabul
+Exact 12b4f12109ef30b67edbd2c1e39c7f485e6dcc37: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46430063542), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46430063555) completed/success. Mevcut teknik kayıt kontrolleri kabul; gerçek rapor, devlet/ordu sicili ve doğal özel UI akışları açık. DONE yalnız mevcut teknik kapsam.

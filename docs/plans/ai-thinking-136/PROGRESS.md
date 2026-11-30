@@ -55,13 +55,13 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 49 | Din ve mezhep | 15 | BLOCKED | [49](stages/49-religion-denomination.md) |
 | 50 | Diplomatik ilişkiler | 16 | DONE | [50](stages/50-diplomatic-relations.md) |
 | 51 | Elçiler, ulaklar ve haberleşme | 15 | BLOCKED | [51](stages/51-messengers-communication.md) |
-| 52 | Raporlar ve bilgi sistemi | 19 | IN_PROGRESS | [52](stages/52-reports-knowledge.md) |
-| 53 | Devletler arası savaş ve strateji | 18 | IN_PROGRESS | [53](stages/53-interstate-war-records.md) |
-| 54 | Ordu sistemi | 17 | IN_PROGRESS | [54](stages/54-army-records.md) |
-| 55 | Komuta yapısı | 14 | PLANNED | — |
-| 56 | Asker temini | 15 | PLANNED | — |
-| 57 | Asker sınıfları | 19 | PLANNED | — |
-| 58 | Bireysel asker yapısı | 15 | PLANNED | — |
+| 52 | Raporlar ve bilgi sistemi | 19 | DONE | [52](stages/52-reports-knowledge.md) |
+| 53 | Devletler arası savaş ve strateji | 18 | DONE | [53](stages/53-interstate-war-records.md) |
+| 54 | Ordu sistemi | 17 | DONE | [54](stages/54-army-records.md) |
+| 55 | Komuta yapısı | 14 | BLOCKED | [55](stages/55-command-structure.md) |
+| 56 | Asker temini | 15 | IN_PROGRESS | [56](stages/56-recruitment.md) |
+| 57 | Asker sınıfları | 19 | IN_PROGRESS | [57](stages/57-soldier-class-catalogue.md) |
+| 58 | Bireysel asker yapısı | 15 | IN_PROGRESS | [58](stages/58-individual-soldier-records.md) |
 | 59 | Birlik grupları | 16 | PLANNED | — |
 | 60 | Asker eğitimi ve gelişimi | 15 | PLANNED | — |
 | 61 | Ordu lojistiği | 18 | PLANNED | — |
@@ -183,3 +183,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 45/46 exact 07d22a0758c989ede14a90380893b8eda1310aab Web/Chromium PASS; teknik DONE. 47/49 BLOCKED; 48/50 mevcut teknik kontrol IN_PROGRESS. 39 teknik DONE, 9 BLOCKED, 2 IN_PROGRESS, 86 henüz ele alınmadı.
 
 - 30 Kasım: 48/50 exact 99166dd1ddd155166a11535ca2dedfc50170ba7e Web/Chromium PASS; teknik DONE. 51 BLOCKED; 52–54 teknik kayıt kontrolleri IN_PROGRESS. 41 teknik DONE, 10 BLOCKED, 3 IN_PROGRESS, 82 henüz ele alınmadı.
+
+- 30 Kasım: 52–54 exact 12b4f12109ef30b67edbd2c1e39c7f485e6dcc37 Web/Chromium PASS; teknik DONE. 55 BLOCKED; 56–58 kayıt/sunum kontrolleri IN_PROGRESS. 44 teknik DONE, 11 BLOCKED, 3 IN_PROGRESS, 78 henüz ele alınmadı.

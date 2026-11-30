@@ -28,3 +28,6 @@
 world-hud-model.js geçerli nesne, dead olmayan kayıt, mevcut HP varsa sonlu pozitif değer. Eksik HP eski roster kaydı sayılmaya devam eder; duplicate kimlik, gerçek kişi/ordu sicili ve save onarımı açık. HUD kaydı salt okunur; savaş motoru ve birlik dengesi değişmedi.
 
 Rollback: ilgili kaynak ve tests/unit/campaign-report-records.test.js değişiklikleri revert. Reflection exact CI sonrası.
+
+## İkinci geçiş / kabul
+Exact 12b4f12109ef30b67edbd2c1e39c7f485e6dcc37: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46430063542), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46430063555) completed/success. Mevcut teknik kayıt kontrolleri kabul; gerçek rapor, devlet/ordu sicili ve doğal özel UI akışları açık. DONE yalnız mevcut teknik kapsam.

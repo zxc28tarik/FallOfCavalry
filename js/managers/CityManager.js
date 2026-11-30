@@ -133,6 +133,7 @@ export class CityManager {
         } else {
           g.gameFlowManager.setLastEventLog(result?.message || 'Kiralama başarısız.');
         }
+        return result;
       },
       onBuy: (itemId, qty) => {
         const settlement = this.state?.city;
