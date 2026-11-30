@@ -106,3 +106,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [CORE ikinci tur geliştirme ana promptu](ai-thinking-136/SECOND-PASS-PROMPT.md) — 2.314 alt kararın ayrı kabulü, gerçek uygulama, CORE iki geçişi, GitHub/QA disiplini. İkinci tur uygulaması henüz başlamadı.
 
 - [CORE ikinci tur yürütme merkezi](ai-thinking-136/second-pass/README.md) — 2314 ayrı alt karar, P2-00 başlangıç kanıtı ve 01 paketleri; exact CI/browser açık.
+
+- [CORE P2-01.02 menü arka planı](ai-thinking-136/second-pass/P2-01.02.md) — mevcut CSS atmosferi, responsive ışık, opak fallback ve izole Chromium kanıtı; tam oyun kabulü açık.

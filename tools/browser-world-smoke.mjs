@@ -71,11 +71,19 @@ async function main() {
           noHorizontalOverflow: root.scrollWidth <= root.clientWidth + 1,
           topReachable: box(card).top >= box(root).top,
           oneScrollOwner: getComputedStyle(card).overflowY === 'visible',
+          backgroundColor: getComputedStyle(root).backgroundColor,
+          lightX: getComputedStyle(root).getPropertyValue('--menu-light-x').trim(),
+          lightY: getComputedStyle(root).getPropertyValue('--menu-light-y').trim(),
+          backgroundLayers: (getComputedStyle(root).backgroundImage.match(/gradient\(/g) || []).length,
           allTargets: buttons.length === 4 && buttons.every(btn => box(btn).height >= 46),
         };
       });
       if (layout.split !== split || !layout.noHorizontalOverflow || !layout.topReachable ||
           !layout.oneScrollOwner || !layout.allTargets) throw new Error('Menu layout mismatch: ' + JSON.stringify({width, height, ...layout}));
+      if (layout.backgroundColor !== 'rgb(16, 18, 16)' || layout.backgroundLayers !== 3 ||
+          layout.lightX !== (split ? '30%' : '50%') || layout.lightY !== (split ? '50%' : '32%')) {
+        throw new Error('Menu background mismatch: ' + JSON.stringify({width, height, ...layout}));
+      }
       await page.locator('#menuBtnSettings').scrollIntoViewIfNeeded();
       const bottomReachable = await page.locator('#menuBtnSettings').evaluate(el => {
         const bounds = el.getBoundingClientRect();

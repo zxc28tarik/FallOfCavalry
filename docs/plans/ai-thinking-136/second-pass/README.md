@@ -17,7 +17,7 @@ Her pakette karar kaydı, birinci CORE geçişinin sonucu, gerçek uygulama, gö
 
 ## Sonraki iş
 
-[P2-01.01 — Menü genel yerleşimi](P2-01.01.md): VERIFY_PENDING; gerçek responsive uygulama ve tarayıcı matrisi eklendi. P2-00 exact CI ve gerçek tarayıcı kanıtı açık. 01.01 gerçek ikinci geçiş ve kabul bekliyor; 01.02 sırada.
+[P2-01.01 — Menü genel yerleşimi](P2-01.01.md) ve [P2-01.02 — Arka plan](P2-01.02.md): VERIFY_PENDING. İkisi de gerçek CSS uygulaması ve izole Chromium kanıtı içeriyor. P2-00 ve bu iki paketin exact CI/tam oyun Chromium kabulü açık. Sıradaki bağımsız paket P2-01.03-01.04 (logo ve tipografi); nihai art onay kapıları korunur.
 
 ## Ana başlık envanteri
 
