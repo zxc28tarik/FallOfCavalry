@@ -19365,84 +19365,8 @@ function createSoldierPartTemplates() {
                     this.setOrderDestination(u,this.clampOrderPoint(a.x+(x-a.x)*scale,a.z+(z-a.z)*scale));
                 }
             }
-
-            // IMP-15D: use the authoritative formation geometry, terrain and weapon range.
-            orderedFormationMembers(group){
-                return group.soldiers.filter(u=>u.alive&&u.hp>0&&!u.isReserve&&!u.routing&&!u.withdrawing&&!u.withdrawn&&!u.capturedBy);
-            }
-            formationAttackPlan(group,members,defenders,form,mode,lane=0){
-                if(!members.length||!defenders.length)return false;
-                const sector=this.simulationSector||this.activeSector,terrain=this.terrainFor(sector);
-                const c=this.formationCenter(members),targetCenter=this.formationCenter(defenders);
-                const key=mode+':'+form+':'+defenders[0].groupId+':'+lane;
-                let plan=group.imp15dPlan;
-                if(!plan||plan.key!==key){plan=group.imp15dPlan={key,contact:null,yaw:null,blockedSince:null};}
-                const targetYaw=Math.atan2(targetCenter.x-c.x,targetCenter.z-c.z);
-                if(!defenders.includes(plan.contact)){
-                    const desired={x:targetCenter.x+Math.cos(targetYaw)*lane,z:targetCenter.z-Math.sin(targetYaw)*lane};
-                    plan.contact=defenders.reduce((best,u)=>!best||Math.hypot(u.position.x-desired.x,u.position.z-desired.z)<Math.hypot(best.position.x-desired.x,best.position.z-desired.z)?u:best,null);
-                    plan.yaw=null;plan.blockedSince=null;
-                }
-                const target=plan.contact.position, range=Math.min(...members.map(u=>this.getWeaponProperties(u).range));
-                const cavalry=members.some(u=>u.mountType!=='foot');
-                const facing=Number.isFinite(plan.yaw)?plan.yaw:Math.atan2(target.x-c.x,target.z-c.z);
-                const descriptor={group,members,cavalry,form,yaw:facing};
-                const raw=this.makeFormation(descriptor,{x:0,z:0},form,facing);
-                const front=Math.max(...raw.map(p=>p.x*Math.sin(facing)+p.z*Math.cos(facing)));
-                const distance=front+Math.max(.65,range*.7);
-                const anchor={x:target.x-Math.sin(facing)*distance,z:target.z-Math.cos(facing)*distance};
-                const points=this.fitFormation(this.makeFormation(descriptor,anchor,form,facing));
-                if(!points||points.some(p=>!RTSBattleEngine.passable(terrain,p.x,p.z)))return false;
-                const contact=members.some(u=>!!this.combatContact(u,defenders).target);
-                const close=Math.hypot(c.x-anchor.x,c.z-anchor.z)<1.5;
-                // If a valid formation cannot reach contact (e.g. terrain or an obstructed
-                // flank), use the existing contact pursuit rather than stall the battle.
-                if(!contact&&close){
-                    plan.blockedSince??=this.battleTime;
-                    if(this.battleTime-plan.blockedSince>2)return false;
-                }else plan.blockedSince=null;
-                plan.yaw=facing;group.formation=form;group.formationYaw=facing;
-                for(const p of points){
-                    const u=p.soldier,w=this.getWeaponProperties(u);
-                    u.formation=form;u.formationYaw=p.yaw;
-                    u.isBraced=false;u.braceYaw=null;
-                    const error=Math.hypot(u.position.x-p.x,u.position.z-p.z);
-                    // Do not pull ranged troops out of an established firing position.
-                    if(w.isRanged&&this.combatContact(u,defenders,w).target||error<=.18){
-                        u.targetPos=null;u.targetWaypoints=[];u.isCharging=false;
-                    }else{
-                        this.setOrderDestination(u,{x:p.x,z:p.z});
-                        u.isCharging=cavalry&&!w.isRanged&&mode!=='ordered_attack'&&Math.hypot(u.position.x-target.x,u.position.z-target.z)<18;
-                    }
-                }
-                return true;
-            }
-            updateCoordinatedPlayerOrders(){
-                const sector=this.simulationSector||this.activeSector,handled=new Set(),batches=new Map();
-                for(const g of sector?.playerGroups||[]){
-                    const active=this.orderedFormationMembers(g);
-                    const members=active.filter(u=>u.currentOrder==='attack'&&u.attackGroupId&&['attack','ordered_attack'].includes(u.attackMode||'attack'));
-                    if(!members.length||members.length!==active.length){g.imp15dPlan=null;continue;}
-                    const first=members[0],mode=first.attackMode||'attack',form=FormationController.normalize(g.formation||first.formation);
-                    if(!members.every(u=>u.attackGroupId===first.attackGroupId&&(u.attackMode||'attack')===mode)||!(mode==='ordered_attack'||['column','wedge'].includes(form))){g.imp15dPlan=null;continue;}
-                    if(!batches.has(first.attackGroupId))batches.set(first.attackGroupId,[]);
-                    batches.get(first.attackGroupId).push({g,members,mode,form});
-                }
-                for(const [id,batch] of batches){
-                    const defenders=this.enemyGroupMembers(id).filter(u=>!u.withdrawing&&!u.withdrawn);
-                    if(!defenders.length)continue;
-                    const tc=this.formationCenter(defenders),bc=this.formationCenter(batch.flatMap(p=>p.members)),yaw=Math.atan2(tc.x-bc.x,tc.z-bc.z);
-                    const lateral=p=>{const c=this.formationCenter(p.members);return c.x*Math.cos(yaw)-c.z*Math.sin(yaw);};
-                    batch.sort((a,b)=>lateral(a)-lateral(b)||a.g.id.localeCompare(b.g.id));
-                    for(let i=0;i<batch.length;i++){const p=batch[i],lane=(i-(batch.length-1)/2)*4;if(this.formationAttackPlan(p.g,p.members,defenders,p.form,p.mode,lane))for(const u of p.members)handled.add(u);}
-                }
-                return handled;
-            }
-
             updatePlayerOrderTargets() {
-                const formed=this.updateCoordinatedPlayerOrders();
                 for(const s of this.playerSoldiers) {
-                    if(formed.has(s))continue;
                     if(!s.alive||s.isReserve||s.withdrawing||s.currentOrder!=='attack'||!s.attackGroupId)continue;
                     const candidates=this.enemyGroupMembers(s.attackGroupId),{target,dist}=this.nearestLiving(s,candidates),contact=this.combatContact(s,candidates);
                     if(!target){this.clearOrderMotion(s);s.currentOrder='hold';continue;}
@@ -20216,7 +20140,7 @@ function createSoldierPartTemplates() {
             synchronizedPace(groups){
                 const cohorts=new Map(),unitPace=new Map();
                 for(const g of groups)for(const u of g.soldiers){
-                    if(!u.alive||u.hp<=0||u.isReserve||!u.targetPos||!(['move','regroup'].includes(u.currentOrder)||u.currentOrder==='attack'&&(u.attackMode==='ordered_attack'||['column','wedge'].includes(u.formation)||u.side==='enemy'&&g.imp15dPlan)))continue;
+                    if(!u.alive||u.hp<=0||u.isReserve||u.side!=='player'||!u.targetPos||!(['move','regroup'].includes(u.currentOrder)||u.currentOrder==='attack'&&u.attackMode==='ordered_attack'))continue;
                     const dist=Math.hypot(u.targetPos.x-u.position.x,u.targetPos.z-u.position.z);if(dist<=.08)continue;
                     const key=u.moveCohort||g;const entry=cohorts.get(key)||{duration:0,units:[]};entry.duration=Math.max(entry.duration,dist/Math.max(.01,this.movementSpeed(u)));entry.units.push([u,dist]);cohorts.set(key,entry);
                 }
@@ -20356,19 +20280,6 @@ function createSoldierPartTemplates() {
                         for(const u of grp.soldiers){if(!u.alive||u.isReserve)continue;u.isBraced=false;u.braceYaw=null;u.currentOrder='attack';}
                     }
 
-                    // Preserve the existing defensive AI; only coordinate active attacking groups.
-                    const active=this.orderedFormationMembers(grp);
-                    const candidates=opponents.filter(u=>!u.withdrawing&&!u.withdrawn);
-                    const hit=this.nearestLiving({position:{x:gx,z:gz}},candidates).target;
-                    if(hit&&active.length&&active.every(u=>!u.isBraced)){
-                        const defenders=candidates.filter(u=>u.groupId===hit.groupId);
-                        const form=FormationController.normalize(grp.formation);
-                        const attackForm=isCavalry?'wedge':(form==='column'?'column':'line');
-                        if(this.formationAttackPlan(grp,active,defenders,attackForm,'enemy_attack')){
-                            for(const u of active)u.currentOrder='attack';
-                            continue;
-                        }
-                    }
                     // Yakın dövüş birlikleri 22 metrede durmaz; menzillerine (2.8m - 3.5m) kadar hücuma devam eder!
                     const haltDist = isRanged ? wepProp.range*.8 : (isCavalry ? 3.5 : 2.8);
 
