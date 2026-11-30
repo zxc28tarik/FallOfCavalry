@@ -16,6 +16,9 @@ export class VisualSoldierPool {
    * @param {number} capacity  Önceden oluşturulacak VisualSoldier sayısı
    */
   constructor(scene, capacity = 350) {
+    if (!Number.isSafeInteger(capacity) || capacity < 0) {
+      throw new RangeError('Invalid visual pool capacity');
+    }
     this._scene = scene;
     this._capacity = capacity;
 
@@ -48,6 +51,7 @@ export class VisualSoldierPool {
    * @returns {VisualSoldier|null}
    */
   acquire(profileId, x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
     if (this._available.length === 0) {
       console.warn(
         `[VisualSoldierPool] Kapasite doldu (${this._capacity}). Yeni sprite yaratılmıyor.`,
