@@ -104,3 +104,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 115–136 ve ilk tur kapanışı](ai-thinking-136/FIRST-PASS-CLOSURE.md): 22 başlık kayıtları, gerçek teknik kapsam, doğrulama eksikleri ve ikinci ayrıntılı tur yaklaşımı. [136 başlık durumu](ai-thinking-136/PROGRESS.md).
 
 - [CORE ikinci tur geliştirme ana promptu](ai-thinking-136/SECOND-PASS-PROMPT.md) — 2.314 alt kararın ayrı kabulü, gerçek uygulama, CORE iki geçişi, GitHub/QA disiplini. İkinci tur uygulaması henüz başlamadı.
+
+- [CORE ikinci tur yürütme merkezi](ai-thinking-136/second-pass/README.md) — 2314 ayrı alt karar, P2-00 başlangıç kanıtı ve 01 paketleri; exact CI/browser açık.
