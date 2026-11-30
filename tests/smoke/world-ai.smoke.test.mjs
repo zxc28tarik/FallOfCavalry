@@ -5,6 +5,7 @@ import {
   ensureWorldParties,
   updateWorldParties,
   findRoadPath,
+  getBanditCap,
 } from '../../js/systems/world-ai.js';
 
 const cfg = {
@@ -83,5 +84,31 @@ describe('world-ai', () => {
     const path = findRoadPath(worldState, 20, 20, 120, 20);
     assert.ok(Array.isArray(path), 'findRoadPath should return array');
     assert.ok(path.length >= 1, 'findRoadPath should provide at least one waypoint when roads exist');
+  });
+});
+
+
+describe('world simulation configuration integrity', () => {
+  it('does not allocate parties for invalid count configuration', () => {
+    for (const invalid of [Infinity, NaN, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      const aiState = createInitialWorldAiState();
+      ensureWorldParties({ aiState, worldState, factions: [], currentDay: 1, cfg: {
+        ...cfg, MAX_BANDIT_PARTIES: invalid, MAX_PATROL_PARTIES: invalid, MAX_CARAVAN_PARTIES: invalid,
+      } });
+      assert.equal(aiState.parties.length, 0);
+    }
+  });
+  it('does not mutate state when simulation calendar configuration is invalid', () => {
+    const aiState = createInitialWorldAiState();
+    const initial = JSON.stringify(aiState);
+    ensureWorldParties({ aiState, worldState, factions: [], cfg, currentDay: Infinity });
+    ensureWorldParties({ aiState, worldState, factions: [], cfg: { ...cfg, RESPAWN_INTERVAL_DAYS: NaN }, currentDay: 1 });
+    assert.equal(JSON.stringify(aiState), initial);
+  });
+  it('keeps valid event count expansion and rejects unsafe expansion', () => {
+    const events = [{ type: 'BANDIT_SPIKE' }];
+    assert.equal(getBanditCap(events, 3, { BANDIT_SPIKE_MULT: 1.5 }), 5);
+    assert.equal(getBanditCap(events, 3, { BANDIT_SPIKE_MULT: Infinity }), 3);
+    assert.equal(getBanditCap(events, Infinity), 0);
   });
 });

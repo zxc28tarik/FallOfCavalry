@@ -220,18 +220,25 @@ export function spawnPartyCaravan(worldState, factions, ownerFactionId, cfg = {}
 }
 
 
+function normalizePartyCap(value) {
+  const cap = Number(value ?? 0);
+  return Number.isSafeInteger(cap) && cap >= 0 ? cap : 0;
+}
+
 export function getBanditCap(worldEvents, defaultCap, eventsCfg = null) {
-  const base = Math.max(0, Number(defaultCap ?? 0));
+  const base = normalizePartyCap(defaultCap);
   const spikeMult = Number(eventsCfg?.BANDIT_SPIKE_MULT ?? 1.5);
   const hasSpike = Array.isArray(worldEvents) && worldEvents.some((ev) => ev?.type === 'BANDIT_SPIKE');
   if (!hasSpike) return base;
-  return Math.max(base, Math.ceil(base * spikeMult));
+  const expanded = Math.ceil(base * spikeMult);
+  return Number.isSafeInteger(expanded) && expanded >= 0 ? Math.max(base, expanded) : base;
 }
 
 export function ensureWorldParties({ aiState, worldState, factions, cfg, currentDay, banditCapOverride }) {
   if (!aiState || !Array.isArray(aiState.parties)) return;
   const respawnDays = Number(cfg?.RESPAWN_INTERVAL_DAYS ?? 3);
   const dayNow = Number(currentDay ?? 0);
+  if (!Number.isFinite(dayNow) || dayNow < 0 || !Number.isFinite(respawnDays) || respawnDays < 0) return;
   if (aiState.parties.length === 0 && aiState.lastRespawnDay === 0) {
     aiState.lastRespawnDay = dayNow;
   }
@@ -240,15 +247,15 @@ export function ensureWorldParties({ aiState, worldState, factions, cfg, current
   const hasRoomByType = (kind, max) => aiState.parties.filter((p) => p?.alive !== false && p?.kind === kind).length < max;
   if (elapsed < respawnDays && aiState.parties.length > 0) return;
 
-  const banditCap = Number.isFinite(banditCapOverride) ? Number(banditCapOverride) : Number(cfg?.MAX_BANDIT_PARTIES ?? 0);
+  const banditCap = normalizePartyCap(Number.isFinite(banditCapOverride) ? banditCapOverride : cfg?.MAX_BANDIT_PARTIES);
   while (hasRoomByType('bandit', banditCap)) {
     aiState.parties.push(spawnPartyBandit(worldState, factions, cfg));
   }
   const hasSettlements = getSettlements(worldState).length > 0;
-  while (hasSettlements && hasRoomByType('patrol', Number(cfg?.MAX_PATROL_PARTIES ?? 0))) {
+  while (hasSettlements && hasRoomByType('patrol', normalizePartyCap(cfg?.MAX_PATROL_PARTIES))) {
     aiState.parties.push(spawnPartyPatrol(worldState, factions, null, cfg));
   }
-  while (hasSettlements && hasRoomByType('caravan', Number(cfg?.MAX_CARAVAN_PARTIES ?? 0))) {
+  while (hasSettlements && hasRoomByType('caravan', normalizePartyCap(cfg?.MAX_CARAVAN_PARTIES))) {
     aiState.parties.push(spawnPartyCaravan(worldState, factions, null, cfg));
   }
 

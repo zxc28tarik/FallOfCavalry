@@ -102,10 +102,10 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 96 | At animasyonları | 18 | BLOCKED | [96](stages/96-horse-animation-scope.md) |
 | 97 | Süvari animasyonları | 17 | BLOCKED | [97](stages/97-mounted-animation-scope.md) |
 | 98 | Şehir ve çevre animasyonları | 16 | BLOCKED | [98](stages/98-environment-animation-scope.md) |
-| 99 | Bireysel asker zekâsı | 17 | PLANNED | — |
-| 100 | Birlik zekâsı | 15 | PLANNED | — |
-| 101 | Savaş komutanı zekâsı | 16 | PLANNED | — |
-| 102 | Kampanya ve ordu zekâsı | 14 | PLANNED | — |
+| 99 | Bireysel asker zekâsı | 17 | BLOCKED | [99](stages/99-individual-ai-scope.md) |
+| 100 | Birlik zekâsı | 15 | BLOCKED | [100](stages/100-group-ai-scope.md) |
+| 101 | Savaş komutanı zekâsı | 16 | BLOCKED | [101](stages/101-commander-ai-scope.md) |
+| 102 | Kampanya ve ordu zekâsı | 14 | IN_PROGRESS | [102](stages/102-world-ai-config-integrity.md) |
 | 103 | Şehir yönetim zekâsı | 13 | PLANNED | — |
 | 104 | Tüccar ve kervan zekâsı | 13 | PLANNED | — |
 | 105 | Siyasi ve diplomatik zekâ | 14 | PLANNED | — |
@@ -205,3 +205,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 92 görünürlük sorgusu ve 93 frame sözleşmesi IN_PROGRESS; 91/94 BLOCKED. 50 teknik DONE, 32 BLOCKED, 12 IN_PROGRESS, 42 henüz ele alınmadı. Exact CI açık; yeni sanat veya dünya verisi yok.
 
 - 30 Kasım: 95 animasyon havuzu yaşam döngüsü IN_PROGRESS; 96–98 BLOCKED. 50 teknik DONE, 35 BLOCKED, 13 IN_PROGRESS, 38 henüz ele alınmadı. Exact CI açık; yeni klip veya sanat yok.
+
+- 30 Kasım: 102 kampanya simülasyonu yapılandırma bütünlüğü IN_PROGRESS; 99–101 BLOCKED. 50 teknik DONE, 38 BLOCKED, 14 IN_PROGRESS, 34 henüz ele alınmadı. Exact CI açık; yeni AI karar davranışı yok.
