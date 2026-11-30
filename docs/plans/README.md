@@ -38,3 +38,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - Görevlerin `DONE` durumu için commit + doğrulama kanıtı zorunludur.
 - Excel pano ve arşiv ZIP dosyaları daha önce sohbet eki olarak verilmiştir; GitHub'da sürümlenen ana takip kaynakları CSV/JSON'dur. Bunlardan Excel dışa aktarılabilir.
 
+
+- [30 Kasım 2026 — CORE 11 ve 12](ai-thinking-136/stages/11-world-structure.md): tüm geçici harita katmanlarının teknik denetimi ve [görsel referans kayıtları](ai-thinking-136/stages/12-world-visuals.md); final D00/G02/G03 kapıları açık.
