@@ -26,3 +26,6 @@
 56A: recruitment.js listAvailableRecruitOffers salt okunur filtre, nullish yerleşim ID, duplicate hire string kimlik eşleşmesi. city-services render ve hire aynı filtreyi kullanır, CityManager sonuç döndürür. Mevcut normal fiyatlar, tier, servis kilidi ve seed politikası korunur. Ölen/ayrılan kişinin aynı seed teklifinin yeniden çıkması ve kalıcı kaynak tükenmesi açık. Yeni doğal DOM işe alım testi yok.
 
 Rollback: ilgili kaynak, tests/unit/recruit-record-presentation.test.js ve sunum helper değişikliklerini revert. Reflection exact CI sonrası.
+
+## İkinci geçiş / kabul
+Exact a6e54170b37710a8972b91a9e4dc9e1b2fb82f72: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46431272916), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46431272806) completed/success. Reflection ve 01–16 yeniden taramada mevcut kayıt/sunum kontrolleri kabul; doğal işe alım akışı, kalıcı kişi ve sınıf sicili açık. DONE yalnız mevcut teknik kapsam.

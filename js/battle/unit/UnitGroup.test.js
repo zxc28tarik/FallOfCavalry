@@ -41,6 +41,16 @@ describe('UnitGroup', () => {
     expect(g.aliveSoldiers.every(s => s.alive)).toBe(true);
   });
 
+  it('malformed member references do not crash the living-member query', () => {
+    const valid = makeSoldiers(1)[0];
+    const members = [valid, null, {}, {alive:'true'}];
+    const group = new UnitGroup({id:'g-invalid',side:'player',unitClass:'azap',soldiers:members});
+    expect(group.size).toBe(4);
+    expect(group.aliveSoldiers).toEqual([valid]);
+    expect(group.soldiers).toBe(members);
+    expect(new UnitGroup({id:'g-empty',side:'player',unitClass:'azap',soldiers:{}}).size).toBe(0);
+  });
+
   it('aliveSoldiers — hepsi ölünce boş dizi döner', () => {
     const soldiers = makeSoldiers(3);
     soldiers.forEach(s => { s.alive = false; });

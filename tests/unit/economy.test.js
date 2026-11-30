@@ -418,6 +418,32 @@ describe('EconomyManager - Phase 5C', () => {
     expect(em.processDailyEconomy(3).tradePL).toBe(0);
   });
 
+  it('reports the actual wage debit and funding gap without changing the existing negative balance rule', () => {
+    const em=createEMForDaily();
+    em.game.playerParty.gold=2;
+    const result=em.processDailyEconomy(1);
+    expect(result.wageDebit).toBe(5);
+    expect(result.wageFundingGap).toBe(3);
+    expect(em.game.playerParty.gold).toBe(-3);
+  });
+
+  it('does not deduct an invalid wage record or treat it as zero', () => {
+    const em=createEMForDaily();
+    em.game.playerParty.roster[0].wagePerDay=NaN;
+    const result=em.processDailyEconomy(1);
+    expect(result.wageDebit).toBeNull();
+    expect(result.wageFundingGap).toBeNull();
+    expect(em.game.playerParty.gold).toBe(200);
+  });
+
+  it('reports actual food stock debit separately from calculated consumption', () => {
+    const em=createEMForDaily({supplies:{food:0.01}});
+    const result=em.processDailyEconomy(1);
+    expect(result.foodAfter).toBe(0);
+    expect(result.actualFoodDebit).toBe(.01);
+    expect(result.consumed).toBeGreaterThan(result.actualFoodDebit);
+  });
+
   it('processDailyEconomy deducts wages from gold', () => {
     const em = createEMForDaily();
     const goldBefore = em.game.playerParty.gold;

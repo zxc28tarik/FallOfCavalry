@@ -20,7 +20,7 @@ class UnitGroup {
     this.id              = config.id;
     this.side            = config.side;
     this.unitClass       = config.unitClass;
-    this.soldiers        = config.soldiers       ?? [];
+    this.soldiers        = Array.isArray(config.soldiers) ? config.soldiers : [];
     this.position        = config.position       ?? { x: 0, y: 0 };
     this.targetPosition  = { ...this.position };
     this.formationType   = config.formationType  ?? 'line';
@@ -44,7 +44,7 @@ class UnitGroup {
 
   /** Hayatta olan askerler. */
   get aliveSoldiers() {
-    return this.soldiers.filter(s => s.alive);
+    return this.soldiers.filter(s => s && typeof s === 'object' && s.alive === true);
   }
 
   // ── Pool arayüzü ──────────────────────────────────────────────────────────

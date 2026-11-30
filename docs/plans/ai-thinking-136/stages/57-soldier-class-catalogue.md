@@ -30,3 +30,6 @@
 57A: js/ui/recruit-info-model.js mevcut temin class ID'leri için Türkçe sunum etiketi, bilinmeyen için açık fallback; city-services mevcut sınıf satırında kullanır. Test mevcut katalog kapsamını doğrular; gerçek sınıf verisi/denge/ekipman ve 3D model değişmedi. Yeni sınıf oluşturulmadı.
 
 Rollback: ilgili kaynak, tests/unit/recruit-record-presentation.test.js ve sunum helper değişikliklerini revert. Reflection exact CI sonrası.
+
+## İkinci geçiş / kabul
+Exact a6e54170b37710a8972b91a9e4dc9e1b2fb82f72: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46431272916), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46431272806) completed/success. Reflection ve 01–16 yeniden taramada mevcut kayıt/sunum kontrolleri kabul; doğal işe alım akışı, kalıcı kişi ve sınıf sicili açık. DONE yalnız mevcut teknik kapsam.

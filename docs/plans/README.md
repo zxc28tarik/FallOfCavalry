@@ -72,3 +72,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 51–54](ai-thinking-136/stages/51-messengers-communication.md): [raporlar](ai-thinking-136/stages/52-reports-knowledge.md), [devletler arası savaş kayıtları](ai-thinking-136/stages/53-interstate-war-records.md), [ordu kayıtları](ai-thinking-136/stages/54-army-records.md). Haberleşme bağımlılığı ve mevcut teknik kayıt kontrolleri.
 
 - [30 Kasım 2026 — CORE 55–58](ai-thinking-136/stages/55-command-structure.md): [temin](ai-thinking-136/stages/56-recruitment.md), [sınıf sunumu](ai-thinking-136/stages/57-soldier-class-catalogue.md), [bireysel kayıt](ai-thinking-136/stages/58-individual-soldier-records.md). Mevcut veri/sunum düzeltmeleri ve açık komutan sicili.
+
+- [30 Kasım 2026 — CORE 59–62](ai-thinking-136/stages/59-unit-group-records.md): [eğitim](ai-thinking-136/stages/60-training-progression.md), [lojistik raporu](ai-thinking-136/stages/61-logistics-reporting.md), [maaş muhasebesi](ai-thinking-136/stages/62-payroll-accounting.md). Mevcut kayıt ve rapor kontrolleri, eğitim bağımlılığı açık.

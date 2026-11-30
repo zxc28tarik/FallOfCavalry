@@ -13,6 +13,10 @@ describe('campaign report and existing record integrity', () => {
     expect(body.innerHTML).toContain('Starvation:</b> —');
     expect(body.innerHTML).toContain('Raid:</b> —');
     expect(body.innerHTML).toContain('Morale:</b> 20 → - (Δ: -)');
+    expect(body.innerHTML).toContain('Maaş kesintisi:</b> - / kesinti anındaki altın açığı: -');
+    ui.show({day:4,wageDebit:5,wageFundingGap:3,consumed:2,actualFoodDebit:.5});
+    expect(body.innerHTML).toContain('Maaş kesintisi:</b> 5 / kesinti anındaki altın açığı: 3');
+    expect(body.innerHTML).toContain('tüketim sırasında stoktan düşen: 0.50');
     ui.show({day:5,starved:false,raid:{happened:false},camp:{active:false},moraleBefore:0,moraleAfter:0});
     expect(body.innerHTML).toContain('Starvation:</b> Hayır');
     expect(body.innerHTML).toContain('Raid:</b> Yok');

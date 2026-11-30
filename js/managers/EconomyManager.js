@@ -682,20 +682,31 @@ Up/Down select, Enter heal, Esc back`,
     this.game?.applyDailyEventEffects?.(day, activeEvents);
 
     const roster = playerParty.roster || [];
-    const totalWage = roster.reduce((sum, u) => sum + Math.max(0, Math.floor(u.wagePerDay ?? u.wage ?? 0)), 0);
+    const wageValues = Array.isArray(roster) ? roster.map(u => u?.wagePerDay ?? u?.wage ?? 0) : [];
+    const wagesValid = Array.isArray(roster) && wageValues.every(Number.isFinite);
+    const totalWage = wagesValid ? wageValues.reduce((sum, value) => sum + Math.max(0, Math.floor(value)), 0) : null;
+    const wageBalanceBefore = playerParty.gold;
+    const wageRecordValid = Number.isSafeInteger(totalWage) && Number.isFinite(wageBalanceBefore) &&
+      Number.isFinite(wageBalanceBefore - totalWage) && Math.abs(wageBalanceBefore - totalWage) <= Number.MAX_SAFE_INTEGER;
+    const wageFundingGap = wageRecordValid ? Math.max(0, totalWage - Math.max(0, wageBalanceBefore)) : null;
 
-    if (totalWage > 0) {
-      const canPay = (playerParty.gold ?? 0) >= totalWage;
+    if (!wageRecordValid) notes.push('Maaş kaydı geçersiz; kesinti uygulanmadı.');
+    if (wageRecordValid && totalWage > 0) {
+      const canPay = wageBalanceBefore >= totalWage;
       if (canPay) {
         playerParty.gold -= totalWage;
       } else {
         playerParty.gold -= totalWage;
         playerParty.morale = Math.max(10, (playerParty.morale ?? 50) - 5);
-        notes.push('Maaşlar ödenemedi, moral düştü.');
+        notes.push('Maaş kesintisi bakiyeye işlendi; mevcut altın yetersiz kaldı ve moral düştü.');
       }
     }
 
+    const foodAtConsumption = this.state.supplies.food;
     const supplyRes = suppliesSystem.applyEndOfDay(this.state, playerParty, { inCamp: Boolean(this.state?.camp?.active) });
+    const foodAfterConsumption = this.state.supplies.food;
+    const actualFoodDebit = Number.isFinite(foodAtConsumption) && Number.isFinite(foodAfterConsumption)
+      ? Math.max(0, Number((foodAtConsumption - foodAfterConsumption).toFixed(2))) : null;
 
     const raid = { happened: false, lossText: '' };
     if (this.state?.camp?.active) {
@@ -763,6 +774,7 @@ Up/Down select, Enter heal, Esc back`,
       foodBefore,
       foodAfter: Number(this.state?.supplies?.food ?? 0),
       consumed: Number(supplyRes?.consumed ?? 0),
+      actualFoodDebit,
       starved: Boolean(supplyRes?.starved),
       starvationMoraleDelta: Number(supplyRes?.moraleDelta ?? 0),
       weight,
@@ -773,6 +785,8 @@ Up/Down select, Enter heal, Esc back`,
       raid,
       goldBefore,
       goldAfter: Math.floor(playerParty.gold ?? 0),
+      wageDebit: wageRecordValid ? totalWage : null,
+      wageFundingGap,
       moraleBefore,
       moraleAfter: Math.floor(playerParty.morale ?? 50),
       tradePL: Number.isFinite(this.state.dailyLedger.tradePL) ? this.state.dailyLedger.tradePL : null,
