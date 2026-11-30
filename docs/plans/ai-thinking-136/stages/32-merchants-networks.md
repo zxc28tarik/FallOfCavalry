@@ -23,3 +23,6 @@
 
 ## Uygulama
 ensureTradeRoutes yeni üretimde id0 dahil unique canonical keys; mevcut kayıt dizisi yeniden yazılmaz. improve/damage invalid amount ve nonfinite sonuç reddi, route_connected_to_target_city sayı/metin uyumu. Mevcut sıralı bağlantılar gerçek coğrafi ağ değildir.
+
+## İkinci geçiş / kabul
+Exact 530eee38b12409debb960ef167ee8ab6fa292fa3: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46418286666), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46418286735) completed/success. Reflection ve 01–16 tekrar: mevcut teknik düzeltme ve test kanıtları kabul; doğal akışlar ve gerçek ekonomik ağ/kişi sicili doğrulanmadı. DONE yalnız mevcut teknik kapsam.

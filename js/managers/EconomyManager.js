@@ -507,7 +507,8 @@ Esc back`,
     const lines = wounded.length
       ? wounded.map((unit, i) => {
         const mark = i === this.cityHealerCursor ? '>' : ' ';
-        const missing = Math.max(0, (unit.maxHp ?? 0) - (unit.hp ?? 0));
+        if (unit.status !== 'wounded' || !Number.isFinite(unit.hp) || !Number.isFinite(unit.maxHp) || unit.maxHp <= 0 || unit.hp < 0 || !Number.isFinite(playerParty?.gold)) return false;
+    const missing = Math.max(0, unit.maxHp - unit.hp);
         const cost = Math.max(0, Math.ceil(missing * 0.2));
         return `${mark} ${unit.name} HP ${Math.floor(unit.hp ?? 0)}/${Math.floor(unit.maxHp ?? 1)} Cost:${cost}g`;
       }).join('\n')
@@ -616,9 +617,9 @@ Up/Down select, Enter heal, Esc back`,
     return true;
   }
 
-  healCurrentUnit() {
+  healCurrentUnit(unitId = null) {
     const wounded = this.game?.getWoundedUnits?.() || [];
-    const unit = wounded[this.cityHealerCursor];
+    const unit = unitId === null ? wounded[this.cityHealerCursor] : wounded.find(entry => entry?.id != null && String(entry.id) === String(unitId));
     const playerParty = this.game?.playerParty;
     if (!unit) {
       this.game?.setLastEventLog?.('No wounded unit selected');

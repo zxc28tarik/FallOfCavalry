@@ -34,14 +34,14 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 28 | Stok ve depolama | 15 | DONE | [28](stages/28-stock-storage.md) |
 | 29 | Arz, talep ve fiyatlandırma | 16 | DONE | [29](stages/29-supply-demand-pricing.md) |
 | 30 | Para ve finans | 18 | DONE | [30](stages/30-money-finance.md) |
-| 31 | Ticaret işlemleri | 18 | IN_PROGRESS | [31](stages/31-trade-transactions.md) |
-| 32 | Tüccarlar ve ticari ağlar | 14 | IN_PROGRESS | [32](stages/32-merchants-networks.md) |
-| 33 | Kervan sistemi | 26 | IN_PROGRESS | [33](stages/33-caravans.md) |
-| 34 | Karakter kimliği | 16 | IN_PROGRESS | [34](stages/34-character-identity.md) |
-| 35 | Karakter önem sınıfları | 11 | PLANNED | — |
-| 36 | Karakter statları ve kişisel durumları | 14 | PLANNED | — |
-| 37 | Karakter yaşam döngüsü | 15 | PLANNED | — |
-| 38 | Karakter ilişkileri | 15 | PLANNED | — |
+| 31 | Ticaret işlemleri | 18 | DONE | [31](stages/31-trade-transactions.md) |
+| 32 | Tüccarlar ve ticari ağlar | 14 | DONE | [32](stages/32-merchants-networks.md) |
+| 33 | Kervan sistemi | 26 | DONE | [33](stages/33-caravans.md) |
+| 34 | Karakter kimliği | 16 | DONE | [34](stages/34-character-identity.md) |
+| 35 | Karakter önem sınıfları | 11 | IN_PROGRESS | [35](stages/35-character-importance.md) |
+| 36 | Karakter statları ve kişisel durumları | 14 | IN_PROGRESS | [36](stages/36-character-stats.md) |
+| 37 | Karakter yaşam döngüsü | 15 | IN_PROGRESS | [37](stages/37-character-lifecycle.md) |
+| 38 | Karakter ilişkileri | 15 | IN_PROGRESS | [38](stages/38-character-relationships.md) |
 | 39 | Karakter davranışları | 15 | PLANNED | — |
 | 40 | Aile sistemi | 15 | PLANNED | — |
 | 41 | Hane ve hanedan yapıları | 14 | PLANNED | — |
@@ -173,3 +173,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 27/28 exact 65448966b03ed0be59bfc43540ae584b6be4e44b Web/Chromium PASS, teknik kapsam DONE. 29/30 IN_PROGRESS, gerçek üretim/talep ve finans defteri açık.
 
 - 30 Kasım: 29/30 exact d064b9b935a6f17ffb16ba93fa91a0b46553e727 Web/Chromium PASS, teknik kapsam DONE. Kullanıcı 31–34 ile dörderli ilerleme istedi. 31–34 IN_PROGRESS; gerçek ticari ağ, kervan ekonomisi ve kişi sicili açık.
+
+- 30 Kasım: 31–34 exact 530eee38b12409debb960ef167ee8ab6fa292fa3 Web/Chromium PASS, mevcut teknik kapsam DONE. 35–38 IN_PROGRESS; 35/38 tasarım kaydı, gerçek sistem bloke; 36/37 mevcut teknik düzeltmeler, exact CI açık. 35/38 sonraki test geçse bile gerçek uygulama kabulü değildir.

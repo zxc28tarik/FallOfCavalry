@@ -218,9 +218,9 @@ export class CityManager {
           g.gameFlowManager.setLastEventLog(summary.message);
         }
       },
-      onHeal: (index) => {
-        g.economyManager.cityHealerCursor = Math.max(0, Math.floor(Number(index) || 0));
-        const ok = g.economyManager.healCurrentUnit();
+      onHeal: (unitId) => {
+        if (unitId == null || String(unitId).trim() === '') return;
+        const ok = g.economyManager.healCurrentUnit(unitId);
         if (ok) g.saveManager.runAutosave('healing');
       },
       onConstruct: (result) => {

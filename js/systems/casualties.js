@@ -42,7 +42,10 @@ export function tickHealing({ party, cfg, isCamp, isStarving }) {
     let mult = 1;
     if (isCamp) mult *= Number(cfg?.HEAL_CAMP_MULT ?? 1.5);
     if (isStarving) mult *= Number(cfg?.HEAL_STARVING_MULT ?? 0.3);
-    unit.healProgress = Math.max(0, Number(unit.healProgress ?? 0)) + Number(cfg?.HEAL_PER_DAY ?? 0.4) * mult;
+    const gain = Number(cfg?.HEAL_PER_DAY ?? 0.4) * mult;
+    if (!Number.isFinite(gain) || gain < 0) continue;
+    const previous = Number.isFinite(unit.healProgress) ? Math.max(0, Math.min(1, unit.healProgress)) : 0;
+    unit.healProgress = previous + gain;
     if (unit.healProgress >= 1) {
       unit.status = 'healthy';
       unit.healProgress = 0;

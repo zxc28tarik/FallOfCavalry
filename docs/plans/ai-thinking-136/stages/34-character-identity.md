@@ -25,3 +25,6 @@
 
 ## Uygulama
 ensureRosterModel mevcut ek alanları spread ile korur, mevcut normalizasyon alanları değişmez. hireUnit aynı uid mevcutsa ve para yetersizse mutation öncesi ret. Teklif kimliği gerçek kişi sicili değildir; aynı seed teklifinin yeniden açılması, mevcut duplicate roster ve missing id repair, save alanları ayrıca açık. Yeni karakter, yaş, kültür/din veya geçmiş üretilmedi.
+
+## İkinci geçiş / kabul
+Exact 530eee38b12409debb960ef167ee8ab6fa292fa3: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46418286666), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46418286735) completed/success. Reflection ve 01–16 tekrar: mevcut teknik düzeltme ve test kanıtları kabul; doğal akışlar ve gerçek ekonomik ağ/kişi sicili doğrulanmadı. DONE yalnız mevcut teknik kapsam.

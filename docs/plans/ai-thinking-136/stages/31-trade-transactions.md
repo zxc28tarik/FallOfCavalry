@@ -27,3 +27,6 @@
 
 ## Uygulama
 CityManager DELIVERED gerçek result.qty; dailyLedger result.deltaGold kullanır ve bozuk önceki değer null kalır. Fiyat, izin, kapasite ve kontrat tasarımı değişmedi. Test gerçek partial sell; callback ve kontrat bütün akışı ayrıca açık.
+
+## İkinci geçiş / kabul
+Exact 530eee38b12409debb960ef167ee8ab6fa292fa3: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46418286666), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46418286735) completed/success. Reflection ve 01–16 tekrar: mevcut teknik düzeltme ve test kanıtları kabul; doğal akışlar ve gerçek ekonomik ağ/kişi sicili doğrulanmadı. DONE yalnız mevcut teknik kapsam.

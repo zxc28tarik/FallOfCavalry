@@ -793,10 +793,10 @@ export default class CityServicesUI {
   }
 
   renderHealing() {
-    const wounded = this.state?.battle ? [] : (this.state?.woundedUnits || []);
-    const actualWounded = Array.isArray(this.party?.roster)
-      ? this.party.roster.filter((unit) => (Number(unit.hp ?? unit.maxHp ?? 0) < Number(unit.maxHp ?? 0)))
-      : wounded;
+    const actualWounded = !this.state?.battle && Array.isArray(this.party?.roster)
+      ? this.party.roster.filter(unit => unit?.status === 'wounded' && unit.id != null && String(unit.id).trim() &&
+        Number.isFinite(unit.hp) && Number.isFinite(unit.maxHp) && unit.maxHp > 0 && unit.hp >= 0)
+      : [];
     this.setPanelChrome(
       'Saglik Alani',
       '<div class="city-panel-meta-line">Servis: Saglik ve Iyilestirme</div>',
@@ -810,7 +810,7 @@ export default class CityServicesUI {
                 <div class="font-bold text-sm">${escapeHtml(unit.name || `Birim ${index + 1}`)}</div>
                 <div class="text-xs opacity-80">HP ${Math.floor(Number(unit.hp ?? 0))}/${Math.floor(Number(unit.maxHp ?? 1))} - Maliyet: ${cost}g</div>
               </div>
-              <button class="action-btn btn-gold text-xs" data-action="heal-unit" data-id="${index}">Iyilestir</button>
+              <button class="action-btn btn-gold text-xs" data-action="heal-unit" data-id="${escapeHtml(unit.id)}">İyileştir</button>
             </div>
           `;
         }).join('')

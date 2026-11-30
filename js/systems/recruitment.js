@@ -27,8 +27,11 @@ export function ensureRosterModel(roster) {
     id: unit.id || `unit-${Date.now()}-${index}`,
     name: unit.name || unit.label || `Unit ${index + 1}`,
     class: unit.class || 'infantry',
-    hp: Math.max(1, Math.floor(unit.hp ?? unit.maxHp ?? 100)),
-    maxHp: Math.max(1, Math.floor(unit.maxHp ?? unit.hp ?? 100)),
+    hp: Math.min(
+      Math.max(1, Math.floor(Number.isFinite(unit.maxHp) ? unit.maxHp : Number.isFinite(unit.hp) ? unit.hp : 100)),
+      Math.max(1, Math.floor(Number.isFinite(unit.hp) ? unit.hp : Number.isFinite(unit.maxHp) ? unit.maxHp : 100)),
+    ),
+    maxHp: Math.max(1, Math.floor(Number.isFinite(unit.maxHp) ? unit.maxHp : Number.isFinite(unit.hp) ? unit.hp : 100)),
     atk: Math.max(1, Math.floor(unit.atk ?? 10)),
     def: Math.max(0, Math.floor(unit.def ?? 5)),
     wage: Math.max(0, Math.floor(unit.wage ?? unit.wagePerDay ?? 1)),
@@ -74,7 +77,7 @@ export function getRecruitPool(settlement, seed) {
 }
 
 export function canHire(playerGold, unit) {
-  return Number(playerGold || 0) >= Number(unit?.cost || 0);
+  return Number.isFinite(playerGold) && Number.isSafeInteger(unit?.cost) && unit.cost > 0 && playerGold >= unit.cost;
 }
 
 export function hireUnit(party, unit) {

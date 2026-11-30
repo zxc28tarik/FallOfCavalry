@@ -35,3 +35,6 @@
 
 ## Uygulama
 pickOtherSettlement geçerli koordinat/ID, current arrived city exclusion caravan only; homeCityId değişmez. Diğer party seçiciler de geçersiz şehirleri dışlar. Mevcut hız, path interpolation, despawn ve karşılaşma davranışları değişmez. Tek şehirde mevcut roam fallback. Yeni save alanı yok.
+
+## İkinci geçiş / kabul
+Exact 530eee38b12409debb960ef167ee8ab6fa292fa3: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46418286666), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46418286735) completed/success. Reflection ve 01–16 tekrar: mevcut teknik düzeltme ve test kanıtları kabul; doğal akışlar ve gerçek ekonomik ağ/kişi sicili doğrulanmadı. DONE yalnız mevcut teknik kapsam.
