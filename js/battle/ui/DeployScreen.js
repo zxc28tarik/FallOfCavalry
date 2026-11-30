@@ -41,6 +41,7 @@ export class DeployScreen {
     this._container = null;
 
     this._visible = false;
+    this._confirmed = false;
 
     // Round-robin başlangıç atamaları
     this._initAssignments();
@@ -85,7 +86,9 @@ export class DeployScreen {
    * @param {number} direction  +1 veya -1
    */
   _adjustGroupSector(groupId, direction) {
-    const current = this.assignments.get(groupId) ?? 0;
+    if (!this.assignments.has(groupId) || (direction !== 1 && direction !== -1)) return;
+    const current = this.assignments.get(groupId);
+    if (!Number.isSafeInteger(current)) return;
     const next    = current + direction;
     if (next < 0 || next >= this.selectedSectorCount) return;
     this.assignments.set(groupId, next);
@@ -137,7 +140,18 @@ export class DeployScreen {
    * Hiçbir sektör SECTOR_SOLDIER_LIMIT'i aşmıyorsa true döner.
    * @returns {boolean}
    */
+  _hasValidAssignments() {
+    const ids = new Set(this.playerGroups.map(group => group.id));
+    if (ids.size !== this.playerGroups.length || this.assignments.size !== ids.size) return false;
+    for (const id of ids) {
+      const index = this.assignments.get(id);
+      if (!Number.isSafeInteger(index) || index < 0 || index >= this.selectedSectorCount) return false;
+    }
+    return true;
+  }
+
   _validateSectors() {
+    if (!this._hasValidAssignments()) return false;
     for (let i = 0; i < this.selectedSectorCount; i++) {
       if (this._getSectorSoldierCount(i) > SECTOR_SOLDIER_LIMIT) return false;
     }
@@ -149,10 +163,15 @@ export class DeployScreen {
    * Geçemezse uyarı gösterir.
    */
   _confirmDeploy() {
+    if (this._confirmed) return;
     if (!Number.isSafeInteger(this.selectedSectorCount) ||
         this.selectedSectorCount < this.sectorManager.minAllowed ||
         this.selectedSectorCount > this.sectorManager.maxAllowed) {
       if (this._visible) this._showWarning('Geçersiz sektör sayısı.');
+      return;
+    }
+    if (!this._hasValidAssignments()) {
+      if (this._visible) this._showWarning('Grup kayıtları geçersiz.');
       return;
     }
     if (!this._validateSectors()) {
@@ -163,7 +182,13 @@ export class DeployScreen {
       }
       return;
     }
-    this.onDeployConfirmed(this.selectedSectorCount, this.assignments);
+    this._confirmed = true;
+    try {
+      this.onDeployConfirmed(this.selectedSectorCount, this.assignments);
+    } catch (error) {
+      this._confirmed = false;
+      throw error;
+    }
     this.hide();
   }
 

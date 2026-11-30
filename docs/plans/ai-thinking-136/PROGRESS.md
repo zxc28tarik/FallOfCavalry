@@ -78,10 +78,10 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 72 | Savaşın başlatılması | 13 | IN_PROGRESS | [72](stages/72-deploy-input-integrity.md) |
 | 73 | Savaş alanı tasarımı | 20 | BLOCKED | [73](stages/73-battlefield-scope.md) |
 | 74 | Savaş sektörleri | 14 | IN_PROGRESS | [74](stages/74-sector-count-integrity.md) |
-| 75 | Savaş öncesi konuşlandırma | 13 | PLANNED | — |
-| 76 | Formasyonlar | 22 | PLANNED | — |
-| 77 | Savaş emirleri | 22 | PLANNED | — |
-| 78 | Asker hareketleri | 17 | PLANNED | — |
+| 75 | Savaş öncesi konuşlandırma | 13 | IN_PROGRESS | [75](stages/75-deployment-ui-integrity.md) |
+| 76 | Formasyonlar | 22 | BLOCKED | [76](stages/76-formation-visual-scope.md) |
+| 77 | Savaş emirleri | 22 | BLOCKED | [77](stages/77-order-scope.md) |
+| 78 | Asker hareketleri | 17 | IN_PROGRESS | [78](stages/78-animation-record-integrity.md) |
 | 79 | Yakın dövüş | 19 | PLANNED | — |
 | 80 | Menzilli savaş | 17 | PLANNED | — |
 | 81 | Süvari savaşı | 18 | PLANNED | — |
@@ -193,3 +193,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 63 düzeltme ve regresyon 5881f333d777ec6669ff259c64f4377525ccf3a1; exact CI henüz doğrulanmadı. 67/70 mevcut kayıt/profil kontrolleri IN_PROGRESS; 68/69 BLOCKED. 50 teknik DONE, 17 BLOCKED, 3 IN_PROGRESS, 66 henüz ele alınmadı. G14 ve ayrı 3D kararları korunur.
 
 - 30 Kasım: 71/73 BLOCKED; 72/74 mevcut arayüz ve veri sınırı kontrolleri IN_PROGRESS. 63/67/70 exact CI doğrulanmadı. 50 teknik DONE, 19 BLOCKED, 5 IN_PROGRESS, 62 henüz ele alınmadı.
+
+- 30 Kasım: 75/78 arayüz ve animasyon kayıt bütünlüğü IN_PROGRESS; 76/77 kapsam açık BLOCKED. 50 teknik DONE, 21 BLOCKED, 7 IN_PROGRESS, 58 henüz ele alınmadı. Exact CI doğrulanmadı.

@@ -229,3 +229,34 @@ describe('sector selection record integrity', () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 });
+
+describe('deployment UI record integrity', () => {
+  it('rejects missing, unknown and invalid assignment records', () => {
+    const confirm = vi.fn();
+    const ds = makeDeployScreen(makeSectorManager(), [makeGroup('a'), makeGroup('b')], confirm);
+    for (const invalid of [new Map([['a', 0]]), new Map([['a', 0], ['c', 1]]), new Map([['a', 0], ['b', 9]]), new Map([['a', 0], ['b', NaN]]), new Map([['a', 0], ['b', 0.5]])]) {
+      ds.assignments = invalid;
+      ds._confirmDeploy();
+    }
+    expect(confirm).not.toHaveBeenCalled();
+  });
+  it('rejects duplicate group IDs', () => {
+    const confirm = vi.fn();
+    const ds = makeDeployScreen(makeSectorManager(), [makeGroup('a'), makeGroup('a')], confirm);
+    ds._confirmDeploy();
+    expect(confirm).not.toHaveBeenCalled();
+  });
+  it('ignores unknown identifiers and invalid adjustment input', () => {
+    const ds = makeDeployScreen(makeSectorManager(), [makeGroup('a')]);
+    ds._adjustGroupSector('unknown', 1);
+    ds._adjustGroupSector('a', NaN);
+    expect([...ds.assignments]).toEqual([['a', 0]]);
+  });
+  it('confirms a valid screen once even with repeated requests', () => {
+    const confirm = vi.fn();
+    const ds = makeDeployScreen(makeSectorManager(), [makeGroup('a')], confirm);
+    ds._confirmDeploy();
+    ds._confirmDeploy();
+    expect(confirm).toHaveBeenCalledOnce();
+  });
+});

@@ -204,3 +204,17 @@ describe('resolveAndPlay', () => {
     expect(vs.playAnimation).toHaveBeenCalledWith('death', null);
   });
 });
+
+describe('missing animation record integrity', () => {
+  it('returns null for a missing actor record', () => {
+    for (const soldier of [null, undefined, 'invalid', 0]) {
+      expect(resolveAnimationKey(soldier, 'walk', warriorProfile)).toBeNull();
+    }
+  });
+  it('does not invoke the visual API for missing actors or wrappers', () => {
+    const visual = { playAnimation: vi.fn() };
+    resolveAndPlay(visual, null, 'walk');
+    expect(visual.playAnimation).not.toHaveBeenCalled();
+    expect(() => resolveAndPlay(null, { visualProfileId: 'tiny_warrior' }, 'walk')).not.toThrow();
+  });
+});

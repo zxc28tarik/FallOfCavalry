@@ -80,3 +80,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 67–70](ai-thinking-136/stages/67-armor-clothing-records.md): [mekanik kapsam](ai-thinking-136/stages/68-armor-mechanics-scope.md), [kalkan sicili](ai-thinking-136/stages/69-shield-records-scope.md), [binek profil bütünlüğü](ai-thinking-136/stages/70-mount-profile-integrity.md). Mevcut kayıt ve profil kontrolleri; yeni içerik ve sanat yok.
 
 - [30 Kasım 2026 — CORE 71–74](ai-thinking-136/stages/71-equipment-record-scope.md): [başlangıç veri kontrolü](ai-thinking-136/stages/72-deploy-input-integrity.md), [arazi kapsamı](ai-thinking-136/stages/73-battlefield-scope.md), [sektör sayısı bütünlüğü](ai-thinking-136/stages/74-sector-count-integrity.md). Mevcut geçerli akış korunur; nihai ekipman ve coğrafya açık.
+
+- [30 Kasım 2026 — CORE 75–78](ai-thinking-136/stages/75-deployment-ui-integrity.md): [görsel dizilim kapsamı](ai-thinking-136/stages/76-formation-visual-scope.md), [emir kapsamı](ai-thinking-136/stages/77-order-scope.md), [animasyon kayıt bütünlüğü](ai-thinking-136/stages/78-animation-record-integrity.md). Mevcut arayüz ve görsel kayıt kontrolleri.

@@ -96,7 +96,7 @@ function _resolveFromProfile(profile, key) {
  * @returns {string|null}
  */
 export function resolveAnimationKey(soldier, action, profile) {
-  if (!profile) return null;
+  if (!profile || !soldier || typeof soldier !== 'object') return null;
 
   // ── Saldırı ─────────────────────────────────────────────────────────────
   if (action === 'attack') {
@@ -148,6 +148,7 @@ export function resolveAnimationKey(soldier, action, profile) {
  * @param {"idle"|"walk"|"attack"|"death"} action
  */
 export function resolveAndPlay(visualSoldier, soldier, action) {
+  if (!soldier || typeof soldier !== 'object' || typeof visualSoldier?.playAnimation !== 'function') return;
   const profile = getVisualProfile(soldier.visualProfileId);
   if (!profile) {
     console.warn(`[AnimationResolver] Profil bulunamadı: "${soldier.visualProfileId}"`);
