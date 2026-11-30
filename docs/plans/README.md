@@ -102,3 +102,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 111–114](ai-thinking-136/stages/111-world-event-record-integrity.md): [oyuncu ilerleme kapsamı](ai-thinking-136/stages/112-player-progression-scope.md), [kampanya devamlılığı](ai-thinking-136/stages/113-campaign-continuity-scope.md), [sanat yönetimi](ai-thinking-136/stages/114-art-direction-scope.md). İlk tur olay kaydı kontrolleri.
 
 - [30 Kasım 2026 — CORE 115–136 ve ilk tur kapanışı](ai-thinking-136/FIRST-PASS-CLOSURE.md): 22 başlık kayıtları, gerçek teknik kapsam, doğrulama eksikleri ve ikinci ayrıntılı tur yaklaşımı. [136 başlık durumu](ai-thinking-136/PROGRESS.md).
+
+- [CORE ikinci tur geliştirme ana promptu](ai-thinking-136/SECOND-PASS-PROMPT.md) — 2.314 alt kararın ayrı kabulü, gerçek uygulama, CORE iki geçişi, GitHub/QA disiplini. İkinci tur uygulaması henüz başlamadı.
