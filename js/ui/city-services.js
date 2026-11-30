@@ -402,6 +402,12 @@ export default class CityServicesUI {
 
     const ownership = canPlayerManageSettlement(this.currentSettlement, this.party?.factionId || CONST.FACTION.ID.PLAYER);
     const options = listBuildOptionsForParcel(this.currentSettlement, parcelId);
+    const present = new Set(parcel.buildingIds || []);
+    const available = new Set(options.map(option => option.id));
+    const pool = (parcel.allowedBuildingIds || []).filter(id => !present.has(id));
+    const unavailable = pool.filter(id => !available.has(id))
+      .map(id => getCityBuildingDef(id)?.name).filter(Boolean);
+    const visualCapacity = Number.isFinite(parcel.maxVisibleBuildings) ? parcel.maxVisibleBuildings : null;
 
     const buildingRows = (parcel.buildingIds || []).map((buildingId) => {
       const def = getCityBuildingDef(buildingId);
@@ -442,8 +448,8 @@ export default class CityServicesUI {
                 <div>
                   <div class="font-bold text-sm">${escapeHtml(option.name)}</div>
                   <div class="text-xs opacity-75">Maliyet: ${Number(option.buildCostGold || 0)}g</div>
-                  <div class="text-xs opacity-70">+ ${(option.bonuses || []).join(', ') || '-'}</div>
-                  <div class="text-xs opacity-70">- ${(option.penalties || []).join(', ') || '-'}</div>
+                  <div class="text-xs opacity-70">Amaçlanan fayda: ${escapeHtml((option.bonuses || []).join(', ') || '—')}</div>
+                  <div class="text-xs opacity-70">Olası bedel: ${escapeHtml((option.penalties || []).join(', ') || '—')}</div>
                 </div>
                 <button
                   class="action-btn ${affordable ? 'btn-gold' : 'btn-dark'} text-xs"
@@ -461,7 +467,8 @@ export default class CityServicesUI {
     this.setPanelChrome(
       parcel.label,
       `<div class="city-panel-meta-line">Alan tipi: ${escapeHtml(parcel.areaType || 'alan')}</div>
-       <div class="city-panel-meta-line">Doluluk: ${escapeHtml(CITY_AREA_FILL_LABELS[parcel.fill] || parcel.fillLabel || 'Bos')}</div>`,
+       <div class="city-panel-meta-line">Doluluk: ${escapeHtml(CITY_AREA_FILL_LABELS[parcel.fill] || parcel.fillLabel || 'Bos')}</div>
+       <div class="city-panel-meta-line">Mevcut yapı: ${present.size}${visualCapacity === null ? '' : ` · Tam görünüm: ${visualCapacity}`}</div>`,
       `
         <div class="city-overview-section">
           <div class="city-overview-section__title">Bolge Ozeti</div>
@@ -473,6 +480,7 @@ export default class CityServicesUI {
         </div>
         ${!ownership && options.length ? '<div class="text-xs opacity-70">Bu sehir sana ait olmadigi icin gelisim yapamazsin.</div>' : ''}
         ${buildRows}
+        ${unavailable.length ? `<div class="city-overview-section"><div class="city-overview-section__title">Şu anda eklenemeyen yapılar</div><div class="text-sm opacity-75">${escapeHtml(unavailable.join(', '))}</div></div>` : ''}
         <div class="city-panel-actions">
           <button class="action-btn btn-dark text-xs" data-action="show-overview">Genel Bakis</button>
         </div>
@@ -569,8 +577,8 @@ export default class CityServicesUI {
                 <div>
                   <div class="font-bold text-sm">${escapeHtml(option.name)}</div>
                   <div class="text-xs opacity-80">Maliyet: ${Number(option.buildCostGold || 0)}g · Min tier: ${Number(option.minTier || 1)}</div>
-                  <div class="text-xs opacity-70 mt-1">+ ${(option.bonuses || []).join(', ') || '-'}</div>
-                  <div class="text-xs opacity-70">- ${(option.penalties || []).join(', ') || '-'}</div>
+                  <div class="text-xs opacity-70 mt-1">Amaçlanan fayda: ${escapeHtml((option.bonuses || []).join(', ') || '—')}</div>
+                  <div class="text-xs opacity-70">Olası bedel: ${escapeHtml((option.penalties || []).join(', ') || '—')}</div>
                 </div>
                 <button
                   class="action-btn ${affordable ? 'btn-gold' : 'btn-dark'} text-xs"

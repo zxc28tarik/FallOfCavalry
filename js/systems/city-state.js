@@ -234,11 +234,11 @@ function getAreaFillForSettlement(area, settlement, { tier, role }) {
 
 function inferFillFromAreaBuildings(area, buildingIds = []) {
   const count = Array.isArray(buildingIds) ? buildingIds.length : 0;
-  const fullCap = Math.max(
-    Number(area?.maxBuildingsByFill?.full ?? 0),
-    Number(area?.buildingPoolIds?.length ?? 0),
-    1,
-  );
+  // The full visual variant is not the size of the catalogue pool.
+  const visualCap = Number(area?.maxBuildingsByFill?.full);
+  const fullCap = Number.isFinite(visualCap) && visualCap > 0
+    ? visualCap
+    : Math.max(Number(area?.buildingPoolIds?.length ?? 0), 1);
   if (count <= 0) return CITY_AREA_FILL.EMPTY;
   if (count >= fullCap) return CITY_AREA_FILL.FULL;
   if (count >= Math.ceil(fullCap * 0.5)) return CITY_AREA_FILL.HALF;
@@ -680,7 +680,7 @@ export function getCityServiceRequirementText(serviceId) {
 export function listBuildOptionsForParcel(settlement, parcelId) {
   const cityState = ensureSettlementCityState(settlement);
   const parcel = cityState?.parcels?.find((entry) => entry.id === parcelId);
-  if (!parcel || parcel.buildDisabled) return [];
+  if (!parcel || parcel.buildDisabled || parcel.state === CITY_PARCEL_STATE.LOCKED) return [];
   const factionId = cityState?.historicalFactionId || getHistoricalFactionId(settlement);
   const tier = cityState?.tier || inferBaseTier(settlement);
   const existingBuildingIds = new Set(parcel.buildingIds || []);
@@ -729,7 +729,7 @@ export function constructBuildingOnParcel(settlement, parcelId, buildingId, {
   if (!listBuildOptionsForParcel(settlement, parcelId).some((option) => option.id === def.id)) {
     return { ok: false, message: 'Bu bina bu alana kurulamiyor.' };
   }
-  if (Number(availableGold) < Number(def.buildCostGold || 0)) {
+  if (!Number.isFinite(availableGold) || availableGold < Number(def.buildCostGold || 0)) {
     return { ok: false, message: 'Altin yetersiz.' };
   }
 

@@ -21,3 +21,6 @@
 
 ## Uygulama 17A
 39656baa0c9fe5e8d631601f9f3cf88b05d24610: js/systems/settlement-picking.js finite x/y fallback, koordinat yoksa NaN ve mesafe Infinity; mevcut gerçek 0 geçerli. js/ui/city-info-model.js getSettlementTypeLabel dört mevcut türü Türkçeleştirir, eksik/unsupported türü bilinmiyor gösterir. CityServicesUI subtitle yeni helper. Unit test gerçek origin ve eksik konum ayrımı. Tür/rol/tier, ekonomi, kayıt şeması ve harita yerleşimi değişmedi. Nihai tarihsel taksonomi D00 açık. 
+
+## İkinci geçiş / kabul
+Exact 563a570baa3a8ccedf88570e538cf0d1fff7d083: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46388524500) ve [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46388524583) completed/success. Overview hidden 447541, leaked 0, visible 70, full runtime completed PASS_BOOT_WORLD_SAVELOAD. Önceki HUD timeout tekrarlanmadı, kesin nedeni belirlenmedi. Reflection ve 01–16: önceki problem ve kaynak kapsamı, mevcut küçük düzeltmeler, gerçek test, korunmuş değerler ve açık doğal/nihai görsel kapsam yeniden değerlendirildi. DONE mevcut teknik kapsamla sınırlı; tarihsel takvim, gerçek bilgi snapshot, final şehir art ve yeni türler açık.

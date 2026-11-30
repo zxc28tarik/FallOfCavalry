@@ -859,7 +859,7 @@ const BUILDING_DEFS = Object.freeze([
 const BUILDING_INDEX = new Map(BUILDING_DEFS.map((def) => [def.id, def]));
 
 export function listCityBuildingDefs() {
-  return BUILDING_DEFS.map((def) => ({ ...def }));
+  return BUILDING_DEFS.map((def) => getCityBuildingDef(def.id));
 }
 
 export function getCityBuildingDef(id) {
@@ -885,7 +885,7 @@ export function getCityBuildingLabel(id) {
 export function listCityBuildingsForService(serviceId) {
   return BUILDING_DEFS
     .filter((def) => Array.isArray(def.services) && def.services.includes(serviceId))
-    .map((def) => ({ ...def }));
+    .map((def) => getCityBuildingDef(def.id));
 }
 
 export function listInfrastructureBuildingIds() {
