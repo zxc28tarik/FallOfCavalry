@@ -23,6 +23,7 @@ function mulberry32(seed) {
 export function ensureRosterModel(roster) {
   if (!Array.isArray(roster)) return [];
   return roster.map((unit, index) => ({
+    ...unit,
     id: unit.id || `unit-${Date.now()}-${index}`,
     name: unit.name || unit.label || `Unit ${index + 1}`,
     class: unit.class || 'infantry',
@@ -78,9 +79,12 @@ export function canHire(playerGold, unit) {
 
 export function hireUnit(party, unit) {
   if (!party || !unit) return { ok: false, message: 'Geçersiz birim.' };
+  if (!canHire(party.gold, unit)) return { ok: false, message: 'Altın yetersiz.' };
+  if (unit.uid && Array.isArray(party.roster) && party.roster.some(entry => entry?.id === unit.uid)) {
+    return { ok: false, message: 'Bu kişi zaten birliğinde.' };
+  }
   if (!Array.isArray(party.roster)) party.roster = [];
   party.roster = ensureRosterModel(party.roster);
-  if (!canHire(party.gold, unit)) return { ok: false, message: 'Altın yetersiz.' };
 
   const next = {
     id: unit.uid || `${unit.id}-${Date.now()}-${party.roster.length + 1}`,

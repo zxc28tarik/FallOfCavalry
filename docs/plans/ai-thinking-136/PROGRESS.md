@@ -32,12 +32,12 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 26 | Mal sistemi | 20 | DONE | [26](stages/26-goods.md) |
 | 27 | Üretim sistemi | 23 | DONE | [27](stages/27-production.md) |
 | 28 | Stok ve depolama | 15 | DONE | [28](stages/28-stock-storage.md) |
-| 29 | Arz, talep ve fiyatlandırma | 16 | IN_PROGRESS | [29](stages/29-supply-demand-pricing.md) |
-| 30 | Para ve finans | 18 | IN_PROGRESS | [30](stages/30-money-finance.md) |
-| 31 | Ticaret işlemleri | 18 | PLANNED | — |
-| 32 | Tüccarlar ve ticari ağlar | 14 | PLANNED | — |
-| 33 | Kervan sistemi | 26 | PLANNED | — |
-| 34 | Karakter kimliği | 16 | PLANNED | — |
+| 29 | Arz, talep ve fiyatlandırma | 16 | DONE | [29](stages/29-supply-demand-pricing.md) |
+| 30 | Para ve finans | 18 | DONE | [30](stages/30-money-finance.md) |
+| 31 | Ticaret işlemleri | 18 | IN_PROGRESS | [31](stages/31-trade-transactions.md) |
+| 32 | Tüccarlar ve ticari ağlar | 14 | IN_PROGRESS | [32](stages/32-merchants-networks.md) |
+| 33 | Kervan sistemi | 26 | IN_PROGRESS | [33](stages/33-caravans.md) |
+| 34 | Karakter kimliği | 16 | IN_PROGRESS | [34](stages/34-character-identity.md) |
 | 35 | Karakter önem sınıfları | 11 | PLANNED | — |
 | 36 | Karakter statları ve kişisel durumları | 14 | PLANNED | — |
 | 37 | Karakter yaşam döngüsü | 15 | PLANNED | — |
@@ -171,3 +171,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 25/26 exact 0084dbe829e4bb910f8c0ab7cfbba9daab886edb Web + Chromium PASS, mevcut teknik kapsam DONE. 27/28 IN_PROGRESS; gerçek üretim ve bağımsız depolar açık.
 
 - 30 Kasım: 27/28 exact 65448966b03ed0be59bfc43540ae584b6be4e44b Web/Chromium PASS, teknik kapsam DONE. 29/30 IN_PROGRESS, gerçek üretim/talep ve finans defteri açık.
+
+- 30 Kasım: 29/30 exact d064b9b935a6f17ffb16ba93fa91a0b46553e727 Web/Chromium PASS, teknik kapsam DONE. Kullanıcı 31–34 ile dörderli ilerleme istedi. 31–34 IN_PROGRESS; gerçek ticari ağ, kervan ekonomisi ve kişi sicili açık.

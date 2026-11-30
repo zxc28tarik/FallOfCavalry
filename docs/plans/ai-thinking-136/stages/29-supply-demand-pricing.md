@@ -25,3 +25,6 @@
 
 ## Uygulama
 trade.getActiveOpportunity nullish key id0, finite positive bonus ve finite expiry, geçerli dönem; getPrice bozuk nonpositive/nonfinite/unsafe sonuç NaN, mevcut 1 alt sınırı geçerli pozitif fiyat için korunur. CityServicesUI geçersiz quote — ve ilgili buton disabled; mevcut buy/sell total guard. Normal fiyat katsayıları ve UI/işlem ortak context değişmedi. CityManager context'te worldEvents eksik, bu tur savaş etkilerini aktive ederek denge değiştirme yapılmadı. Unknown getPrice fallback 1 ayrı açık; trade unknown guard mevcut. Unit opportunity ve invalid quote.
+
+## İkinci geçiş / kabul
+Exact d064b9b935a6f17ffb16ba93fa91a0b46553e727: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46417506064), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46417505900) completed/success. Reflection ve 01–16 tekrar: mevcut fiyat ve dönemsel nakit akışı düzeltmeleri testle doğrulandı; önceki ekonomi politikaları korunur. Gerçek arz/talep/üretim ve finans sistemi açık. DONE yalnız mevcut teknik kapsam.

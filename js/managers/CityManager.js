@@ -145,7 +145,8 @@ export class CityManager {
           this.state.dailyLedger = this.state.dailyLedger && typeof this.state.dailyLedger === 'object'
             ? this.state.dailyLedger
             : { tradePL: 0 };
-          this.state.dailyLedger.tradePL = Number(this.state.dailyLedger.tradePL ?? 0) - Number(result?.spentGold ?? 0);
+          const previous = this.state.dailyLedger.tradePL;
+          this.state.dailyLedger.tradePL = Number.isFinite(previous) ? previous + result.deltaGold : null;
         }
         g.gameFlowManager.setLastEventLog(result?.message || 'İşlem tamamlandı.');
         if (result?.ok) g.saveManager.runAutosave('trade');
@@ -161,11 +162,12 @@ export class CityManager {
           this.state.dailyLedger = this.state.dailyLedger && typeof this.state.dailyLedger === 'object'
             ? this.state.dailyLedger
             : { tradePL: 0 };
-          this.state.dailyLedger.tradePL = Number(this.state.dailyLedger.tradePL ?? 0) + Number(result?.earnedGold ?? 0);
+          const previous = this.state.dailyLedger.tradePL;
+          this.state.dailyLedger.tradePL = Number.isFinite(previous) ? previous + result.deltaGold : null;
         }
         g.gameFlowManager.setLastEventLog(result?.message || 'İşlem tamamlandı.');
         if (result?.ok && (CONST.normalizeTradeGoodId?.(itemId) || itemId) === 'wheat') {
-          emitContractEvent({ type: 'DELIVERED', itemId: 'food', qty, cityId: settlement.id }, g.playerParty);
+          emitContractEvent({ type: 'DELIVERED', itemId: 'food', qty: result.qty, cityId: settlement.id }, g.playerParty);
         }
         if (result?.ok) g.saveManager.runAutosave('trade');
       },

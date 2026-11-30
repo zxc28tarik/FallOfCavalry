@@ -27,3 +27,6 @@
 
 ## Uygulama
 UIManager day:advanced erken ledger reset kaldırıldı; EconomyManager.processDailyEconomy summary/lastAccounting capture sonrası reset; legacy tradePL key/save şeması korunur. AccountingUI net nakit akışı (kapanan dönem), missing değer —, gold delta yalnız iki finite sayı ile. Sell negatif bakiye clamp kaldırıldı, gerçek proceeds kadar artış; mevcut satış fiyatı korunur. Unit iki gün ve negatif gold. Eski save normalizasyonu, ledger birikim guard, gerçek maliyet bazlı realized profit, tüm legacy işlem yolları, tam finans defteri ve doğal UI günlük kapanış testi açık. Borç sistemi icat edilmedi.
+
+## İkinci geçiş / kabul
+Exact d064b9b935a6f17ffb16ba93fa91a0b46553e727: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46417506064), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46417505900) completed/success. Reflection ve 01–16 tekrar: mevcut fiyat ve dönemsel nakit akışı düzeltmeleri testle doğrulandı; önceki ekonomi politikaları korunur. Gerçek arz/talep/üretim ve finans sistemi açık. DONE yalnız mevcut teknik kapsam.

@@ -17,3 +17,6 @@
 
 ## Kullanıcı çalışma temposu — 30 Kasım
 09+10 ile başlayarak iki ardışık alan aynı çalışma paketinde ele alınır; 11+12, 13+14 şeklinde. Ayrı MASTER ID'ler, önceki karar kaynakları, her aşamanın iki geçişi, test/kabul ve kayıtlar korunur. Bir aşama hata verirse bitmiş sayılmaz; aynı paket içinde doğrulanmış düzeltme yapılabilir.
+
+## Çalışma temposu güncellemesi — 30 Kasım
+Kullanıcı 31–34 ile başlayarak dörderli paket istedi. Sonraki 35–38, 39–42 vb. (son paket kalan sayıya göre). Önceki ikili tempo yerine geçer; ayrı MASTER ID, iki geçiş, gerçek uygulama, exact test ve kabul şartları değişmez.

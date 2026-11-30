@@ -72,7 +72,12 @@ export class EconomyManager {
 
   ensureTradeRoutes() {
     if (!Array.isArray(this.state.tradeRoutes)) {
-      const settlements = (this.state?.map?.settlements || []).filter((settlement) => settlement?.id);
+      const seen = new Set();
+      const settlements = (this.state?.map?.settlements || []).filter(settlement => {
+        if (settlement?.id == null || !String(settlement.id).trim() || seen.has(String(settlement.id))) return false;
+        seen.add(String(settlement.id));
+        return true;
+      });
       this.state.tradeRoutes = [];
       for (let i = 0; i < settlements.length - 1; i += 1) {
         this.state.tradeRoutes.push({
@@ -88,18 +93,25 @@ export class EconomyManager {
   }
 
   improveTradeRoute(routeId, amount = 1) {
+    if (!Number.isFinite(amount) || amount <= 0) return false;
     const route = this.ensureTradeRoutes().find((entry) => entry?.id === routeId);
     if (!route) return false;
-    route.quality = Math.max(0, Number(route.quality ?? 1) + Number(amount || 0));
-    route.damage = Math.max(0, Number(route.damage ?? 0) - Math.abs(Number(amount || 0)));
+    const quality = Number(route.quality ?? 1) + amount;
+    const damage = Number(route.damage ?? 0);
+    if (!Number.isFinite(quality) || !Number.isFinite(damage)) return false;
+    route.quality = Math.max(0, quality);
+    route.damage = Math.max(0, damage - amount);
     route.status = route.damage > 0 ? 'damaged' : 'open';
     return true;
   }
 
   damageTradeRoute(routeId, amount = 1) {
+    if (!Number.isFinite(amount) || amount <= 0) return false;
     const route = this.ensureTradeRoutes().find((entry) => entry?.id === routeId);
     if (!route) return false;
-    route.damage = Math.max(0, Number(route.damage ?? 0) + Math.abs(Number(amount || 0)));
+    const damage = Number(route.damage ?? 0) + amount;
+    if (!Number.isFinite(damage)) return false;
+    route.damage = Math.max(0, damage);
     route.status = 'damaged';
     return true;
   }
@@ -107,8 +119,8 @@ export class EconomyManager {
   pickQuestTargetRoute(rule, context = {}) {
     const routes = this.ensureTradeRoutes();
     if (!routes.length) return null;
-    if (rule === 'route_connected_to_target_city' && context.targetCityId) {
-      const route = routes.find((entry) => entry?.fromCityId === context.targetCityId || entry?.toCityId === context.targetCityId);
+    if (rule === 'route_connected_to_target_city' && context.targetCityId != null) {
+      const route = routes.find(entry => entry && [entry.fromCityId, entry.toCityId].some(id => id != null && String(id) === String(context.targetCityId)));
       return route?.id || null;
     }
     if (rule === 'route_with_recent_loss') {

@@ -76,7 +76,7 @@ function pickRoamTarget(worldState, fromX, fromY) {
 
 function pickOtherSettlement(worldState, fromSettlementId, preferredFactionId = null) {
   const settlements = getSettlements(worldState);
-  let options = settlements.filter((s) => s?.id !== fromSettlementId);
+  let options = settlements.filter(s => s?.id != null && Number.isFinite(s.x) && Number.isFinite(s.y) && (fromSettlementId == null || String(s.id) !== String(fromSettlementId)));
   if (preferredFactionId) {
     const preferred = options.filter((s) => ownerFactionIdOf(s) === preferredFactionId);
     if (preferred.length > 0) options = preferred;
@@ -259,7 +259,11 @@ function pickNextTarget(party, worldState) {
   if (party.kind === 'bandit') {
     return pickRoamTarget(worldState, party.x, party.y);
   }
-  const destination = pickOtherSettlement(worldState, party.homeCityId, party.kind === 'patrol' ? party.factionId : null);
+  // A caravan changes destination after arrival; its original home remains unchanged.
+  const arrived = party.kind === 'caravan' ? getSettlements(worldState).find(s =>
+    s?.id != null && Number.isFinite(s.x) && Number.isFinite(s.y) &&
+    Math.hypot(s.x - party.x, s.y - party.y) <= 1) : null;
+  const destination = pickOtherSettlement(worldState, arrived?.id ?? party.homeCityId, party.kind === 'patrol' ? party.factionId : null);
   if (destination) return { x: Number(destination.x), y: Number(destination.y) };
   return pickRoamTarget(worldState, party.x, party.y);
 }

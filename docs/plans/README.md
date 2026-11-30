@@ -58,3 +58,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 27/28](ai-thinking-136/stages/27-production.md): mevcut günlük market güncellemesi ve [stok hareketi bütünlüğü](ai-thinking-136/stages/28-stock-storage.md); gerçek üretim zinciri ve depo sistemi açık.
 
 - [30 Kasım 2026 — CORE 29/30](ai-thinking-136/stages/29-supply-demand-pricing.md): mevcut fiyat doğrulaması ve [dönemsel nakit akışı](ai-thinking-136/stages/30-money-finance.md); yeni ekonomi politikası yok.
+
+- [30 Kasım 2026 — CORE 31–34](ai-thinking-136/stages/31-trade-transactions.md): [tüccar bağlantıları](ai-thinking-136/stages/32-merchants-networks.md), [kervanlar](ai-thinking-136/stages/33-caravans.md), [karakter kimliği](ai-thinking-136/stages/34-character-identity.md). Mevcut teknik kapsam; dört aşamalı paket.
