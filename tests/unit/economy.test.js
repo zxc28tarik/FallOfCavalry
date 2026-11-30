@@ -1503,6 +1503,41 @@ describe('EconomyManager - Phase 5C', () => {
       expect(result.footer).toBe('Enter: Devam et');
     });
 
+    it('buildBattleResultPanelData preserves valid recorded outcome and rewards', () => {
+      const { em } = makeEM10B({ battle: { battleResult: {
+        result: 'victory', casualties: { dead: 2, wounded: 3 },
+        loot: [{ id: 'wheat', qty: 4 }], goldDelta: 5, renownDelta: 2, renownTotal: 10,
+      } } });
+      const body = em.buildBattleResultPanelData().body;
+      expect(body).toContain('Sonuç: Zafer');
+      expect(body).toContain('Ölü: 2');
+      expect(body).toContain('wheat x4');
+      expect(body).toContain('Kazanılan altın: +5');
+      expect(body).toContain('Yeni toplam: 10');
+    });
+
+    it('does not present missing or malformed result data as recorded losses or rewards', () => {
+      const { em } = makeEM10B({ battle: { battleResult: {
+        result: 'pending', casualties: { dead: NaN, wounded: -1 },
+        loot: [null, { id: 'wheat', qty: 0 }], goldDelta: Infinity,
+      } } });
+      const body = em.buildBattleResultPanelData().body;
+      expect(body).toContain('Sonuç: Bilinmiyor');
+      expect(body).toContain('Ölü: Bilinmiyor');
+      expect(body).toContain('Yaralı: Bilinmiyor');
+      expect(body).toContain('Geçersiz ganimet kaydı');
+      expect(body).toContain('Kazanılan altın: Bilinmiyor');
+      expect(body).not.toContain('Yenilgi');
+      expect(body).not.toContain('wheat x1');
+    });
+
+    it('handles a missing reward array without pretending that it is empty', () => {
+      const { em } = makeEM10B({ battle: { battleResult: { result: 'defeat', loot: {} } } });
+      const body = em.buildBattleResultPanelData().body;
+      expect(body).toContain('Sonuç: Yenilgi');
+      expect(body).toContain('- Bilinmiyor');
+    });
+
     it('buildEncounterPanelData lists type-specific options', () => {
       const { em } = makeEM10B({
         encounter: { enemyId: 'e1', encounterType: 'bandit', isSurprise: false },

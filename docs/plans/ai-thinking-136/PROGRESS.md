@@ -86,10 +86,10 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 80 | Menzilli savaş | 17 | BLOCKED | [80](stages/80-ranged-content-scope.md) |
 | 81 | Süvari savaşı | 18 | BLOCKED | [81](stages/81-mounted-content-scope.md) |
 | 82 | Savaş fiziği ve çarpışmalar | 14 | BLOCKED | [82](stages/82-physics-scope.md) |
-| 83 | Savaş dengesi | 16 | PLANNED | — |
-| 84 | Kuşatma savaşları | 16 | PLANNED | — |
-| 85 | Savaşın sona ermesi | 19 | PLANNED | — |
-| 86 | İnsan anatomisi ve modelleri | 25 | PLANNED | — |
+| 83 | Savaş dengesi | 16 | BLOCKED | [83](stages/83-balance-scope.md) |
+| 84 | Kuşatma savaşları | 16 | BLOCKED | [84](stages/84-siege-scope.md) |
+| 85 | Savaşın sona ermesi | 19 | IN_PROGRESS | [85](stages/85-result-presentation-integrity.md) |
+| 86 | İnsan anatomisi ve modelleri | 25 | BLOCKED | [86](stages/86-human-model-scope.md) |
 | 87 | Karakter yüzleri ve kimlik görünümü | 14 | PLANNED | — |
 | 88 | Asker görünüm sistemi | 18 | PLANNED | — |
 | 89 | At anatomisi ve modelleri | 17 | PLANNED | — |
@@ -197,3 +197,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 75/78 arayüz ve animasyon kayıt bütünlüğü IN_PROGRESS; 76/77 kapsam açık BLOCKED. 50 teknik DONE, 21 BLOCKED, 7 IN_PROGRESS, 58 henüz ele alınmadı. Exact CI doğrulanmadı.
 
 - 30 Kasım: kullanıcı ilk turu 136'ya kadar genel paketlerle sürdürmeyi, ana dal genel kabulünden sonra alt karar düzeyinde ayrıntılı ikinci turu istedi. 79 görsel metadata IN_PROGRESS; 80–82 BLOCKED. 50 teknik DONE, 24 BLOCKED, 8 IN_PROGRESS, 54 henüz ele alınmadı. Exact CI doğrulanmadı; ilk tur kapsam kaydı tam geliştirme değil.
+
+- 30 Kasım: 85 mevcut sonuç ekranı veri bütünlüğü IN_PROGRESS; 83/84/86 BLOCKED. 50 teknik DONE, 27 BLOCKED, 9 IN_PROGRESS, 50 henüz ele alınmadı. Exact CI açık; ilk tur kapsam kaydı tam geliştirme değildir.

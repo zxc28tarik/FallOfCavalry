@@ -576,24 +576,35 @@ export class EncounterManager {
     const a = this.state?.battle?.battleResult || g?.battleManager?.battleResult;
     if (!a) return { title: 'Savaş sonucu', body: 'Savaş sonucu henüz mevcut değil.', footer: 'Enter: Devam et' };
 
-    const outcomeText = String(a.result || '').toLowerCase() === 'victory' ? 'Zafer' : 'Yenilgi';
-    const lootLines = (a.loot || []).map((l) => `- ${g.economyManager.getItemName(l.id)} x${Math.max(1, Math.floor(l.qty ?? 1))}`).join('\n') || '- Yok';
+    const outcome = typeof a.result === 'string' ? a.result.toLowerCase() : '';
+    const outcomeText = outcome === 'victory' ? 'Zafer' : outcome === 'defeat' ? 'Yenilgi' : 'Bilinmiyor';
+    const countText = (value) => Number.isFinite(value) && value >= 0 ? String(Math.floor(value)) : 'Bilinmiyor';
+    const loot = Array.isArray(a.loot) ? a.loot : null;
+    const lootRows = (loot || []).map((item) => {
+      if (!item || typeof item.id !== 'string' || !item.id.trim() || !Number.isSafeInteger(item.qty) || item.qty <= 0) {
+        return '- Geçersiz ganimet kaydı';
+      }
+      const name = g?.economyManager?.getItemName?.(item.id) || item.name || item.id;
+      return `- ${name} x${item.qty}`;
+    });
+    const lootLines = loot === null ? '- Bilinmiyor' : lootRows.join('\n') || '- Yok';
+    const gainText = (value) => countText(value) === 'Bilinmiyor' ? 'Bilinmiyor' : `+${countText(value)}`;
 
     return {
       title: 'Savaş sonucu',
       body: `Sonuç: ${outcomeText}
 
 Kayıplar
-- Ölü: ${a.casualties?.dead ?? 0}
-- Yaralı: ${a.casualties?.wounded ?? 0}
+- Ölü: ${countText(a.casualties?.dead)}
+- Yaralı: ${countText(a.casualties?.wounded)}
 
 Ganimet
-- Kazanılan altın: +${Math.max(0, Math.floor(a.goldDelta ?? 0))}
+- Kazanılan altın: ${gainText(a.goldDelta)}
 ${lootLines}
 
 Şöhret
-- +${Math.max(0, Math.floor(a.renownDelta ?? 0))} şöhret
-- Yeni toplam: ${Math.max(0, Math.floor(a.renownTotal ?? g.playerParty?.renown ?? 0))}`,
+- ${gainText(a.renownDelta)} şöhret
+- Yeni toplam: ${countText(a.renownTotal ?? g?.playerParty?.renown)}`,
       footer: 'Devam et: Enter / Esc / T / L',
     };
   }
