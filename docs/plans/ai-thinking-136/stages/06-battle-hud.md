@@ -66,3 +66,6 @@ Reflection-in-Action ve 01–16 yeniden değerlendirme gerçek exact SHA sonuçl
 
 ## İlerleme 4 — yanlış kapsamın düzeltilmesi, 2026-11-30
 06C exact SHA 7bd61f50acba3c17522312402bb6fa91d23e9be3: Web validation #46376502505 ve Chromium #46376502501 completed/success. Bu yalnız kök Canvas HUD ve fixture kanıtıdır. Kullanıcı eski daha ileri çalışmayı hatırlattı. [Hat uzlaştırma](../BRANCH-RECONCILIATION-2026-11-30.md) ve 247 eski karar gerçek ayrı 3D dalı doğruladı. Önceki KISS retleri ile çelişen kalıcı sayaç ve sürekli emir paneli 3D'ye taşınmaz. 06 Canvas kodu bu turda korunur, doğru kapsam tamamlandı sayılmaz. Reflection: gerçek problem doğru oynanabilir HTML ve önceki karar devri; 06 BLOCKED, IMP-15D doğal test FAIL. 22 ID için somut eski referans eşlemesi uzlaştırma kaydında. 01–16 tam yeni savaş UI geçişi gerçekleştirilmiş değildir; yeni değişiklik önce doğru kaynak üzerinde denetlenecek.
+
+## İlerleme 5 — IMP-15D gerilemesi izole edildi
+13/26 doğal senaryo unfinished. Önceki ebeveyn exact 5/5 PASS. Yeni 3D revert eb61a0fcdc3ac7c95817503a55978919d37c87f7, ebeveyn tree ile aynı; aday korunuyor. [Ayrıntılı kanıt ve karar](../BRANCH-RECONCILIATION-2026-11-30.md). 06 BLOCKED, exact yeni CI bekleniyor. Oyun kodu main'de değişmedi. IMP-15D özellik paketi geçici geri alındı, düzeltilmiş sayılmıyor.
