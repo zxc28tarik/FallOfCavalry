@@ -686,6 +686,11 @@ Up/Down select, Enter heal, Esc back`,
     const wagesValid = Array.isArray(roster) && wageValues.every(Number.isFinite);
     const totalWage = wagesValid ? wageValues.reduce((sum, value) => sum + Math.max(0, Math.floor(value)), 0) : null;
     const wageBalanceBefore = playerParty.gold;
+    const observedDelta = (before, after) => {
+      if (!Number.isFinite(before) || !Number.isFinite(after)) return null;
+      const delta = after - before;
+      return Number.isFinite(delta) ? delta : null;
+    };
     const moraleAtWage = playerParty.morale;
     const wageRecordValid = Number.isSafeInteger(totalWage) && Number.isFinite(wageBalanceBefore) &&
       Number.isFinite(wageBalanceBefore - totalWage) && Math.abs(wageBalanceBefore - totalWage) <= Number.MAX_SAFE_INTEGER;
@@ -699,11 +704,11 @@ Up/Down select, Enter heal, Esc back`,
       } else {
         playerParty.gold -= totalWage;
         playerParty.morale = Math.max(10, (playerParty.morale ?? 50) - 5);
-        notes.push('Maaş kesintisi bakiyeye işlendi; mevcut altın yetersiz kaldı ve moral düştü.');
+        const actual = observedDelta(moraleAtWage, playerParty.morale);
+        notes.push(`Maaş kesintisi bakiyeye işlendi; mevcut altın yetersiz kaldı. Moral değişimi ${actual === null ? 'bilinmiyor' : actual}.`);
       }
     }
 
-    const observedDelta = (before, after) => Number.isFinite(before) && Number.isFinite(after) ? after - before : null;
     const wageMoraleDelta = observedDelta(moraleAtWage, playerParty.morale);
     const moraleAtConsumption = playerParty.morale;
     const foodAtConsumption = this.state.supplies.food;
@@ -730,10 +735,10 @@ Up/Down select, Enter heal, Esc back`,
           this.game?.setLastEventLog?.(`Gün ${day}: Kamp baskını! Altın -10.`);
         }
       } else if (supplyRes.starved) {
-        this.game?.setLastEventLog?.(`Gün ${day}: Erzak bitti! Moral ${supplyRes.moraleDelta}.`);
+        this.game?.setLastEventLog?.(`Gün ${day}: Erzak bitti! Moral değişimi ${supplyMoraleDelta === null ? 'bilinmiyor' : supplyMoraleDelta}.`);
       }
     } else if (supplyRes.starved) {
-      this.game?.setLastEventLog?.(`Gün ${day}: Erzak bitti! Moral ${supplyRes.moraleDelta}.`);
+      this.game?.setLastEventLog?.(`Gün ${day}: Erzak bitti! Moral değişimi ${supplyMoraleDelta === null ? 'bilinmiyor' : supplyMoraleDelta}.`);
     }
 
     const campMoraleDelta = observedDelta(moraleAtCamp, playerParty.morale);
