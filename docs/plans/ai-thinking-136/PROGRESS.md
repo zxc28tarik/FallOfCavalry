@@ -9,8 +9,8 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 03 | Ayarlar | 20 | DONE | [03](stages/03-settings.md) |
 | 04 | Genel arayüz sistemi | 28 | DONE | [04](stages/04-shared-ui.md) |
 | 05 | Dünya haritası HUD'u | 23 | DONE | [05](stages/05-world-hud.md) |
-| 06 | Savaş HUD'u | 22 | BLOCKED | [06](stages/06-battle-hud.md) |
-| 07 | Şehir arayüzü | 22 | PLANNED | — |
+| 06 | Savaş HUD'u | 22 | DONE | [06](stages/06-battle-hud.md) |
+| 07 | Şehir arayüzü | 22 | IN_PROGRESS | [07](stages/07-city-ui-preaudit.md) |
 | 08 | Diğer oyun ekranları | 23 | PLANNED | — |
 | 09 | Kontroller ve etkileşim | 19 | PLANNED | — |
 | 10 | Kamera sistemi | 15 | PLANNED | — |
@@ -147,3 +147,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım devam: IMP-15D 13/26 unfinished; 3D entegre dalda geçici geri dönüş eb61a0fcdc3ac7c95817503a55978919d37c87f7. IMP-15D aday ve geçmiş korunur. 06 BLOCKED, yeniden doğrulama beklenir. Ayrıntı: [hat uzlaştırma kaydı](BRANCH-RECONCILIATION-2026-11-30.md).
 
 - 30 Kasım: [07 şehir ön incelemesi](stages/07-city-ui-preaudit.md) kaynakları ve 22 alt başlık korunarak hazırlandı. 07 PLANNED; 06 kabulü tamamlanmadan kod değişikliği yok.
+
+- 30 Kasım devam: 06 doğru 3D IMP-15C geri yükleme exact SHA eb61a0fcdc3ac7c95817503a55978919d37c87f7 beş test PASS; DONE yalnız HUD değerlendirmesi, ertelenen ve IMP-15D ayrı açık. Eski Canvas HUD port edilmez; root UI çelişkisi açık. 07 IN_PROGRESS, gerçek kaynak eksikleri üzerine küçük kod değişikliği ve test.

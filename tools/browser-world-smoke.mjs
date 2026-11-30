@@ -206,6 +206,32 @@ async function main() {
       battleHudFixture.selected.type !== 'Okçu' || battleHudFixture.selected.fire !== 'true' || battleHudFixture.selected.fireDisabled ||
       !battleHudFixture.nonRangedDisabled || !battleHudFixture.resultHidden) throw new Error('Battle HUD presentation fixture mismatch: ' + JSON.stringify(battleHudFixture));
     stage('battle-hud-presentation-fixture', battleHudFixture);
+    // Exercise actual city service entry and DOM navigation in the live campaign.
+    // Entry is invoked through the runtime API, not natural map travel.
+    const cityEntry = await page.evaluate(() => {
+      const g = window.game;
+      const cities = g.state.map?.settlements || g.state.mapData?.settlements || [];
+      const city = cities.find(s => s.cityState?.parcels?.some(p=>p.id==='inner_citadel_core')) || cities[0];
+      if (!city) return {ok:false};
+      return {ok:g.economyManager.enterCityServicesForSettlement(city),name:city.name};
+    });
+    if (!cityEntry.ok) throw new Error('City entry failed');
+    await page.locator('#citySceneModal').waitFor({state:'visible',timeout:10000});
+    const cityTitle = await page.locator('#citySceneTitle').textContent();
+    if (cityTitle !== cityEntry.name) throw new Error('City title mismatch');
+    const cityPanel = page.locator('#cityScenePanelBody');
+    if (await page.locator('#citySceneWarnings').isVisible()) throw new Error('Technical city warnings visible in player mode');
+    await page.locator('[data-city-parcel-id="inner_citadel_core"]').click();
+    const building = cityPanel.locator('[data-action="open-building"]').first();
+    await building.click();
+    if (!(await cityPanel.textContent()).includes('Katalog: amaçlanan faydalar')) throw new Error('City building detail not rendered');
+    await cityPanel.locator('[data-action="show-overview"]').click();
+    if (await page.locator('#cityScenePanelTitle').textContent() !== 'Şehir bilgileri') throw new Error('City overview navigation failed');
+    await page.screenshot({path:imageDir+'/03-city-ui.png',fullPage:true});
+    await page.locator('#btnCloseCityScene').click();
+    await page.locator('#citySceneModal').waitFor({state:'hidden'});
+    await page.waitForFunction(()=>window.game.state.mode==='map');
+    stage('city-service-entry-navigation-exit',{entry:true,building:true,overview:true,diagnosticsHidden:true,exit:true});
     report.map = await page.evaluate(() => {
       const g = window.game, map = g?.worldManager?.state?.mapData || g?.state?.mapData;
       const canvas = document.getElementById('gameCanvas');

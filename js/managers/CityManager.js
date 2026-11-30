@@ -88,6 +88,23 @@ export class CityManager {
     return best?.id || null;
   }
 
+  // One price context for display and transactions; preserve existing transaction rules.
+  getTradePriceOptions(settlement) {
+    const g = this.game;
+    return {
+      day: this.state?.day,
+      settlementKey: g.economyManager.getSettlementOpportunityKey(settlement),
+      marketOpportunities: this.state?.marketOpportunities,
+      tuning: this.state?.tuning,
+      factions: this.state?.factions,
+      playerFactionId: 'player',
+      ownerFactionId: settlement?.ownerFactionId || settlement?.owner || null,
+      diplomacyCfg: CONST.DIPLOMACY_ACTIONS,
+      diplomacyRelations: CONST.DIPLOMACY_RELATIONS,
+      activeRegionModifiers: getActiveRegionModifiers(this.state?.regionState, g.worldManager.getRegionIdAtTile(settlement.tx, settlement.ty), this.state?.day),
+    };
+  }
+
   // --- Phase 8B: City services UI wiring -----
 
   setupCityServicesUI() {
@@ -121,18 +138,7 @@ export class CityManager {
         const settlement = this.state?.city;
         if (!settlement) return;
         const market = g.economyManager.getOrCreateMarketForSettlement(settlement);
-        const result = tradeSystem.buy(g.playerParty, market, settlement, itemId, qty, {
-          day: this.state?.day,
-          settlementKey: g.economyManager.getSettlementOpportunityKey(settlement),
-          marketOpportunities: this.state?.marketOpportunities,
-          tuning: this.state?.tuning,
-          factions: this.state?.factions,
-          playerFactionId: 'player',
-          ownerFactionId: settlement?.ownerFactionId || settlement?.owner || null,
-          diplomacyCfg: CONST.DIPLOMACY_ACTIONS,
-          diplomacyRelations: CONST.DIPLOMACY_RELATIONS,
-          activeRegionModifiers: getActiveRegionModifiers(this.state?.regionState, g.worldManager.getRegionIdAtTile(settlement.tx, settlement.ty), this.state?.day),
-        });
+        const result = tradeSystem.buy(g.playerParty, market, settlement, itemId, qty, this.getTradePriceOptions(settlement));
         g.economyManager.ensureInventoryModel();
         this.state.markets[settlement.id] = market;
         if (result?.ok) {
@@ -148,18 +154,7 @@ export class CityManager {
         const settlement = this.state?.city;
         if (!settlement) return;
         const market = g.economyManager.getOrCreateMarketForSettlement(settlement);
-        const result = tradeSystem.sell(g.playerParty, market, settlement, itemId, qty, {
-          day: this.state?.day,
-          settlementKey: g.economyManager.getSettlementOpportunityKey(settlement),
-          marketOpportunities: this.state?.marketOpportunities,
-          tuning: this.state?.tuning,
-          factions: this.state?.factions,
-          playerFactionId: 'player',
-          ownerFactionId: settlement?.ownerFactionId || settlement?.owner || null,
-          diplomacyCfg: CONST.DIPLOMACY_ACTIONS,
-          diplomacyRelations: CONST.DIPLOMACY_RELATIONS,
-          activeRegionModifiers: getActiveRegionModifiers(this.state?.regionState, g.worldManager.getRegionIdAtTile(settlement.tx, settlement.ty), this.state?.day),
-        });
+        const result = tradeSystem.sell(g.playerParty, market, settlement, itemId, qty, this.getTradePriceOptions(settlement));
         g.economyManager.ensureInventoryModel();
         this.state.markets[settlement.id] = market;
         if (result?.ok) {
@@ -231,6 +226,7 @@ export class CityManager {
         g.saveManager.runAutosave('city-build');
       },
       getFactionContext: (settlement) => g.diplomacyManager.getCityFactionContext(settlement),
+      getTradePriceOptions: (settlement) => this.getTradePriceOptions(settlement),
       onClose: () => g.economyManager.exitCityServices(),
     });
 
