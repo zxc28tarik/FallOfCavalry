@@ -526,9 +526,28 @@
             </div>
         </div>
 
-        <!-- Battle HUD -->
+        <!-- Canvas battle information; separate from world HUD and deployment/result panels. -->
+        <section id="battleLiveHud" class="battle-live-hud hidden" aria-label="Savaş bilgileri">
+            <div class="battle-live-summary">
+                <div><span>Dost</span><strong id="battleLivePlayerCount">—</strong></div>
+                <div><span>Düşman</span><strong id="battleLiveEnemyCount">—</strong></div>
+                <div><span>Saha dışı (dost)</span><strong id="battleLivePlayerOutside">—</strong></div>
+                <div><span>Ortak ok stoğu</span><strong id="battleLiveAmmo">—</strong></div>
+            </div>
+            <div class="battle-live-detail">
+                <div class="battle-live-scope"><strong id="battleLiveScope">—</strong><span id="battleLiveSelectedName">—</span></div>
+                <dl>
+                    <div><dt>Tür</dt><dd id="battleLiveSelectedType">—</dd></div>
+                    <div><dt>Sağlık</dt><dd id="battleLiveHealth">—</dd></div>
+                    <div><dt>Moral</dt><dd id="battleLiveMorale">—</dd></div>
+                    <div><dt>Durum</dt><dd id="battleLiveStatus">—</dd></div>
+                    <div><dt>Aktif emir</dt><dd id="battleLiveCommandText">—</dd></div>
+                </dl>
+            </div>
+            <div id="battleCommandBar" class="battle-command-bar hidden"></div>
+        </section>
+        <!-- Legacy battle HUD retained for compatibility; unused controls not exposed. -->
         <div id="battleHud" class="battle-hud hidden">
-        <div id="battleCommandBar" class="battle-command-bar hidden"></div>
             <div class="battle-card frame-dark">
                 <div class="flex items-center justify-between">
                     <div class="text-xs font-bold">Savaş</div>

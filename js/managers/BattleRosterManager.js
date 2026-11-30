@@ -216,6 +216,7 @@ export class BattleRosterManager {
     if (this.battle.battleCommandsUI) return;
     this.battle.battleCommandsUI = new BattleCommandsUI({
       onCommand: (cmd) => this.battle.applyBattleCommand(cmd),
+      getBattle: () => this.battle.state?.battle,
       onToggle: (toggle, active) => {
         if (toggle === 'hold-fire') this.battle.toggleBattleHoldFire(active);
       },
@@ -258,6 +259,7 @@ export class BattleRosterManager {
       resolvedAt: null,
       playerUnits,
       enemyUnits,
+      hudInitialPlayerCount: playerUnits.length,
       projectiles: [],
       playerAmmoStart: battleAmmo.startAmmo,
       playerAmmo: battleAmmo.ammo,

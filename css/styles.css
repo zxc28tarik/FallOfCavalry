@@ -1277,3 +1277,13 @@ body{
 .world-hud-location b{font-weight:500;color:var(--ui-accent)}
 .world-hud-notice{margin-top:6px;padding:7px 10px;background:rgba(21,22,19,.94);border-left:2px solid var(--ui-accent);border-radius:3px;max-width:min(540px,100%);overflow-wrap:anywhere}
 @media(max-width:650px){.world-hud{left:6px;right:6px;top:6px}.world-hud-top{gap:7px;padding:7px}.world-hud-resources{gap:8px}.world-hud-actions{width:100%}.world-hud-actions .action-btn{min-height:36px}.world-hud-location{gap:6px;font-size:11px}}
+
+/* CORE 06: compact Canvas battle HUD, separate from campaign HUD. */
+.battle-live-hud{position:absolute;top:10px;left:12px;right:12px;z-index:31;pointer-events:none;color:var(--ui-text);font:13px system-ui,sans-serif;display:grid;gap:5px;justify-items:start}
+.battle-live-summary,.battle-live-detail{background:rgba(20,21,19,.96);border:1px solid var(--ui-border);border-radius:6px;padding:8px 12px;display:flex;gap:16px;align-items:center;max-width:100%;flex-wrap:wrap}
+.battle-live-summary>div{display:grid;gap:3px}.battle-live-summary span,.battle-live-detail dt{font-size:11px;color:var(--ui-muted)}
+.battle-live-summary strong{font-size:16px;font-variant-numeric:tabular-nums}.battle-live-summary>div:first-child strong{color:#acd3f6}.battle-live-summary>div:nth-child(2) strong{color:#f1b2aa}
+.battle-live-detail dl{display:flex;gap:12px;margin:0;flex-wrap:wrap}.battle-live-detail dd{margin:2px 0 0;font-variant-numeric:tabular-nums}.battle-live-scope{display:grid;gap:3px}.battle-live-scope strong{color:var(--ui-accent)}
+.battle-live-hud .battle-command-bar{position:relative;left:auto;bottom:auto;transform:none;z-index:auto;pointer-events:auto;display:flex;flex-wrap:wrap;gap:5px;max-width:100%;background:rgba(20,21,19,.96);border:1px solid var(--ui-border);border-radius:6px;padding:6px}
+.battle-live-hud .battle-command-bar .action-btn{font:inherit;min-height:32px;padding:5px 9px;box-shadow:none;border-radius:4px;text-shadow:none}
+@media(max-width:650px){.battle-live-hud{left:6px;right:6px;top:6px}.battle-live-summary,.battle-live-detail{gap:8px;padding:6px 8px}.battle-live-detail dl{gap:8px}}

@@ -6,6 +6,7 @@
 import { safeClass, safeText, getEl } from '../utils.js';
 import { TUTORIAL_HINTS, FACTIONS, GAME, WORLD } from '../constants.js';
 import { getWorldHudModel } from './world-hud-model.js';
+import { getBattleHudModel } from './battle-hud-model.js';
 import { getActiveRegionModifiers } from '../systems/region-state.js';
 import { getBuildingDef } from '../data/building-defs.js';
 
@@ -61,6 +62,8 @@ export class HUDManager {
     this.transientHintTimer = null;
     this.transientHintRestore = null;
     this.worldHudFields = new Map();
+    this.battleHudFields = new Map();
+    this.lastBattleHudRefresh = -Infinity;
     this.lastWorldHudRefresh = -Infinity;
 
     this.setupElements();
@@ -77,6 +80,7 @@ export class HUDManager {
     this.elements = {
       hud: getEl('hud'),
       worldHud: getEl('worldHud', { silent: true }),
+      battleLiveHud: getEl('battleLiveHud', { silent: true }),
       worldHudNotice: getEl('worldHudNotice', { silent: true }),
       worldHudPause: getEl('worldHudPause', { silent: true }),
       worldHudResume: getEl('worldHudResume', { silent: true }),
@@ -163,11 +167,30 @@ export class HUDManager {
     }
 
     this.updateWorldHud();
+    this.updateBattleLiveHud();
     this.updateEncounterStats();
     this.updateEventLine();
     this.updateControlLines();
     this.updateRosterPanel();
     this.updateUiPanel();
+  }
+
+  updateBattleLiveHud(force = false) {
+    const root = this.elements.battleLiveHud;
+    if (!root) return;
+    const battle = this.state?.mode === 'battle' ? this.state.battle : null;
+    const active = battle?.phase === 'active' && Array.isArray(battle.playerUnits);
+    safeClass(root, active ? 'remove' : 'add', 'hidden');
+    if (!active) return;
+    const now = globalThis.performance?.now?.() ?? Date.now();
+    if (!force && now - this.lastBattleHudRefresh < 100) return;
+    this.lastBattleHudRefresh = now;
+    const model = getBattleHudModel(battle);
+    for (const key of ['playerCount','enemyCount','playerOutside','ammo','scope','selectedName','selectedType','health','morale','status','commandText']) {
+      if (!this.battleHudFields.has(key)) this.battleHudFields.set(key, root.querySelector('#battleLive' + key[0].toUpperCase() + key.slice(1)));
+      const el = this.battleHudFields.get(key);
+      if (el && el.textContent !== model[key]) el.textContent = model[key];
+    }
   }
 
   setWorldHudVisible(visible) {
@@ -298,6 +321,7 @@ export class HUDManager {
     if (!this.elements.hud) return;
     safeClass(this.elements.hud, mode === 'start' ? 'add' : 'remove', 'hidden');
     this.setWorldHudVisible(mode === 'map');
+    this.updateBattleLiveHud(true);
     const battleDeploySelection = mode === 'battle' && this.state?.battle?.phase === 'deploy' && this.state?.battle?.deployStep === 'selection';
     safeClass(this.elements.rosterPanel, battleDeploySelection ? 'remove' : 'add', 'hidden');
     const panelMode = mode === 'city' || mode === 'encounter' || (mode === 'battle' && this.state?.battle?.phase === 'result') || Boolean(this.state?.saveLoadOpen);

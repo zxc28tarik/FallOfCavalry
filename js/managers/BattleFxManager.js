@@ -185,22 +185,8 @@ export class BattleFxManager {
       ctx.stroke();
       ctx.restore();
     }
-    const alivePlayer = playerUnits.filter((u) => !u.dead && u.hp > 0).length;
-    const aliveEnemy = enemyUnits.filter((u) => !u.dead && u.hp > 0).length;
-
-    const ammoNow = Math.max(0, Math.floor(Number(battle.playerAmmo ?? 0)));
-    const ammoStart = Math.max(0, Math.floor(Number(battle.playerAmmoStart ?? 0)));
-    ctx.save();
-    ctx.fillStyle = '#ffffff';
-    ctx.shadowColor = 'rgba(0,0,0,0.9)';
-    ctx.shadowBlur = 5;
-    ctx.shadowOffsetY = 1;
-    ctx.font = '20px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText(`Player: ${alivePlayer}   Enemy: ${aliveEnemy}   H/F/R/X Commands`, canvas.width / 2, 30);
-    ctx.font = '14px Arial';
-    ctx.fillText(`Arrows: ${ammoNow}/${ammoStart}`, canvas.width / 2, 50);
-    ctx.restore();
+    // Live values are rendered by the accessible DOM HUD instead of duplicate canvas text.
+    this.battle.battleCommandsUI?.syncFromBattle?.();
 
     const cameraCfg = this.getBattleCameraConfig();
     ctx.save();
