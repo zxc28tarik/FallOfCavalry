@@ -19,11 +19,19 @@ export function getPlayerStanceToFaction(factionState, factionId, cfg = CONST.DI
   };
 }
 
+function isValidDiplomaticPayment(factions, targetFactionId, party, cost) {
+  if (!factions || typeof factions !== 'object' || Array.isArray(factions) ||
+      typeof targetFactionId !== 'string' || !targetFactionId.trim() ||
+      targetFactionId.includes(':') || targetFactionId === 'player') return false;
+  const known = Array.isArray(factions.knownFactions) ? factions.knownFactions : factions.factionIds;
+  if (Array.isArray(known) && !known.includes(targetFactionId)) return false;
+  return Number.isFinite(party?.gold) && Number.isSafeInteger(cost) && cost >= 0 && party.gold >= cost;
+}
+
 export function canBuyTruce({ factions, targetFactionId, party, cfg } = {}) {
   const actionCfg = resolveCfg(cfg, CONST.DIPLOMACY_ACTIONS);
   const stance = getStance(factions, 'player', targetFactionId, CONST.DIPLOMACY_RELATIONS);
-  const gold = Number(party?.gold ?? 0);
-  return stance === 'WAR' && gold >= Number(actionCfg.TRUCE_COST_GOLD ?? 0);
+  return stance === 'WAR' && isValidDiplomaticPayment(factions, targetFactionId, party, Number(actionCfg.TRUCE_COST_GOLD ?? 0));
 }
 
 export function buyTruce({ factions, targetFactionId, party, cfg } = {}) {
@@ -45,7 +53,8 @@ export function improveRelations({ factions, targetFactionId, party, cfg } = {})
   if (!(stance === 'NEUTRAL' || stance === 'WAR')) return false;
 
   const cost = Number(actionCfg.IMPROVE_RELATION_COST_GOLD ?? 0);
-  if (Number(party?.gold ?? 0) < cost) return false;
+  const delta = Number(actionCfg.IMPROVE_RELATION_DELTA ?? 0);
+  if (!isValidDiplomaticPayment(factions, targetFactionId, party, cost) || !Number.isFinite(delta)) return false;
   party.gold = Math.max(0, Math.floor(Number(party.gold ?? 0) - cost));
   adjustRelation(
     factions,

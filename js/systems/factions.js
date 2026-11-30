@@ -46,7 +46,7 @@ function relKey(aId, bId) {
 
 export function createInitialFactionState({ factions, cfg = DIPLOMACY_RELATIONS } = {}) {
   const knownFactions = Array.isArray(factions)
-    ? factions.map((f) => f?.id).filter((id) => typeof id === 'string' && id.length > 0)
+    ? [...new Set(factions.map(f => f?.id).filter(id => typeof id === 'string' && id.trim().length > 0 && !id.includes(':')))]
     : [];
 
   const relations = {};
@@ -78,17 +78,18 @@ export function getRelation(state, aId, bId) {
 }
 
 export function setRelation(state, aId, bId, value, cfg = DIPLOMACY_RELATIONS) {
-  if (!state || !aId || !bId || aId === bId) return;
-  if (!state.relations || typeof state.relations !== 'object') state.relations = {};
+  if (!state || typeof aId !== 'string' || typeof bId !== 'string' || !aId.trim() || !bId.trim() ||
+      aId.includes(':') || bId.includes(':') || aId === bId || !Number.isFinite(value)) return;
+  if (!isObjectLike(state.relations)) state.relations = {};
   const next = clampRelation(value, cfg);
   state.relations[relKey(aId, bId)] = next;
   state.relations[relKey(bId, aId)] = next;
 }
 
 export function adjustRelation(state, aId, bId, delta, cfg = DIPLOMACY_RELATIONS) {
+  if (!Number.isFinite(delta)) return;
   const now = getRelation(state, aId, bId);
-  const step = Number.isFinite(delta) ? delta : 0;
-  setRelation(state, aId, bId, now + step, cfg);
+  setRelation(state, aId, bId, now + delta, cfg);
 }
 
 export function getStance(state, aId, bId, cfg = DIPLOMACY_RELATIONS) {

@@ -26,3 +26,6 @@
 39A: js/systems/world-ai.js updateWorldParties finite tile/position/target/speed/step, mevcut absent target fallback, invalid pathIndex yeniden kurulur, corrupt waypoint path reset + no move. Bozuk kayıt silinmez. Mevcut geçerli hareket, hedef seçimi, karşılaşmalar ve ekonomi değiştirilmedi. Test tests/unit/world-party-record-validity.test.js. Bu, kişisel karar sistemi değil; gerçek kişi davranışları 34/38/44 bağımlı. Rollback ilgili world-ai değişikliği ve fixture revert.
 
 Reflection ve ikinci geçiş exact CI sonrasında.
+
+## İkinci geçiş / kabul
+Exact dc35f203854dbbbd2a5e7ef2186eedb5a56a5722: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46421916132), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46421916360) completed/success. Reflection ve 01–16 tekrar: mevcut party veri koruma teknik kapsamı testle doğrulandı. Gerçek kişi davranışı, bilgi/görev ve kalıcı kayıt açık. DONE yalnız mevcut teknik kapsam.

@@ -42,14 +42,14 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 36 | Karakter statları ve kişisel durumları | 14 | DONE | [36](stages/36-character-stats.md) |
 | 37 | Karakter yaşam döngüsü | 15 | DONE | [37](stages/37-character-lifecycle.md) |
 | 38 | Karakter ilişkileri | 15 | BLOCKED | [38](stages/38-character-relationships.md) |
-| 39 | Karakter davranışları | 15 | IN_PROGRESS | [39](stages/39-character-behaviour.md) |
+| 39 | Karakter davranışları | 15 | DONE | [39](stages/39-character-behaviour.md) |
 | 40 | Aile sistemi | 15 | BLOCKED | [40](stages/40-family-system.md) |
 | 41 | Hane ve hanedan yapıları | 14 | BLOCKED | [41](stages/41-households-dynasties.md) |
 | 42 | Yoldaşlar ve yakın çevre | 15 | BLOCKED | [42](stages/42-companions.md) |
-| 43 | Oyuncu organizasyonu | 17 | PLANNED | — |
-| 44 | Görevlendirme ve yetki sistemi | 18 | PLANNED | — |
-| 45 | Devletler | 22 | PLANNED | — |
-| 46 | Devlet yönetimi | 17 | PLANNED | — |
+| 43 | Oyuncu organizasyonu | 17 | BLOCKED | [43](stages/43-player-organization.md) |
+| 44 | Görevlendirme ve yetki sistemi | 18 | BLOCKED | [44](stages/44-assignment-authority.md) |
+| 45 | Devletler | 22 | IN_PROGRESS | [45](stages/45-states.md) |
+| 46 | Devlet yönetimi | 17 | IN_PROGRESS | [46](stages/46-state-governance.md) |
 | 47 | Hizipler ve yerel güç çevreleri | 18 | PLANNED | — |
 | 48 | İç siyaset | 15 | PLANNED | — |
 | 49 | Din ve mezhep | 15 | PLANNED | — |
@@ -177,3 +177,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 31–34 exact 530eee38b12409debb960ef167ee8ab6fa292fa3 Web/Chromium PASS, mevcut teknik kapsam DONE. 35–38 IN_PROGRESS; 35/38 tasarım kaydı, gerçek sistem bloke; 36/37 mevcut teknik düzeltmeler, exact CI açık. 35/38 sonraki test geçse bile gerçek uygulama kabulü değildir.
 
 - 30 Kasım: exact 48fa08ac868a8427a472b0279caf32924021c638 Web/Chromium PASS; 36/37 teknik kapsam DONE, 35/38 BLOCKED. 39 mevcut party kayıt düzeltmesi IN_PROGRESS. 40/41/42 tasarım önerileri BLOCKED; kalıcı kişi sicili ve bağlantılı görev/ekonomi mimarisi açık. 36 teknik DONE, 1 IN_PROGRESS, 5 BLOCKED, 94 henüz ele alınmadı.
+
+- 30 Kasım: 39–42 exact dc35f203854dbbbd2a5e7ef2186eedb5a56a5722 Web/Chromium PASS; 39 teknik DONE, 40–42 BLOCKED. 43/44 BLOCKED; 45/46 mevcut kayıt ve ödeme kontrolü IN_PROGRESS. 37 teknik DONE, 7 BLOCKED, 2 IN_PROGRESS, 90 henüz ele alınmadı.

@@ -26,8 +26,9 @@ export class DiplomacyManager {
   }
 
   changeRelation(factionId, amount = 0) {
-    if (!factionId) return false;
+    if (typeof factionId !== 'string' || !factionId.trim() || factionId.includes(':') || factionId === CONST.FACTION.ID.PLAYER || !Number.isFinite(amount)) return false;
     this.ensureFactionState();
+    if (!this.state.factions.knownFactions.includes(factionId)) return false;
     const current = getRelation(this.state.factions, CONST.FACTION.ID.PLAYER, factionId, CONST.DIPLOMACY_RELATIONS);
     setRelation(this.state.factions, CONST.FACTION.ID.PLAYER, factionId, current + Number(amount || 0), CONST.DIPLOMACY_RELATIONS);
     this.syncWarStateFromRelations();
