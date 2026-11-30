@@ -424,6 +424,8 @@ describe('EconomyManager - Phase 5C', () => {
     em.game.playerParty.morale=1;
     const result=em.processDailyEconomy(1);
     expect(result.moraleChanges.wages).toBe(9);
+    expect(result.notes.some(note => note.includes('Moral değişimi 9.'))).toBe(true);
+    expect(result.notes.some(note => note.includes('moral düştü'))).toBe(false);
     expect(result.moraleChanges.supplies).toBeLessThanOrEqual(0);
     expect(result.moraleChanges.camp).toBe(0);
     expect(result.moraleChanges.negativeBalance).toBeLessThanOrEqual(0);
