@@ -59,3 +59,7 @@
 
 ## İkinci geçiş devri
 Reflection-in-Action gerçek 05 test sonucu ile tekrar ele alınacak; 01–16 tekrar geçiş kararları gerçek görüntü/işlev kanıtına göre kayda eklenecek. 05 IN_PROGRESS; ertelenen konular sonraki ilgili aşamalara aktarılır, tamamlanmış sayılmaz.
+
+## İlerleme 2 — ikinci geçiş, 2026-11-30
+- Exact SHA 33bc525e434bc6c79d43b80a88d6d032b9cbf3c6: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46374372943) ve [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46374372863) completed/success. Gerçek dünya HUD altın/asker/gün/konum/erzak, pause stop/start, settings, rehber ve eski smoke doğrulandı. Screenshot incelemesi ve performans ölçümü yapılmadı.
+- Reflection: gerçek bilgi şeridi ve pause bağlantısı işliyor. 06 için ortak kompakt dil ve canlı state modeli kullanılabilir. 01 amaç gerçekleşti; 02 giriş ve pause geçti, tüm mode geçişleri açık; 03 ortak UI dili korunur; 04 canlı veri etkisi doğrulandı; 05 eski geniş panel yerine şerit korunur; 06 mevcut timer ve roster kaynakları doğrulandı; 07 ayrıntı ve görünür alan dengesi görsel ölçülmedi; 08 oyuncu deneyimi ölçülmedi; 09 gerçek kaynak bilgisi korunur; 10 metin değerleri doğru, tarih/hız sınırı; 11 ergonomi görsel inceleme açık; 12 sonraki zaman/ordu/görev/harita bağımlılıkları korunur; 13 read model sade; 14 değer karşılaştırma ve pause testleri geçti; 15 menü/şehir/savaş tüm geçişler ayrıca test edilecek; 16 yalnız doğrulanan çekirdek DONE. Yeni zorunlu değişiklik çıkmadı.

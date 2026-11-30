@@ -8,6 +8,7 @@ export default class BattleCommandsUI {
     this.onToggle = typeof onToggle === 'function' ? onToggle : null;
     this.bound = false;
     this.activeCommand = null;
+    this.lastSyncSignature = null;
     this.toggles = { holdFire: false };
     this.dom = {};
   }
@@ -49,10 +50,13 @@ export default class BattleCommandsUI {
   }
 
   show() { this.dom.root?.classList.remove('hidden'); this.syncFromBattle(); }
-  hide() { this.dom.root?.classList.add('hidden'); }
+  hide() { this.dom.root?.classList.add('hidden'); this.lastSyncSignature = null; }
 
   syncFromBattle() {
     const model = getBattleHudModel(this.getBattle());
+    const signature = JSON.stringify([model.activeCommand,model.commandsAvailable,model.holdFire,model.mixedHoldFire,model.holdFireAvailable]);
+    if (signature === this.lastSyncSignature) return;
+    this.lastSyncSignature = signature;
     this.setActiveCommand(model.activeCommand);
     this.setToggleState('hold-fire', model.holdFire);
     this.dom.root?.querySelectorAll?.('[data-cmd]').forEach(button => { button.disabled = !model.commandsAvailable; });

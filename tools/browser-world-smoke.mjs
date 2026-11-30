@@ -179,6 +179,33 @@ async function main() {
     await page.keyboard.press('Escape');
     if (await page.locator('#helpOverlay').isVisible()) throw new Error('Help did not close');
     stage('shared-ui-dialog-and-search', { searchSelection: true, emptyState: true, keyboardIsolation: true });
+    // A deterministic presentation fixture, NOT a simulated or naturally played battle.
+    // Restore the real world state synchronously before the next animation frame.
+    const battleHudFixture = await page.evaluate(() => {
+      const g = window.game, hud = g.hudManager, bar = g.battleManager.battleCommandsUI;
+      const originalMode = g.state.mode, originalBattle = g.state.battle;
+      const unit = (id, extra = {}) => ({unitId:id,name:id,class:'infantry',hp:80,maxHp:100,morale:50,moraleMax:100,moraleState:'steady',...extra});
+      const val = id => document.getElementById(id)?.textContent;
+      const root = document.getElementById('battleLiveHud');
+      const fire = document.querySelector('#battleCommandBar [data-toggle="hold-fire"]');
+      try {
+        g.state.mode = 'battle';
+        g.state.battle = {phase:'active',playerUnits:[unit('p1'),unit('p2',{class:'archer',isRanged:true,holdFire:true,command:'hold'})],enemyUnits:[unit('e1')],hudInitialPlayerCount:3,playerAmmo:12,playerAmmoStart:20,selection:{unitId:'p2'}};
+        hud.updateBattleLiveHud(true);bar.show();bar.syncFromBattle();
+        const selected = {visible:!root.classList.contains('hidden'),player:val('battleLivePlayerCount'),outside:val('battleLivePlayerOutside'),ammo:val('battleLiveAmmo'),health:val('battleLiveHealth'),morale:val('battleLiveMorale'),type:val('battleLiveSelectedType'),fire:fire?.getAttribute('aria-pressed'),fireDisabled:fire?.disabled};
+        g.state.battle.selection.unitId='p1';hud.updateBattleLiveHud(true);bar.syncFromBattle();
+        const nonRangedDisabled = fire?.disabled;
+        g.state.battle.phase='result';hud.updateBattleLiveHud(true);
+        return {selected, nonRangedDisabled, resultHidden:root.classList.contains('hidden')};
+      } finally {
+        g.state.mode=originalMode;g.state.battle=originalBattle;bar.hide();hud.updateBattleLiveHud(true);
+      }
+    });
+    if (!battleHudFixture.selected.visible || battleHudFixture.selected.player !== '2' || battleHudFixture.selected.outside !== '1' ||
+      battleHudFixture.selected.ammo !== '12/20' || battleHudFixture.selected.health !== '80/100' || battleHudFixture.selected.morale !== '50/100' ||
+      battleHudFixture.selected.type !== 'Okçu' || battleHudFixture.selected.fire !== 'true' || battleHudFixture.selected.fireDisabled ||
+      !battleHudFixture.nonRangedDisabled || !battleHudFixture.resultHidden) throw new Error('Battle HUD presentation fixture mismatch: ' + JSON.stringify(battleHudFixture));
+    stage('battle-hud-presentation-fixture', battleHudFixture);
     report.map = await page.evaluate(() => {
       const g = window.game, map = g?.worldManager?.state?.mapData || g?.state?.mapData;
       const canvas = document.getElementById('gameCanvas');

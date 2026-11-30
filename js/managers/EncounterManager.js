@@ -574,27 +574,27 @@ export class EncounterManager {
   buildBattleResultPanelData() {
     const g = this.game;
     const a = this.state?.battle?.battleResult || g?.battleManager?.battleResult;
-    if (!a) return { title: 'Battle Result', body: 'No battle result data', footer: 'Enter = Continue' };
+    if (!a) return { title: 'Savaş sonucu', body: 'Savaş sonucu henüz mevcut değil.', footer: 'Enter: Devam et' };
 
-    const outcomeText = String(a.result || '').toLowerCase() === 'victory' ? 'Victory' : 'Defeat';
-    const lootLines = (a.loot || []).map((l) => `- ${g.economyManager.getItemName(l.id)} x${Math.max(1, Math.floor(l.qty ?? 1))}`).join('\n') || '- None';
+    const outcomeText = String(a.result || '').toLowerCase() === 'victory' ? 'Zafer' : 'Yenilgi';
+    const lootLines = (a.loot || []).map((l) => `- ${g.economyManager.getItemName(l.id)} x${Math.max(1, Math.floor(l.qty ?? 1))}`).join('\n') || '- Yok';
 
     return {
-      title: 'Battle Result',
-      body: `Outcome: ${outcomeText}
+      title: 'Savaş sonucu',
+      body: `Sonuç: ${outcomeText}
 
-Casualties
-- Dead: ${a.casualties?.dead ?? 0}
-- Wounded: ${a.casualties?.wounded ?? 0}
+Kayıplar
+- Ölü: ${a.casualties?.dead ?? 0}
+- Yaralı: ${a.casualties?.wounded ?? 0}
 
-Loot
-- Gold gained: +${Math.max(0, Math.floor(a.goldDelta ?? 0))}
+Ganimet
+- Kazanılan altın: +${Math.max(0, Math.floor(a.goldDelta ?? 0))}
 ${lootLines}
 
-Renown
-- +${Math.max(0, Math.floor(a.renownDelta ?? 0))} renown
-- New total: ${Math.max(0, Math.floor(a.renownTotal ?? g.playerParty?.renown ?? 0))}`,
-      footer: 'Continue: Enter / Esc / T / L',
+Şöhret
+- +${Math.max(0, Math.floor(a.renownDelta ?? 0))} şöhret
+- Yeni toplam: ${Math.max(0, Math.floor(a.renownTotal ?? g.playerParty?.renown ?? 0))}`,
+      footer: 'Devam et: Enter / Esc / T / L',
     };
   }
 
