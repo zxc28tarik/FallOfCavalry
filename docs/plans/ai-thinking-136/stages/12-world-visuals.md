@@ -32,3 +32,6 @@
 
 ## 12A uygulaması
 tools/browser-world-smoke.mjs: normal referans mevcut, iki ek near/far zoom capture gerçek runtime; zoom ve follow state finally ile geri yüklenir, rapor actual zoom taşır. Tek viewport; üç viewport K01-06 henüz tamamlanmadı. Mevcut renderer/art/asset ve oyun verisi değiştirilmedi. G02/G03/D00 final sanat kapısı bloke; 12 teknik denetim kapsamı, görsel kabul yok.
+
+## Test sonucu ve ek düzeltme
+75a1ade5757e577c9fd58ace8cc2ccfbb646f22c [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46383703926) success; [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46383703958) failure: job 141728817308, full 937 passed/1 failed/1 skipped; camera.smoke.test.mjs rastlantısal anlık offset karşılaştırması. Audit unit 7 PASS; audit CLI adımı full test nedeniyle çalışmadı, yeni tam rapor yok. Kamera algoritması değiştirilmeden gerçek amplitude envelope, zaman ve sıfıra iniş test edilir. Random değerler her kare değişir, iki anlık offset monoton olmak zorunda değil. Yeni exact CI beklenir. 11/12 IN_PROGRESS, final D00/G02/G03 açık.

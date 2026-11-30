@@ -16,8 +16,8 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 10 | Kamera sistemi | 15 | DONE | [10](stages/10-camera.md) |
 | 11 | Dünya haritasının yapısı | 20 | IN_PROGRESS | [11](stages/11-world-structure.md) |
 | 12 | Dünya haritasının görsel tasarımı | 23 | IN_PROGRESS | [12](stages/12-world-visuals.md) |
-| 13 | Yollar ve ulaşım | 18 | PLANNED | — |
-| 14 | Dünya üzerindeki varlıklar | 16 | PLANNED | — |
+| 13 | Yollar ve ulaşım | 18 | IN_PROGRESS | [13](stages/13-roads-travel.md) |
+| 14 | Dünya üzerindeki varlıklar | 16 | IN_PROGRESS | [14](stages/14-world-entities.md) |
 | 15 | Zaman ve dünya simülasyonu | 16 | PLANNED | — |
 | 16 | Dünya bilgisi ve keşif | 12 | PLANNED | — |
 | 17 | Yerleşim türleri | 12 | PLANNED | — |
@@ -153,3 +153,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: kullanıcı isteğiyle 09+10 ve sonraki işler ikişerli paket; her sıra ve ayrı test kabulü korunur. 08 FAIL, 08C düzeltildi ama yeni test bekleniyor. 09/10 IN_PROGRESS, DONE değil.
 
 - 30 Kasım: 08/09/10 exact f0036dac54fc95168f165e93e542d7219d78e6eb Web validation + Chromium PASS; mevcut teknik kapsam DONE. 11/12 IN_PROGRESS, nihai D00/G02/G03 kararları açık; yeni atlas/asset üretilmez.
+
+- 30 Kasım: 11/12 exact 75a1ade5757e577c9fd58ace8cc2ccfbb646f22c Chromium PASS, full test FAIL 937 passed/1 failed/1 skipped (kamera sarsıntısı random assertion). 13+14 aynı pakette, test düzeltmesi dahil; 11–14 IN_PROGRESS. Final dünya/sanat onay kapıları değişmedi.

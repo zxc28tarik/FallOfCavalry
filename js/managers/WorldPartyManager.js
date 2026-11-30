@@ -130,7 +130,7 @@ export class WorldPartyManager {
 
   syncVisiblePartiesToWorld() {
     const parties = Array.isArray(this.world?.worldAi?.parties)
-      ? this.world.worldAi.parties.filter((p) => p?.alive !== false)
+      ? this.world.worldAi.parties.filter((p) => p && typeof p === 'object' && p.alive !== false)
       : [];
     this.world.enemyParties = parties.map((party) => ({
       ...party,

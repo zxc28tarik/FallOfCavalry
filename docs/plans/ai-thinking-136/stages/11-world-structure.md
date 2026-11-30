@@ -29,3 +29,6 @@
 
 ## 11A uygulaması
 scripts/audit-world-integrity.mjs: mevcut bütün dünyada biome/fog/flag/political indeks doğrulaması, min/max normalized height, ek fingerprint, malformed river, issue code log. Mevcut rapor alanları korunur, yeni alanlar eklenir. tests/unit/world-integrity-audit.test.js son hücre ve geçersiz kayıt fixture; dünya veri pilotu değildir. Generator, coğrafya ve gameplay değişmedi. --strict mevcut davranış, default CI rapor çıktısı PASS ile nihai veri kabulü ayrılır. İkinci geçiş yeni gerçek CI sonucu sonrası. Final D00/D01 bloke; bu tur yalnız teknik kapsam.
+
+## Test sonucu ve ek düzeltme
+75a1ade5757e577c9fd58ace8cc2ccfbb646f22c [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46383703926) success; [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46383703958) failure: job 141728817308, full 937 passed/1 failed/1 skipped; camera.smoke.test.mjs rastlantısal anlık offset karşılaştırması. Audit unit 7 PASS; audit CLI adımı full test nedeniyle çalışmadı, yeni tam rapor yok. Kamera algoritması değiştirilmeden gerçek amplitude envelope, zaman ve sıfıra iniş test edilir. Random değerler her kare değişir, iki anlık offset monoton olmak zorunda değil. Yeni exact CI beklenir. 11/12 IN_PROGRESS, final D00/G02/G03 açık.

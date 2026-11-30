@@ -37,13 +37,22 @@ it('camera shake decays and offsets reduce', () => {
   assert.equal(cam.shakeMag, 10);
 
   updateCamera(cam, 0.016, { FOLLOW_STRENGTH: 0.2, BASE_ZOOM: 1, MAX_ZOOM_IN: 1.3, MAX_ZOOM_OUT: 0.8, SMOOTHING_SEC: 0.25, SHAKE_FALLOFF: 4 });
-  const firstOffset = Math.hypot(cam.shakeOffsetX, cam.shakeOffsetY);
+  const firstRemaining = cam.shakeTime;
+  const envelope = () => Math.SQRT2 * 1.3 * cam.shakeMag * (1 - (1 - cam.shakeTime / cam.shakeDuration) ** 4);
+  assert.ok(Math.hypot(cam.shakeOffsetX, cam.shakeOffsetY) <= envelope() + 1e-8);
+  const firstEnvelope = envelope();
 
   updateCamera(cam, 0.14, { FOLLOW_STRENGTH: 0.2, BASE_ZOOM: 1, MAX_ZOOM_IN: 1.3, MAX_ZOOM_OUT: 0.8, SMOOTHING_SEC: 0.25, SHAKE_FALLOFF: 4 });
   const laterOffset = Math.hypot(cam.shakeOffsetX, cam.shakeOffsetY);
 
-  assert.ok(cam.shakeTime >= 0);
-  assert.ok(laterOffset <= firstOffset || cam.shakeTime === 0);
+  assert.ok(cam.shakeTime > 0 && cam.shakeTime < firstRemaining);
+  assert.ok(envelope() < firstEnvelope);
+  assert.ok(laterOffset <= envelope() + 1e-8);
+  updateCamera(cam, 0.05, { SHAKE_FALLOFF: 4 });
+  assert.equal(cam.shakeTime, 0);
+  assert.equal(cam.shakeOffsetX, 0);
+  assert.equal(cam.shakeOffsetY, 0);
+  assert.equal(cam.shakeMag, 0);
 });
 
 it('applyCameraTransform uses ctx methods without throwing', () => {

@@ -10,6 +10,7 @@ export class Pathfinder {
   }
   
   findPath(startX, startY, endX, endY, maxSteps = 500) {
+    if (![startX, startY, endX, endY, maxSteps].every(Number.isFinite) || maxSteps <= 0) return null;
     const start = { x: Math.floor(startX), y: Math.floor(startY) };
     const end = { x: Math.floor(endX), y: Math.floor(endY) };
     
@@ -39,11 +40,11 @@ export class Pathfinder {
       // Find node with lowest fScore
       let current = openSet[0];
       let currentIdx = 0;
-      let lowestF = fScore.get(this.key(current.x, current.y)) || Infinity;
+      let lowestF = fScore.get(this.key(current.x, current.y)) ?? Infinity;
       
       for (let i = 1; i < openSet.length; i++) {
         const node = openSet[i];
-        const f = fScore.get(this.key(node.x, node.y)) || Infinity;
+        const f = fScore.get(this.key(node.x, node.y)) ?? Infinity;
         if (f < lowestF) {
           lowestF = f;
           current = node;
@@ -71,7 +72,7 @@ export class Pathfinder {
         if (closedSet.has(neighborKey)) continue;
         if (!this.mapData.isWalkable(neighbor.x, neighbor.y)) continue;
         
-        const tentativeG = (gScore.get(currentKey) || Infinity) + 
+        const tentativeG = (gScore.get(currentKey) ?? Infinity) + 
                           this.getCost(neighbor.x, neighbor.y);
         
         const inOpenSet = openSet.some(n => 
@@ -80,7 +81,7 @@ export class Pathfinder {
         
         if (!inOpenSet) {
           openSet.push(neighbor);
-        } else if (tentativeG >= (gScore.get(neighborKey) || Infinity)) {
+        } else if (tentativeG >= (gScore.get(neighborKey) ?? Infinity)) {
           continue;
         }
         

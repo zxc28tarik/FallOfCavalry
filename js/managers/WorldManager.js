@@ -329,7 +329,7 @@ export class WorldManager {
   }
 
   setPlayerDestination(worldX, worldY) {
-    if (!this.game?.playerParty) return false;
+    if (!this.game?.playerParty || !Number.isFinite(worldX) || !Number.isFinite(worldY)) return false;
     if (this.game.mode === 'paused' || this.game.mode === 'menu' || this.state?.mode !== 'map') return false;
 
     const clamped = this.clampToWorld(worldX, worldY);

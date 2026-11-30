@@ -40,3 +40,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 
 
 - [30 Kasım 2026 — CORE 11 ve 12](ai-thinking-136/stages/11-world-structure.md): tüm geçici harita katmanlarının teknik denetimi ve [görsel referans kayıtları](ai-thinking-136/stages/12-world-visuals.md); final D00/G02/G03 kapıları açık.
+
+- [30 Kasım 2026 — CORE 13 ve 14](ai-thinking-136/stages/13-roads-travel.md): mevcut seyahat API ve [dünya varlıkları](ai-thinking-136/stages/14-world-entities.md) teknik doğrulama; önceki dünya kararları korunur.
