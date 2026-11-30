@@ -104,11 +104,19 @@ export class AudioSystem {
     this.activeSounds.add(audio);
     this.soundMix.set(audio, { type, gain });
     audio.addEventListener?.('ended', () => this.releaseSound(audio), { once: true });
+    audio.addEventListener?.('error', () => this.releaseSound(audio), { once: true });
 
     try {
       await this.ensureContextReady();
-      if (typeof audio.play === 'function') {
-        await Promise.resolve(audio.play());
+      if (!this.activeSounds.has(audio)) return false;
+      if (typeof audio.play !== 'function') {
+        this.releaseSound(audio);
+        return false;
+      }
+      await Promise.resolve(audio.play());
+      if (!this.activeSounds.has(audio)) {
+        audio.pause?.();
+        return false;
       }
       return true;
     } catch {

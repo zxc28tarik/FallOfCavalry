@@ -176,13 +176,13 @@ export class DimetricPerformanceManager {
   }
 
   getStageAverages() {
-    const averages = {};
+    const entries = [];
     for (const [stage, samples] of this.stageSamples.entries()) {
       if (!Array.isArray(samples) || samples.length === 0) continue;
       const sum = samples.reduce((acc, value) => acc + value, 0);
-      averages[stage] = sum / samples.length;
+      entries.push([stage, sum / samples.length]);
     }
-    return averages;
+    return Object.fromEntries(entries);
   }
 
   getStageTelemetry(maxStages = 4) {

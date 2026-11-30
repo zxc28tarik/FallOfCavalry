@@ -118,28 +118,28 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 112 | Oyuncunun yükselişi | 18 | BLOCKED | [112](stages/112-player-progression-scope.md) |
 | 113 | Kampanya devamlılığı ve son oyun | 16 | BLOCKED | [113](stages/113-campaign-continuity-scope.md) |
 | 114 | Genel sanat yönetimi | 14 | BLOCKED | [114](stages/114-art-direction-scope.md) |
-| 115 | Malzeme ve yüzeyler | 18 | PLANNED | — |
-| 116 | Işıklandırma | 16 | PLANNED | — |
-| 117 | Atmosfer ve hava | 15 | PLANNED | — |
-| 118 | Görsel efektler | 18 | PLANNED | — |
-| 119 | Müzik sistemi | 13 | PLANNED | — |
-| 120 | Savaş sesleri | 20 | PLANNED | — |
-| 121 | Şehir ve çevre sesleri | 17 | PLANNED | — |
-| 122 | Ses mühendisliği | 13 | PLANNED | — |
-| 123 | Oyun durumları ve ekran geçişleri | 15 | PLANNED | — |
-| 124 | Oyun motoru ve temel mimari | 17 | PLANNED | — |
-| 125 | Grafik optimizasyonu | 18 | PLANNED | — |
-| 126 | İşlemci optimizasyonu | 15 | PLANNED | — |
-| 127 | Bellek ve kaynak yönetimi | 13 | PLANNED | — |
-| 128 | Kayıt ve yükleme | 20 | PLANNED | — |
-| 129 | İçerik geliştirme altyapısı | 18 | PLANNED | — |
-| 130 | İşlevsel testler | 20 | PLANNED | — |
-| 131 | Görsel kalite testleri | 16 | PLANNED | — |
-| 132 | Performans testleri | 18 | PLANNED | — |
-| 133 | Oynanış kalitesi testleri | 18 | PLANNED | — |
-| 134 | Sistemler arası bütünlük | 20 | PLANNED | — |
-| 135 | Tarihsel içerik | 18 | PLANNED | — |
-| 136 | Paketleme ve yayınlama | 14 | PLANNED | — |
+| 115 | Malzeme ve yüzeyler | 18 | BLOCKED | [115](stages/115-material-scope.md) |
+| 116 | Işıklandırma | 16 | IN_PROGRESS | [116](stages/116-lighting-tint-integrity.md) |
+| 117 | Atmosfer ve hava | 15 | IN_PROGRESS | [117](stages/117-weather-tint-integrity.md) |
+| 118 | Görsel efektler | 18 | BLOCKED | [118](stages/118-effects-scope.md) |
+| 119 | Müzik sistemi | 13 | IN_PROGRESS | [119](stages/119-music-lifecycle-integrity.md) |
+| 120 | Savaş sesleri | 20 | BLOCKED | [120](stages/120-battle-audio-scope.md) |
+| 121 | Şehir ve çevre sesleri | 17 | BLOCKED | [121](stages/121-environment-audio-scope.md) |
+| 122 | Ses mühendisliği | 13 | IN_PROGRESS | [122](stages/122-audio-playback-integrity.md) |
+| 123 | Oyun durumları ve ekran geçişleri | 15 | IN_PROGRESS | [123](stages/123-mode-overlay-integrity.md) |
+| 124 | Oyun motoru ve temel mimari | 17 | IN_PROGRESS | [124](stages/124-game-loop-lifecycle.md) |
+| 125 | Grafik optimizasyonu | 18 | BLOCKED | [125](stages/125-graphics-telemetry-scope.md) |
+| 126 | İşlemci optimizasyonu | 15 | IN_PROGRESS | [126](stages/126-frame-scheduling-integrity.md) |
+| 127 | Bellek ve kaynak yönetimi | 13 | IN_PROGRESS | [127](stages/127-audio-resource-lifecycle.md) |
+| 128 | Kayıt ve yükleme | 20 | IN_PROGRESS | [128](stages/128-save-input-integrity.md) |
+| 129 | İçerik geliştirme altyapısı | 18 | IN_PROGRESS | [129](stages/129-content-catalogue-test.md) |
+| 130 | İşlevsel testler | 20 | IN_PROGRESS | [130](stages/130-functional-regression-coverage.md) |
+| 131 | Görsel kalite testleri | 16 | BLOCKED | [131](stages/131-visual-qa-scope.md) |
+| 132 | Performans testleri | 18 | IN_PROGRESS | [132](stages/132-performance-telemetry-integrity.md) |
+| 133 | Oynanış kalitesi testleri | 18 | BLOCKED | [133](stages/133-playability-qa-scope.md) |
+| 134 | Sistemler arası bütünlük | 20 | BLOCKED | [134](stages/134-cross-system-qa-scope.md) |
+| 135 | Tarihsel içerik | 18 | BLOCKED | [135](stages/135-historical-content-scope.md) |
+| 136 | Paketleme ve yayınlama | 14 | IN_PROGRESS | [136](stages/136-first-pass-release-audit.md) |
 
 ## 30 Kasım — önceki kararların devri
 [Hat uzlaştırma kaydı](BRANCH-RECONCILIATION-2026-11-30.md) ve [136 alan dizini](PRIOR-STAGE-INDEX.md). 01–05 DONE yalnız kök web kapsamı; 06C kök web testleri PASS, ancak 3D hattı kabul edilmedi ve önceki kullanıcı KISS kısıtlarıyla çelişen Canvas HUD port edilmeyecek. 06 BLOCKED: IMP-15D doğal savaş testi FAIL. 07 ve sonraki aşamalar PLANNED; önceki 247 karar yeniden icat edilmez. MASTER değişmedi.
@@ -213,3 +213,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 107 görev kaydı ve 108 şablon aktarımı IN_PROGRESS; 109/110 BLOCKED. 50 teknik DONE, 42 BLOCKED, 18 IN_PROGRESS, 26 henüz ele alınmadı. Exact CI açık; yeni görev türü veya diyalog içeriği yok.
 
 - 30 Kasım: 111 olay kaydı IN_PROGRESS; 112–114 BLOCKED. 50 teknik DONE, 45 BLOCKED, 19 IN_PROGRESS, 22 henüz ele alınmadı. Exact CI açık; yeni kampanya veya sanat içeriği yok.
+
+- 30 Kasım: 115–136 genel ilk tur kaydı işlendi. 50 teknik DONE, 32 IN_PROGRESS, 54 BLOCKED, 0 PLANNED. Toplam 2314 alt karar. [İlk tur kapanış denetimi ve ikinci tur yöntemi](FIRST-PASS-CLOSURE.md). Exact CI/browser açık; oyun tamamlanmadı veya yayınlanmadı.

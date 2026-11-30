@@ -82,6 +82,7 @@ export class GameLoop {
     }
 
     this.running = true;
+    this.hiddenAccumMs = 0;
     this.lastTime = this.now();
     const token = ++this.loopToken;
     this.rafId = requestAnimationFrame((now) => this.boundTick(now, token));
@@ -96,8 +97,9 @@ export class GameLoop {
     if (!this.running) return;
     
     this.running = false;
+    this.hiddenAccumMs = 0;
     this.loopToken++;
-    if (this.rafId) {
+    if (this.rafId !== null) {
       if (typeof cancelAnimationFrame === 'function') {
         cancelAnimationFrame(this.rafId);
       }
@@ -178,7 +180,8 @@ export class GameLoop {
       this.input.update();
     }
     
-    // Next frame
+    // Next frame: a callback may have stopped or restarted the loop.
+    if (!this.running || token !== this.loopToken) return;
     if (!this.canScheduleFrame()) {
       this.stop();
       return;

@@ -29,6 +29,7 @@ export class ModeManager {
   }
 
   popOverlay() {
+    if (!this.overlayStack.length) return;
     const panel = this.overlayStack.pop();
     this.state.emit?.('overlay:popped', { panel });
   }

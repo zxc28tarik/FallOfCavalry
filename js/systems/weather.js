@@ -58,6 +58,11 @@ export function computeWeatherForDay({ worldSeed, dayIndex, regionId, regionInfo
   };
 }
 
+function finiteTintAlpha(value, fallback) {
+  const numeric = Number(value);
+  return Math.max(0, Number.isFinite(numeric) ? numeric : fallback);
+}
+
 export function getWeatherTint(weather, cfg = CONST.WEATHER) {
   const type = weather?.type || 'CLEAR';
   const timeOfDay = weather?.timeOfDay || 'DAY';
@@ -72,7 +77,7 @@ export function getWeatherTint(weather, cfg = CONST.WEATHER) {
     tint.r = 20;
     tint.g = 36;
     tint.b = 74;
-    tint.a = Math.max(0, Number(cfg?.NIGHT_TINT_ALPHA ?? CONST.WEATHER.NIGHT_TINT_ALPHA));
+    tint.a = finiteTintAlpha(cfg?.NIGHT_TINT_ALPHA ?? CONST.WEATHER.NIGHT_TINT_ALPHA, CONST.WEATHER.NIGHT_TINT_ALPHA);
   } else if (timeOfDay === 'DAWN') {
     tint.r = 165;
     tint.g = 120;
@@ -81,7 +86,7 @@ export function getWeatherTint(weather, cfg = CONST.WEATHER) {
   }
 
   if (type === 'FOG') {
-    const fog = Math.max(0, Number(cfg?.FOG_ALPHA ?? CONST.WEATHER.FOG_ALPHA));
+    const fog = finiteTintAlpha(cfg?.FOG_ALPHA ?? CONST.WEATHER.FOG_ALPHA, CONST.WEATHER.FOG_ALPHA);
     tint.r = 220;
     tint.g = 224;
     tint.b = 230;

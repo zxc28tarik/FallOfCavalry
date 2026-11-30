@@ -111,7 +111,7 @@ export class SaveSystem {
   safeParse(json) {
     try {
       const data = JSON.parse(json);
-      if (!data || typeof data !== 'object') return null;
+      if (!asObject(data)) return null;
       return data;
     } catch {
       this.warnOnce('json-parse', '[SaveSystem] Save data parse failed');
@@ -153,7 +153,8 @@ export class SaveSystem {
   }
 
   normalizePayload(payload) {
-    if (!payload || typeof payload !== 'object') return this.result(false, { reason: 'invalid_payload' });
+    if (!asObject(payload)) return this.result(false, { reason: 'invalid_payload' });
+    if (payload.game != null && !asObject(payload.game)) return this.result(false, { reason: 'invalid_payload' });
 
     const schemaVersion = Number.isFinite(payload.schemaVersion) ? payload.schemaVersion : 0;
     const game = payload.game && typeof payload.game === 'object' ? payload.game : {};
