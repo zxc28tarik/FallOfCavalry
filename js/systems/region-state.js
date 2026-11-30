@@ -15,7 +15,8 @@ export function addRegionModifier(regionState, modifier) {
   if (!modifier || !modifier.id || !modifier.regionId) return;
   const startDay = Number.isFinite(modifier.startDay) ? Math.floor(modifier.startDay) : 1;
   const endDay = Number.isFinite(modifier.endDay) ? Math.floor(modifier.endDay) : startDay;
-  const idx = state.modifiers.findIndex((entry) => entry?.id === modifier.id && entry?.regionId === modifier.regionId);
+  if (endDay < startDay) return;
+  const idx = state.modifiers.findIndex(entry => entry?.id === String(modifier.id) && entry?.regionId === String(modifier.regionId));
   const next = {
     id: String(modifier.id),
     regionId: String(modifier.regionId),
@@ -37,7 +38,7 @@ export function getActiveRegionModifiers(regionState, regionId, currentDay) {
   const day = Number.isFinite(currentDay) ? Math.floor(currentDay) : 1;
   state.modifiers = state.modifiers.filter((entry) => Number.isFinite(entry?.endDay) && Number(entry.endDay) >= day);
   if (!regionId) return [];
-  return state.modifiers.filter((entry) => entry.regionId === regionId);
+  return state.modifiers.filter(entry => entry.regionId === regionId && (!Number.isFinite(entry.startDay) || entry.startDay <= day));
 }
 
 function resolveDuration(modifierCfg, fallback = 3) {

@@ -83,8 +83,10 @@ export class DiplomacyManager {
         return ok;
       },
       declareWar: (args = {}) => {
-        declareWar(args);
+        if (!declareWar(args)) return false;
         ensureWar(this.state.warState, 'player', args.targetFactionId, this.state?.day ?? 1);
+        updateCrisisFlag(this.state.warState, this.state.factions, g.tuningManager.getEffectiveTuning().FACTION_WAR || CONST.FACTION_WAR);
+        return true;
       },
     };
     if (g.playerParty && typeof g.playerParty === 'object' && !g.playerParty.factionId) {

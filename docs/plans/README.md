@@ -66,3 +66,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [30 Kasım 2026 — CORE 39–42](ai-thinking-136/stages/39-character-behaviour.md): [aile](ai-thinking-136/stages/40-family-system.md), [hane](ai-thinking-136/stages/41-households-dynasties.md), [yoldaşlar](ai-thinking-136/stages/42-companions.md). Mevcut hareket veri kontrolü ve açık karakter bağımlılıkları; öneriler onay veya gerçek uygulama değildir.
 
 - [30 Kasım 2026 — CORE 43–46](ai-thinking-136/stages/43-player-organization.md): [görev yetkisi](ai-thinking-136/stages/44-assignment-authority.md), [devletler](ai-thinking-136/stages/45-states.md), [devlet yönetimi](ai-thinking-136/stages/46-state-governance.md). Mevcut faction/ödeme kontrolleri, organizasyon ve görev tasarım bağımlılıkları.
+
+- [30 Kasım 2026 — CORE 47–50](ai-thinking-136/stages/47-local-factions.md): [iç siyaset](ai-thinking-136/stages/48-internal-politics.md), [din ve mezhep](ai-thinking-136/stages/49-religion-denomination.md), [diplomatik ilişkiler](ai-thinking-136/stages/50-diplomatic-relations.md). Mevcut bölge tarihi/işlem sonucu düzeltmeleri; gerçek kişi ve topluluk sicili açık.

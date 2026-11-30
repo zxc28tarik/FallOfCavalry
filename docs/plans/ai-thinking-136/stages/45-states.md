@@ -33,3 +33,6 @@
 factions.js createInitialFactionState unique valid knownFactions, setRelation/adjustRelation malformed id/value reddi. Geçerli ilişki katsayıları, mevcut faction tanımları ve harita sahipliği değiştirilmedi. Test fixture unique ID ve no mutation. Legacy ensureFactionState ayrı path, eski ilişki asimetrisi ve load düzeltmesi açık. Geri alma ilgili değişiklik/test revert.
 
 Reflection actual CI sonrası.
+
+## İkinci geçiş / kabul
+Exact 07d22a0758c989ede14a90380893b8eda1310aab: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46422927185), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46422927146) completed/success. Reflection ve 01–16 yeniden tarama: mevcut teknik kimlik/ödeme kontrolleri kabul; gerçek devlet ve yönetim sistemi açık, doğal işlem akışı ayrıca doğrulanmadı.

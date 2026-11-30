@@ -28,3 +28,6 @@
 diplomacy.js isValidDiplomaticPayment ile kayıtlı hedef, kendi tarafı değil, geçerli altın ve maliyet; improveRelations invalid delta reddi. DiplomacyManager.changeRelation geçersiz hedef/değer reddi. Mevcut normal maliyet ve ilişki politikası korunur. Gerçek görevlendirme, devlet hazinesi, legacy UI action zinciri ve tam diplomasi QA açık; 50 ayrı. Rollback ilgili guard/test revert.
 
 Reflection actual CI sonrası.
+
+## İkinci geçiş / kabul
+Exact 07d22a0758c989ede14a90380893b8eda1310aab: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46422927185), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46422927146) completed/success. Reflection ve 01–16 yeniden tarama: mevcut teknik kimlik/ödeme kontrolleri kabul; gerçek devlet ve yönetim sistemi açık, doğal işlem akışı ayrıca doğrulanmadı.

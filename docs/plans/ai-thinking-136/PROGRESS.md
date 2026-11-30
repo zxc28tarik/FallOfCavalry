@@ -48,12 +48,12 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 42 | Yoldaşlar ve yakın çevre | 15 | BLOCKED | [42](stages/42-companions.md) |
 | 43 | Oyuncu organizasyonu | 17 | BLOCKED | [43](stages/43-player-organization.md) |
 | 44 | Görevlendirme ve yetki sistemi | 18 | BLOCKED | [44](stages/44-assignment-authority.md) |
-| 45 | Devletler | 22 | IN_PROGRESS | [45](stages/45-states.md) |
-| 46 | Devlet yönetimi | 17 | IN_PROGRESS | [46](stages/46-state-governance.md) |
-| 47 | Hizipler ve yerel güç çevreleri | 18 | PLANNED | — |
-| 48 | İç siyaset | 15 | PLANNED | — |
-| 49 | Din ve mezhep | 15 | PLANNED | — |
-| 50 | Diplomatik ilişkiler | 16 | PLANNED | — |
+| 45 | Devletler | 22 | DONE | [45](stages/45-states.md) |
+| 46 | Devlet yönetimi | 17 | DONE | [46](stages/46-state-governance.md) |
+| 47 | Hizipler ve yerel güç çevreleri | 18 | BLOCKED | [47](stages/47-local-factions.md) |
+| 48 | İç siyaset | 15 | IN_PROGRESS | [48](stages/48-internal-politics.md) |
+| 49 | Din ve mezhep | 15 | BLOCKED | [49](stages/49-religion-denomination.md) |
+| 50 | Diplomatik ilişkiler | 16 | IN_PROGRESS | [50](stages/50-diplomatic-relations.md) |
 | 51 | Elçiler, ulaklar ve haberleşme | 15 | PLANNED | — |
 | 52 | Raporlar ve bilgi sistemi | 19 | PLANNED | — |
 | 53 | Devletler arası savaş ve strateji | 18 | PLANNED | — |
@@ -179,3 +179,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: exact 48fa08ac868a8427a472b0279caf32924021c638 Web/Chromium PASS; 36/37 teknik kapsam DONE, 35/38 BLOCKED. 39 mevcut party kayıt düzeltmesi IN_PROGRESS. 40/41/42 tasarım önerileri BLOCKED; kalıcı kişi sicili ve bağlantılı görev/ekonomi mimarisi açık. 36 teknik DONE, 1 IN_PROGRESS, 5 BLOCKED, 94 henüz ele alınmadı.
 
 - 30 Kasım: 39–42 exact dc35f203854dbbbd2a5e7ef2186eedb5a56a5722 Web/Chromium PASS; 39 teknik DONE, 40–42 BLOCKED. 43/44 BLOCKED; 45/46 mevcut kayıt ve ödeme kontrolü IN_PROGRESS. 37 teknik DONE, 7 BLOCKED, 2 IN_PROGRESS, 90 henüz ele alınmadı.
+
+- 30 Kasım: 45/46 exact 07d22a0758c989ede14a90380893b8eda1310aab Web/Chromium PASS; teknik DONE. 47/49 BLOCKED; 48/50 mevcut teknik kontrol IN_PROGRESS. 39 teknik DONE, 9 BLOCKED, 2 IN_PROGRESS, 86 henüz ele alınmadı.

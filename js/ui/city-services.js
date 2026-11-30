@@ -118,8 +118,8 @@ export default class CityServicesUI {
         const ok = this.applyDiplomacyAction('improve', id);
         this.onDiplomacyAction?.({ ok, message: ok ? `Iliskiler iyilestirildi: ${id}` : 'Iliskiler iyilestirilemedi.' });
       } else if (action === 'diplomacy-war') {
-        this.applyDiplomacyAction('war', id);
-        this.onDiplomacyAction?.({ ok: true, message: `Savas ilan edildi: ${id}` });
+        const ok = this.applyDiplomacyAction('war', id);
+        this.onDiplomacyAction?.({ ok, message: ok ? `Savaş ilan edildi: ${id}` : 'Diplomatik işlem gerçekleştirilemedi.' });
       } else if (action === 'heal-unit') {
         this.onHeal?.(id);
       } else if (action === 'show-overview') {
@@ -851,8 +851,9 @@ export default class CityServicesUI {
         : false;
     }
     if (action === 'war') {
-      if (this.state?.diplomacyOps?.declareWar) this.state.diplomacyOps.declareWar({ factions: this.state.factions, targetFactionId: factionId, cfg });
-      return true;
+      return this.state?.diplomacyOps?.declareWar
+        ? Boolean(this.state.diplomacyOps.declareWar({ factions: this.state.factions, targetFactionId: factionId, cfg }))
+        : false;
     }
     return false;
   }
