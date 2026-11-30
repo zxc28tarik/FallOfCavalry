@@ -62,14 +62,14 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 56 | Asker temini | 15 | DONE | [56](stages/56-recruitment.md) |
 | 57 | Asker sınıfları | 19 | DONE | [57](stages/57-soldier-class-catalogue.md) |
 | 58 | Bireysel asker yapısı | 15 | DONE | [58](stages/58-individual-soldier-records.md) |
-| 59 | Birlik grupları | 16 | IN_PROGRESS | [59](stages/59-unit-group-records.md) |
+| 59 | Birlik grupları | 16 | DONE | [59](stages/59-unit-group-records.md) |
 | 60 | Asker eğitimi ve gelişimi | 15 | BLOCKED | [60](stages/60-training-progression.md) |
-| 61 | Ordu lojistiği | 18 | IN_PROGRESS | [61](stages/61-logistics-reporting.md) |
-| 62 | Askerî finans ve maaşlar | 12 | IN_PROGRESS | [62](stages/62-payroll-accounting.md) |
-| 63 | Moral, disiplin ve yorgunluk | 17 | PLANNED | — |
-| 64 | Silah türleri | 16 | PLANNED | — |
-| 65 | Silahların görsel parçaları | 21 | PLANNED | — |
-| 66 | Silahların mekanik özellikleri | 15 | PLANNED | — |
+| 61 | Ordu lojistiği | 18 | DONE | [61](stages/61-logistics-reporting.md) |
+| 62 | Askerî finans ve maaşlar | 12 | DONE | [62](stages/62-payroll-accounting.md) |
+| 63 | Moral, disiplin ve yorgunluk | 17 | IN_PROGRESS | [63](stages/63-morale-reporting.md) |
+| 64 | Silah türleri | 16 | BLOCKED | [64](stages/64-weapon-catalogue-audit.md) |
+| 65 | Silahların görsel parçaları | 21 | BLOCKED | [65](stages/65-weapon-visual-gate.md) |
+| 66 | Silahların mekanik özellikleri | 15 | BLOCKED | [66](stages/66-weapon-mechanics-scope.md) |
 | 67 | Zırh ve kıyafet türleri | 20 | PLANNED | — |
 | 68 | Zırhların mekanik özellikleri | 11 | PLANNED | — |
 | 69 | Kalkanlar | 13 | PLANNED | — |
@@ -187,3 +187,5 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 - 30 Kasım: 52–54 exact 12b4f12109ef30b67edbd2c1e39c7f485e6dcc37 Web/Chromium PASS; teknik DONE. 55 BLOCKED; 56–58 kayıt/sunum kontrolleri IN_PROGRESS. 44 teknik DONE, 11 BLOCKED, 3 IN_PROGRESS, 78 henüz ele alınmadı.
 
 - 30 Kasım: 56–58 exact a6e54170b37710a8972b91a9e4dc9e1b2fb82f72 Web/Chromium PASS; teknik DONE. 55 BLOCKED. 59/61/62 mevcut kayıt ve rapor kontrolleri IN_PROGRESS; 60 BLOCKED. 47 teknik DONE, 12 BLOCKED, 3 IN_PROGRESS, 74 henüz ele alınmadı.
+
+- 30 Kasım: 59/61/62 exact ff5decec2e38e3238afa66da6c4819e3ddf24a0a Web/Chromium PASS; teknik DONE. 60 BLOCKED. 63 moral raporu IN_PROGRESS; 64–66 BLOCKED, mevcut içerik ve G14 kararı korunur. 50 teknik DONE, 15 BLOCKED, 1 IN_PROGRESS, 70 henüz ele alınmadı.

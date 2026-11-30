@@ -686,6 +686,7 @@ Up/Down select, Enter heal, Esc back`,
     const wagesValid = Array.isArray(roster) && wageValues.every(Number.isFinite);
     const totalWage = wagesValid ? wageValues.reduce((sum, value) => sum + Math.max(0, Math.floor(value)), 0) : null;
     const wageBalanceBefore = playerParty.gold;
+    const moraleAtWage = playerParty.morale;
     const wageRecordValid = Number.isSafeInteger(totalWage) && Number.isFinite(wageBalanceBefore) &&
       Number.isFinite(wageBalanceBefore - totalWage) && Math.abs(wageBalanceBefore - totalWage) <= Number.MAX_SAFE_INTEGER;
     const wageFundingGap = wageRecordValid ? Math.max(0, totalWage - Math.max(0, wageBalanceBefore)) : null;
@@ -702,9 +703,14 @@ Up/Down select, Enter heal, Esc back`,
       }
     }
 
+    const observedDelta = (before, after) => Number.isFinite(before) && Number.isFinite(after) ? after - before : null;
+    const wageMoraleDelta = observedDelta(moraleAtWage, playerParty.morale);
+    const moraleAtConsumption = playerParty.morale;
     const foodAtConsumption = this.state.supplies.food;
     const supplyRes = suppliesSystem.applyEndOfDay(this.state, playerParty, { inCamp: Boolean(this.state?.camp?.active) });
     const foodAfterConsumption = this.state.supplies.food;
+    const supplyMoraleDelta = observedDelta(moraleAtConsumption, playerParty.morale);
+    const moraleAtCamp = playerParty.morale;
     const actualFoodDebit = Number.isFinite(foodAtConsumption) && Number.isFinite(foodAfterConsumption)
       ? Math.max(0, Number((foodAtConsumption - foodAfterConsumption).toFixed(2))) : null;
 
@@ -730,6 +736,7 @@ Up/Down select, Enter heal, Esc back`,
       this.game?.setLastEventLog?.(`Gün ${day}: Erzak bitti! Moral ${supplyRes.moraleDelta}.`);
     }
 
+    const campMoraleDelta = observedDelta(moraleAtCamp, playerParty.morale);
     tickHealing({
       party: playerParty,
       cfg: this.game?.getEffectiveTuning?.()?.BATTLE_CASUALTIES,
@@ -737,10 +744,13 @@ Up/Down select, Enter heal, Esc back`,
       isStarving: Boolean(supplyRes?.starved),
     });
 
+    const moraleAtBalance = playerParty.morale;
     if ((playerParty.gold ?? 0) < 0) {
       playerParty.morale = Math.max(0, (playerParty.morale ?? 50) - CONST.ACCOUNTING.NEGATIVE_GOLD_MORALE_PENALTY);
-      notes.push(`Altın negatif: Moral -${CONST.ACCOUNTING.NEGATIVE_GOLD_MORALE_PENALTY}`);
+      const actual = observedDelta(moraleAtBalance, playerParty.morale);
+      notes.push(`Altın negatif: Moral değişimi ${actual === null ? 'bilinmiyor' : actual}`);
     }
+    const balanceMoraleDelta = observedDelta(moraleAtBalance, playerParty.morale);
 
     if (this.state.markets && typeof this.state.markets === 'object') {
       const settlements = this.state?.map?.settlements || [];
@@ -788,6 +798,7 @@ Up/Down select, Enter heal, Esc back`,
       wageDebit: wageRecordValid ? totalWage : null,
       wageFundingGap,
       moraleBefore,
+      moraleChanges: { wages: wageMoraleDelta, supplies: supplyMoraleDelta, camp: campMoraleDelta, negativeBalance: balanceMoraleDelta },
       moraleAfter: Math.floor(playerParty.morale ?? 50),
       tradePL: Number.isFinite(this.state.dailyLedger.tradePL) ? this.state.dailyLedger.tradePL : null,
       notes,

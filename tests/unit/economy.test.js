@@ -418,6 +418,18 @@ describe('EconomyManager - Phase 5C', () => {
     expect(em.processDailyEconomy(3).tradePL).toBe(0);
   });
 
+  it('records observed morale changes rather than assuming a configured penalty always applies in full', () => {
+    const em=createEMForDaily({supplies:{food:0}});
+    em.game.playerParty.gold=2;
+    em.game.playerParty.morale=1;
+    const result=em.processDailyEconomy(1);
+    expect(result.moraleChanges.wages).toBe(9);
+    expect(result.moraleChanges.supplies).toBeLessThanOrEqual(0);
+    expect(result.moraleChanges.camp).toBe(0);
+    expect(result.moraleChanges.negativeBalance).toBeLessThanOrEqual(0);
+    expect(Object.values(result.moraleChanges).reduce((a,b)=>a+b,0)).toBe(result.moraleAfter-result.moraleBefore);
+  });
+
   it('reports the actual wage debit and funding gap without changing the existing negative balance rule', () => {
     const em=createEMForDaily();
     em.game.playerParty.gold=2;

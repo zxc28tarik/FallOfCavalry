@@ -27,3 +27,6 @@
 UnitGroup constructor array guard ve aliveSoldiers null/primitive/boolean doğrulaması. size yuva sayısı korunur, geçerli referanslar ve indeks sırası değişmez. Bu mevcut Phaser veri kapsayıcısının unit düzeltmesidir; kampanya ve ayrı 3D dalı entegrasyonu iddia edilmez. Önceki 3D 02/03/06/08/10/13/14/15/17/19 kayıtları korunur.
 
 Rollback: ilgili kaynak ve test değişiklikleri revert. Reflection exact CI sonrası.
+
+## İkinci geçiş / kabul
+Exact ff5decec2e38e3238afa66da6c4819e3ddf24a0a: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46433431739), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46433431766) completed/success. Reflection ve 01–16 yeniden tarama: mevcut veri/rapor düzeltmeleri kabul; doğal grup entegrasyonu ve özel UI/save roundtrip açık. Gerçek grup/lojistik/maaş sicili tamamlanmadı. DONE yalnız mevcut teknik kapsam.

@@ -23,3 +23,6 @@
 EconomyManager normal geçerli ücret toplamı ve negatif bakiye davranışını korur, geçersiz toplam veya bakiye için kesinti yapmaz ve not ekler. wageDebit hesaplanan ve bakiyeye işlenen kesinti, wageFundingGap kesinti anındaki altın açığı; gerçek maaş ödeme/borç sicili değildir. AccountingUI gösterir; mevcut lastAccounting save alanı korunur. Kayıt dışı geçmiş raporlar için değer bilinmiyor. Tam save roundtrip ve doğal UI testi açık.
 
 Rollback: ilgili kaynak ve test değişiklikleri revert. Reflection exact CI sonrası.
+
+## İkinci geçiş / kabul
+Exact ff5decec2e38e3238afa66da6c4819e3ddf24a0a: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46433431739), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46433431766) completed/success. Reflection ve 01–16 yeniden tarama: mevcut veri/rapor düzeltmeleri kabul; doğal grup entegrasyonu ve özel UI/save roundtrip açık. Gerçek grup/lojistik/maaş sicili tamamlanmadı. DONE yalnız mevcut teknik kapsam.

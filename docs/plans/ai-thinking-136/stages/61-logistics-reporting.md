@@ -29,3 +29,6 @@
 EconomyManager yalnız mevcut applyEndOfDay öncesi ve sonrası stok farkını actualFoodDebit olarak kaydeder. Sonraki olay etkileri bu farkta yoktur. consumed mevcut anlamıyla saklanır; UI iki değeri ayrı gösterir, eski snapshot eksik değer —/-. Mevcut oyun tüketimi, kapasite, hareket ve diğer mekanikler değişmez.
 
 Rollback: ilgili kaynak ve test değişiklikleri revert. Reflection exact CI sonrası.
+
+## İkinci geçiş / kabul
+Exact ff5decec2e38e3238afa66da6c4819e3ddf24a0a: [Web validation](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46433431739), [Chromium](https://github.com/zxc28tarik/FallOfCavalry/actions/runs/46433431766) completed/success. Reflection ve 01–16 yeniden tarama: mevcut veri/rapor düzeltmeleri kabul; doğal grup entegrasyonu ve özel UI/save roundtrip açık. Gerçek grup/lojistik/maaş sicili tamamlanmadı. DONE yalnız mevcut teknik kapsam.

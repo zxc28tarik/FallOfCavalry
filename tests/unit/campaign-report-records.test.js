@@ -21,6 +21,11 @@ describe('campaign report and existing record integrity', () => {
     expect(body.innerHTML).toContain('Starvation:</b> Hayır');
     expect(body.innerHTML).toContain('Raid:</b> Yok');
     expect(body.innerHTML).toContain('Morale:</b> 0 → 0 (Δ: 0)');
+    expect(body.innerHTML).not.toContain('Kaydedilen moral değişimleri');
+    ui.show({day:5,moraleChanges:{wages:-5,supplies:0,camp:null,negativeBalance:-2},goldAfter:-1});
+    expect(body.innerHTML).toContain('Maaş -5 · Erzak 0 · Kamp - · Negatif bakiye -2');
+    expect(body.innerHTML).toContain('Gün sonu altın bakiyesi negatif.');
+    expect(body.innerHTML).not.toContain('moral cezası uygulandı');
   });
   it('rejects invalid faction pair records and nonfinite updates without changing valid records', () => {
     const state=createInitialWarState();
