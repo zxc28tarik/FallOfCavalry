@@ -55,9 +55,11 @@ async function main() {
     if (await startModal.isVisible()) throw new Error('Faction screen overlaps initial main menu');
     if (await page.locator('#menuBtnContinue').isEnabled()) throw new Error('Continue enabled without a save');
     await page.screenshot({ path: imageDir + '/00-main-menu.png', fullPage: true });
-    // P2-01.01: use the live initial menu, preserve original interaction smoke.
+    // P2-01.01–04: use the live initial menu, preserve original interaction smoke.
+    await page.locator('.menu-emblem').evaluate(async img => { await img.decode(); });
+    await page.evaluate(async () => { await document.fonts.ready; });
     const menuLayouts = [];
-    for (const [width, height, split] of [[1366, 768, false], [390, 844, false], [640, 360, true], [320, 240, false]]) {
+    for (const [width, height, split] of [[1366, 768, false], [390, 844, false], [640, 360, true], [320, 240, false], [560, 360, true], [240, 320, false]]) {
       await page.setViewportSize({ width, height });
       const layout = await menu.evaluate((root) => {
         const card = root.querySelector('.menu-card');
@@ -66,7 +68,19 @@ async function main() {
         const box = el => el.getBoundingClientRect();
         const a = box(identity), b = box(controls);
         const buttons = [...root.querySelectorAll('.menu-actions button')];
+        const logo = root.querySelector('.menu-emblem');
+        const title = root.querySelector('.menu-title');
+        const name = title.querySelector('.menu-title-name');
+        const range = document.createRange();
+        range.selectNodeContents(name);
+        const titleBounds = box(title);
+        const icon = document.querySelector('link[rel="icon"]');
         return {
+          identityTitle: title.textContent.replace(/\s+/g, ' ').trim(),
+          titleFits: [...range.getClientRects()].every(r => r.left >= titleBounds.left - 1 && r.right <= titleBounds.right + 1),
+          logoLoaded: logo.complete && logo.naturalWidth > 0 && Math.abs(box(logo).width - box(logo).height) < 1,
+          logoDecorative: logo.alt === '' && logo.getAttribute('aria-hidden') === 'true',
+          sharedIcon: icon?.href === logo.currentSrc,
           split: a.right <= b.left,
           noHorizontalOverflow: root.scrollWidth <= root.clientWidth + 1,
           topReachable: box(card).top >= box(root).top,
@@ -80,6 +94,10 @@ async function main() {
       });
       if (layout.split !== split || !layout.noHorizontalOverflow || !layout.topReachable ||
           !layout.oneScrollOwner || !layout.allTargets) throw new Error('Menu layout mismatch: ' + JSON.stringify({width, height, ...layout}));
+      if (layout.identityTitle !== 'Fall of Cavalry' || !layout.titleFits || !layout.logoLoaded ||
+          !layout.logoDecorative || !layout.sharedIcon) {
+        throw new Error('Menu identity mismatch: ' + JSON.stringify({width, height, ...layout}));
+      }
       if (layout.backgroundColor !== 'rgb(16, 18, 16)' || layout.backgroundLayers !== 3 ||
           layout.lightX !== (split ? '30%' : '50%') || layout.lightY !== (split ? '50%' : '32%')) {
         throw new Error('Menu background mismatch: ' + JSON.stringify({width, height, ...layout}));

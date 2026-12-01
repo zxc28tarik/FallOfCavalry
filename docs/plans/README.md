@@ -108,3 +108,5 @@ Eski belgelerdeki “GitHub'a henüz aktarılmadı” türü ifadeler **o belgen
 - [CORE ikinci tur yürütme merkezi](ai-thinking-136/second-pass/README.md) — 2314 ayrı alt karar, P2-00 başlangıç kanıtı ve 01 paketleri; exact CI/browser açık.
 
 - [CORE P2-01.02 menü arka planı](ai-thinking-136/second-pass/P2-01.02.md) — mevcut CSS atmosferi, responsive ışık, opak fallback ve izole Chromium kanıtı; tam oyun kabulü açık.
+
+- [CORE P2-01.03–01.04 logo ve tipografi](ai-thinking-136/second-pass/P2-01.03-01.04.md) — tek yerel geçici SVG, başlık hiyerarşisi, altı viewport; gerçek oyun ve final sanat kabulü açık.

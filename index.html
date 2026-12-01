@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fall Of Cavalry - Offline Prototype</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23181818'/%3E%3Cpath d='M20 44h24l-5-8h-14z' fill='%23d4af37'/%3E%3Cpath d='M32 10l9 22H23z' fill='%23f6e5a3'/%3E%3Ccircle cx='32' cy='30' r='4' fill='%238b1e1e'/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="assets/ui/foc-menu-emblem.svg" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -58,11 +58,8 @@
         <div id="mainMenuOverlay" class="menu-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mainMenuTitle">
             <div class="menu-card">
                 <div class="menu-identity">
-                <svg class="menu-emblem" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-                    <path d="M32 5 51 13v20c0 12-10 21-19 26C23 54 13 45 13 33V13Z" fill="none" stroke="currentColor" stroke-width="2"/>
-                    <path d="M24 43h16M28 39l4-21 4 21M23 29h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-                <h1 id="mainMenuTitle" class="menu-title royal-font">Fall of Cavalry</h1>
+                <img class="menu-emblem" src="assets/ui/foc-menu-emblem.svg" alt="" aria-hidden="true" width="64" height="64" />
+                <h1 id="mainMenuTitle" class="menu-title royal-font"><span class="menu-title-prefix">Fall of</span> <span class="menu-title-name">Cavalry</span></h1>
                 </div>
                 <div class="menu-controls">
                 <nav class="menu-actions" aria-label="Ana menü">

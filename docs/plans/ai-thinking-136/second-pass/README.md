@@ -17,7 +17,7 @@ Her pakette karar kaydı, birinci CORE geçişinin sonucu, gerçek uygulama, gö
 
 ## Sonraki iş
 
-[P2-01.01 — Menü genel yerleşimi](P2-01.01.md) ve [P2-01.02 — Arka plan](P2-01.02.md): VERIFY_PENDING. İkisi de gerçek CSS uygulaması ve izole Chromium kanıtı içeriyor. P2-00 ve bu iki paketin exact CI/tam oyun Chromium kabulü açık. Sıradaki bağımsız paket P2-01.03-01.04 (logo ve tipografi); nihai art onay kapıları korunur.
+[P2-01.01 — Menü genel yerleşimi](P2-01.01.md) ve [P2-01.02 — Arka plan](P2-01.02.md): VERIFY_PENDING. İkisi de gerçek CSS uygulaması ve izole Chromium kanıtı içeriyor. P2-00 ve bu iki paketin exact CI/tam oyun Chromium kabulü açık. [P2-01.03-01.04 — logo ve tipografi](P2-01.03-01.04.md) de VERIFY_PENDING; altı viewport izole kanıtı. Sıradaki bağımsız paket P2-01.05-01.06 (düğmeler ve simgeler); nihai art onay kapıları korunur.
 
 ## Ana başlık envanteri
 

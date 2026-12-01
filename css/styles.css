@@ -683,22 +683,38 @@ body{
     gap:clamp(24px, 6vw, 56px);
   }
   .menu-card .menu-title{
-    font-size:clamp(26px, 4vw, 38px);
+    font-size:clamp(28px, 5.5vw, 40px);
     margin-bottom:0;
   }
 }
 .menu-emblem{
-  width:64px;
-  height:64px;
+  display:block;
+  width:clamp(54px, 10vw, 76px);
+  height:auto;
+  aspect-ratio:1;
   margin:0 auto 14px;
-  color:#d4b477;
 }
 .menu-title{
-  font-size:clamp(28px, 5vw, 43px);
-  line-height:1.18;
+  font-family:"Cinzel", Georgia, "Times New Roman", serif;
+  font-size:clamp(32px, 8vw, 48px);
+  line-height:1.08;
   font-weight:800;
   color:#f1e4c9;
   margin:0 0 30px;
+  overflow-wrap:normal;
+}
+.menu-title-prefix{
+  display:block;
+  font-size:.48em;
+  font-weight:700;
+  letter-spacing:.16em;
+  line-height:1.4;
+  margin-bottom:.16em;
+}
+.menu-title-name{
+  display:block;
+  letter-spacing:.025em;
+  overflow-wrap:anywhere;
 }
 .menu-actions{
   display:grid;
