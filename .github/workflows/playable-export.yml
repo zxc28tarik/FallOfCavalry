@@ -1,0 +1,53 @@
+name: Playable export only
+
+on:
+  push:
+    branches: [codex/playable-export]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: playable-export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/codex/playable-export'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Require current main ancestry
+        shell: bash
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor origin/main HEAD
+      - name: Install locked build dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Produce playable release
+        run: npm run build:export
+      - name: Publish source and output together without rewriting history
+        shell: bash
+        run: |
+          test -f playable/FallOfCavalry_PLAYABLE.html
+          test -f playable/index.html
+          test -f playable/release.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- playable/
+          if ! git diff --cached --quiet; then
+            git commit -m "release: publish generated campaign playable output [skip ci]"
+          fi
+          git fetch origin main
+          git merge-base --is-ancestor origin/main HEAD
+          git push origin HEAD:refs/heads/main
