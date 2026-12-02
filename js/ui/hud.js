@@ -3,7 +3,7 @@
  * HUD elementlerini günceller
  */
 
-import { safeClass, safeText, getEl } from '../utils.js';
+import { safeClass, safeText, getEl } from '../shared/dom-canvas.js';
 import { TUTORIAL_HINTS } from '../constants.js';
 import { getBuildingDef, MAP_BUILD_DEF_LABEL } from '../data/building-defs.js';
 import { updateBattleLiveHud, setWorldHudVisible, updateWorldHud, syncWorldNotice, updateEncounterStats, updateEventLine, showTransientHint, updateVisibility, updateRosterPanel, updateUiPanel } from './hud-live-panels.js';

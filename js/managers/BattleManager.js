@@ -1,8 +1,11 @@
 import * as CONST from '../constants.js';
 import { BattleFxManager } from './BattleFxManager.js';
 import { BattleRosterManager } from './BattleRosterManager.js';
-import { updateUnitMoraleState, tickBattleMorale, applyUnitDamage, applyBattleCommand, toggleBattleHoldFire, updateBattleSimulation } from './battle-combat.js';
-import { resolveBattle, generateBattleLoot, applyRosterOutcomeFromBattle, applyBattleExit, exitBattleResultToMap } from './battle-outcome.js';
+import { updateUnitMoraleState, tickBattleMorale, applyUnitDamage } from './battle-damage-morale.js';
+import { applyBattleCommand, toggleBattleHoldFire } from './battle-command-control.js';
+import { updateBattleSimulation } from './battle-simulation-loop.js';
+import { resolveBattle, generateBattleLoot, applyBattleExit, exitBattleResultToMap } from './battle-outcome.js';
+import { applyRosterOutcomeFromBattle } from './battle-roster-outcome.js';
 
 class ObjectPool {
   constructor(size, factory, resetter = null) {

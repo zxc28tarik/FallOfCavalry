@@ -1,6 +1,6 @@
 import { createSettlementCandidates } from './settlement-candidates.js';
 import * as CONST from '../constants.js';
-import * as utils from '../utils.js';
+import { clamp, distance } from '../shared/math-random.js';
 import { initializeGeneratedCityStates } from '../systems/city-state.js';
 import { createSettlementTerritory } from './settlement-territory.js';
 export { determineSettlementType, _makeSettlement, generateSettlementName } from './settlement-identity.js';
@@ -11,7 +11,7 @@ export function placeSettlements(heightMap, terrain) {
     const REF_MAP_H = 120;
     const areaScale = (this.MAP_W * this.MAP_H) / (REF_MAP_W * REF_MAP_H);
     const linearScale = Math.sqrt(Math.max(0.01, areaScale));
-    const spacingScale = utils.clamp(1 + Math.max(0, linearScale - 1) * 0.22, 1.0, 1.35);
+    const spacingScale = clamp(1 + Math.max(0, linearScale - 1) * 0.22, 1.0, 1.35);
     const localSpacingScale = 1 + (spacingScale - 1) * 0.6;
     const clusterRadiusScale = 1 + (spacingScale - 1) * 0.55;
     const countScale = 1 + Math.max(0, linearScale - 1) * 0.2;
@@ -38,7 +38,7 @@ export function placeSettlements(heightMap, terrain) {
           const bucket = spatialHash.get(`${cx + dx},${cy + dy}`);
           if (!bucket) continue;
           for (const s of bucket) {
-            const d = utils.distance(x, y, s.x, s.y);
+            const d = distance(x, y, s.x, s.y);
             if (s.owner !== owner) {
               if (enemyMinD > 0 && d < enemyMinD) return true;
               continue;

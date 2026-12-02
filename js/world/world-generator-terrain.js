@@ -1,5 +1,5 @@
 import * as CONST from '../constants.js';
-import * as utils from '../utils.js';
+import { clamp } from '../shared/math-random.js';
 import { TERRAIN as MAP_TERRAIN } from './map-data.js';
 
 export function buildHeightField() {
@@ -28,7 +28,7 @@ export function buildHeightField() {
         
         val *= islandFactor;
         
-        arr[i] = utils.clamp(val, 0, 1);
+        arr[i] = clamp(val, 0, 1);
       }
     }
     
@@ -83,7 +83,7 @@ export function normalizeField(arr) {
     const span = max - min;
     if (!Number.isFinite(span) || span < 1e-6) return;
     for (let i = 0; i < arr.length; i++) {
-      arr[i] = utils.clamp((arr[i] - min) / span, 0, 1);
+      arr[i] = clamp((arr[i] - min) / span, 0, 1);
     }
 }
 

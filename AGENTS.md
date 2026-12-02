@@ -23,11 +23,12 @@
 | Local development | `package.json` (npm ci, npm run dev), Vite; existing tests under `tests/` and `js/battle/` |
 | Standalone 3D experiment | `FOC-Visual-Sandbox/` — separate from main entry |
 
-## Context budget
+## Local workflow and context budget
 
-- Shared helpers: `js/shared/math-random.js`, `dom-canvas.js`, `collections-grid.js`; `js/utils.js` is the compatibility facade. World AI: `js/systems/world-ai.js` → geometry/spawn/motion; POI: `poi-system.js` → `poi-outcomes.js`.
-
-- Search exact symbols/paths with `rg` first; open only relevant functions and immediate callers. Facade files point to implementations. Avoid full-repository dumps, binary assets, generated output and the standalone sandbox unless in scope.
+- Shared helpers: `js/shared/{math-random,dom-canvas,collections-grid}.js`; `js/utils.js` remains a compatibility facade. World AI: `js/systems/world-ai.js` → geometry/spawn/motion; POI: `poi-system.js` → `poi-outcomes.js`.
+- From the checkout root, install locked dependencies with `npm ci` and launch with `npm run dev` when requested. Use existing package scripts; do not install project-specific agents or new tooling without a need. Local user preferences and tool caches stay outside versioned source.
+- Browser battle entry: `js/battle/load-battle-boot.js` lazily loads `BattleBoot.js`; do not eagerly import Phaser in the campaign entry. Keep the Canvas and Phaser implementations distinct.
+- Search exact symbols/paths with `rg` first; open only relevant functions and immediate callers. Facade files point to implementations; keep compatibility exports, but prefer direct leaf imports inside new code. Avoid full-repository dumps, binary assets, generated output and the standalone sandbox unless in scope.
 - Do not load all historical plans, reports or CORE decisions for routine implementation. Use the index to locate the specific approved decision; preserve its content.
 - Keep changes in source, not generated summaries. Reuse existing tests and docs, with execution only when permitted.
 
@@ -37,4 +38,4 @@
 - `docs/plans/ai-thinking-136/second-pass/README.md`: current CORE work and tracker; preserve existing IDs and acceptance status.
 - `docs/plans/web-rebuild-v2/README.md`: unified web roadmap and approved visual/data decisions.
 - `docs/city-overhaul/`: city design, catalog, art and gameplay details.
-- `docs/archive/agent-guides-before-codex-optimization.md`: unabridged historical agent guidance, including prior roadmap and implementation caveats.
+- `docs/archive/agent-guides-before-codex-optimization.md`: historical agent guidance; `progress.md`: historical implementation log (not required context).

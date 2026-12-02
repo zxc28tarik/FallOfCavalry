@@ -1,5 +1,5 @@
 import * as CONST from '../constants.js';
-import * as utils from '../utils.js';
+import { distance, lerp } from '../shared/math-random.js';
 
 export function connectRoads(settlements) {
     const roads = [];
@@ -14,7 +14,7 @@ export function connectRoads(settlements) {
       // Her düğümü en yakın 2 komşusuna bağla (aynı/farklı faction olabilir)
       const neighbors = nodes
         .filter(s => s.id !== node.id)
-        .map(s => ({ s, d: utils.distance(node.x, node.y, s.x, s.y) }))
+        .map(s => ({ s, d: distance(node.x, node.y, s.x, s.y) }))
         .sort((a, b) => a.d - b.d)
         .slice(0, 2);
 
@@ -39,8 +39,8 @@ export function generateRoadPath(x1, y1, x2, y2) {
     
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      const x = Math.round(utils.lerp(x1, x2, t));
-      const y = Math.round(utils.lerp(y1, y2, t));
+      const x = Math.round(lerp(x1, x2, t));
+      const y = Math.round(lerp(y1, y2, t));
       path.push({ x, y });
     }
     

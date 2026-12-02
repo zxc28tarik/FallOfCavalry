@@ -9,6 +9,7 @@ tmp/
 output/
 screenshots/
 .vite/
+coverage/
 
 # Local Python and runtime caches
 __pycache__/

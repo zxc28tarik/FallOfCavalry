@@ -1,4 +1,4 @@
-import * as utils from '../utils.js';
+import { distance, clamp } from '../shared/math-random.js';
 
 export function createSettlementCandidates({ zoneByOwner, randomInset }) {
     const CORE_ANCHOR_CITY = 'city';
@@ -35,7 +35,7 @@ export function createSettlementCandidates({ zoneByOwner, randomInset }) {
           ? constraint[anchor.kind]
           : Number(constraint.default || 0);
         if (!Number.isFinite(minD) || minD <= 0) continue;
-        if (utils.distance(x, y, anchor.x, anchor.y) < minD) return false;
+        if (distance(x, y, anchor.x, anchor.y) < minD) return false;
       }
       return true;
     };
@@ -78,8 +78,8 @@ export function createSettlementCandidates({ zoneByOwner, randomInset }) {
           const baseY = minY + (r + 0.5) * cellH;
           const jx = (this.rand() * 2 - 1) * cellW * jitter;
           const jy = (this.rand() * 2 - 1) * cellH * jitter;
-          const x = Math.round(utils.clamp(baseX + jx, minX, maxX));
-          const y = Math.round(utils.clamp(baseY + jy, minY, maxY));
+          const x = Math.round(clamp(baseX + jx, minX, maxX));
+          const y = Math.round(clamp(baseY + jy, minY, maxY));
           raw.push({ x, y });
         }
       }
@@ -181,7 +181,7 @@ export function createSettlementCandidates({ zoneByOwner, randomInset }) {
       let best = Infinity;
       for (let i = 0; i < points.length; i++) {
         for (let j = i + 1; j < points.length; j++) {
-          const d = utils.distance(points[i].x, points[i].y, points[j].x, points[j].y);
+          const d = distance(points[i].x, points[i].y, points[j].x, points[j].y);
           if (d < best) best = d;
         }
       }

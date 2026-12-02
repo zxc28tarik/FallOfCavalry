@@ -1,12 +1,7 @@
 import { ensureModeManager } from '../core/ModeManager.js';
 import { DEBUG } from '../constants/ui.js';
 
-// Lazy import — Phaser'ın browser-only global'larini Node test ortamından korur.
-let _battleBootModule = null;
-async function _getBattleBoot() {
-  if (!_battleBootModule) _battleBootModule = await import('../battle/BattleBoot.js');
-  return _battleBootModule;
-}
+import { getBattleBoot } from '../battle/load-battle-boot.js';
 
 export function enterRoster(enemyId, battleContext = {}) {
     const g = this.game;
@@ -93,7 +88,7 @@ export function _launchPhaserBattle(enemyId) {
     this._phaserBattleCompleteHandler = (e) => this._onPhaserBattleComplete(e);
     window.addEventListener('battleComplete', this._phaserBattleCompleteHandler, { once: true });
 
-    _getBattleBoot().then(({ launchBattle }) => {
+    getBattleBoot().then(({ launchBattle }) => {
       launchBattle(armyData);
     }).catch((err) => {
       console.error('[EncounterManager] Phaser battle başlatılamadı:', err);
@@ -113,7 +108,7 @@ export function _onPhaserBattleComplete(e) {
     console.info('[EncounterManager] Phaser battle tamamlandı:', phaserResult);
 
     // 1. Phaser instance'ı kapat
-    _getBattleBoot().then(({ destroyBattle }) => destroyBattle()).catch(() => {});
+    getBattleBoot().then(({ destroyBattle }) => destroyBattle()).catch(() => {});
 
     // 2. Survivor sayılarını playerParty.roster'a uygula
     this._applyPhaserCasualties(phaserResult);

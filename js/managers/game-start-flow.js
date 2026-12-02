@@ -1,4 +1,4 @@
-import * as utils from '../utils.js';
+import { getEl, safeClass } from '../shared/dom-canvas.js';
 import * as CONST from '../constants.js';
 import StartScreen from '../ui/start-screen.js';
 import { findFactionStartTile } from '../world/world-map-asset-loader.js';
@@ -53,20 +53,20 @@ export function setupStartFlow() {
     }
 
     this.startScreen.bind({
-      factionGrid: utils.getEl('factionGrid'),
-      btnStart: utils.getEl('btnStart'),
-      btnContinue: utils.getEl('btnContinue'),
-      btnLoadStart: utils.getEl('btnLoadStart'),
-      btnBackToMainMenu: utils.getEl('btnBackToMainMenu'),
-      seedInput: utils.getEl('seedInput'),
-      randomSeedBtn: utils.getEl('randomSeedBtn'),
-      selectedFactionName: utils.getEl('selectedFactionName'),
-      selectedFactionDesc: utils.getEl('selectedFactionDesc'),
-      selectedFactionDoc: utils.getEl('selectedFactionDoc'),
-      selectedFactionArmy: utils.getEl('selectedFactionArmy'),
-      selectedFactionGold: utils.getEl('selectedFactionGold'),
-      selectedFactionRenown: utils.getEl('selectedFactionRenown'),
-      startSaveInfo: utils.getEl('startSaveInfo'),
+      factionGrid: getEl('factionGrid'),
+      btnStart: getEl('btnStart'),
+      btnContinue: getEl('btnContinue'),
+      btnLoadStart: getEl('btnLoadStart'),
+      btnBackToMainMenu: getEl('btnBackToMainMenu'),
+      seedInput: getEl('seedInput'),
+      randomSeedBtn: getEl('randomSeedBtn'),
+      selectedFactionName: getEl('selectedFactionName'),
+      selectedFactionDesc: getEl('selectedFactionDesc'),
+      selectedFactionDoc: getEl('selectedFactionDoc'),
+      selectedFactionArmy: getEl('selectedFactionArmy'),
+      selectedFactionGold: getEl('selectedFactionGold'),
+      selectedFactionRenown: getEl('selectedFactionRenown'),
+      startSaveInfo: getEl('startSaveInfo'),
     });
 }
 
@@ -110,8 +110,8 @@ export function continueGame() {
       g.hudManager?.setPaused?.(false);
       g.hudManager?.setMenuVisible?.(false);
       g.hudManager?.setSettingsVisible?.(false);
-      utils.safeClass(g.dom.startModal, 'add', 'hidden');
-      utils.safeClass(g.dom.mainMenuOverlay, 'add', 'hidden');
+      safeClass(g.dom.startModal, 'add', 'hidden');
+      safeClass(g.dom.mainMenuOverlay, 'add', 'hidden');
       g.worldManager.clampCameraToWorld();
       g.worldManager.updateTransientUIState();
       console.info('[GameFlow] Save loaded after asset map load');
@@ -153,7 +153,7 @@ export function enterMenu() {
     if (g.started) this.stop();
     g.saveManager?.stopAutosaveLoop?.();
     g.mode = 'menu';
-    utils.safeClass(g.dom?.startModal, 'add', 'hidden');
+    safeClass(g.dom?.startModal, 'add', 'hidden');
 
     g.hudManager?.setPaused?.(false);
     g.hudManager?.setMenuVisible?.(true);

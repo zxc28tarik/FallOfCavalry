@@ -1,4 +1,4 @@
-import { safeClass, safeText } from '../utils.js';
+import { safeClass, safeText } from '../shared/dom-canvas.js';
 import { TUTORIAL_HINTS, FACTIONS, GAME, WORLD } from '../constants.js';
 import { getWorldHudModel } from './world-hud-model.js';
 import { getBattleHudModel } from './battle-hud-model.js';

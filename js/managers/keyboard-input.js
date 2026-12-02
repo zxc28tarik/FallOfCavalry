@@ -1,15 +1,8 @@
 import { handleModeShortcuts } from './keyboard-mode-shortcuts.js';
-import * as CONST from '../constants.js';
 import { toggleCurrentEventsModal } from '../ui/modals.js';
 import { ensureModeManager } from '../core/ModeManager.js';
 
-// --- TEMPORARY: Phaser battle test (remove when integrated) ---
-// Lazy-imported to avoid Phaser's browser-only globals breaking Node test env
-let _battleBootModule = null;
-async function getBattleBoot() {
-  if (!_battleBootModule) _battleBootModule = await import('../battle/BattleBoot.js');
-  return _battleBootModule;
-}
+import { getBattleBoot } from '../battle/load-battle-boot.js';
 
 export function setupKeyboardShortcuts() {
     const g = this.game;

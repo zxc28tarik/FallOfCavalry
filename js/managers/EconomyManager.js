@@ -2,7 +2,9 @@ import * as CONST from '../constants.js';
 import * as suppliesSystem from '../systems/supplies.js';
 import * as campSystem from '../systems/camp.js';
 import { getSettlementTier, getSettlementOpportunityKey, ensureTradeRoutes, improveTradeRoute, damageTradeRoute, pickQuestTargetRoute, cleanupExpiredMarketOpportunities, getActiveSettlementForCity, ensureInventoryModel, getItemName, getItemQty, addItem, removeItem, listInventoryForUI, getLogisticsSpeedMult } from './economy-inventory-routes.js';
-import { getOrCreateMarketForSettlement, generateRecruitOffersForSettlement, ensureSettlementRecruitState, ensureSettlementMarketState, ensureCityOffers, enterCityServicesForSettlement, enterCityServices, exitCityServices, buildCityPanelData, recruitCurrentUnit, tradeCurrentItem, healCurrentUnit } from './economy-city-services.js';
+import { getOrCreateMarketForSettlement, generateRecruitOffersForSettlement, ensureSettlementRecruitState, ensureSettlementMarketState, ensureCityOffers } from './economy-city-offers.js';
+import { enterCityServicesForSettlement, enterCityServices, exitCityServices, buildCityPanelData } from './economy-city-panel.js';
+import { recruitCurrentUnit, tradeCurrentItem, healCurrentUnit } from './economy-city-transactions.js';
 import { processDailyEconomy } from './economy-daily.js';
 
 export class EconomyManager {

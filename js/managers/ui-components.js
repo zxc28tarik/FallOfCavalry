@@ -1,4 +1,4 @@
-import * as utils from '../utils.js';
+import { getEl } from '../shared/dom-canvas.js';
 import * as CONST from '../constants.js';
 import SettingsUI from '../ui/settings.js';
 import { DialogFocus } from '../ui/ui-primitives.js';
@@ -89,9 +89,9 @@ export function setupCampUI() {
     });
 
     this.campUI.bind({
-      root: utils.getEl('campModal'),
-      closeBtn: utils.getEl('campCloseBtn'),
-      status: utils.getEl('campStatusText'),
+      root: getEl('campModal'),
+      closeBtn: getEl('campCloseBtn'),
+      status: getEl('campStatusText'),
     });
 }
 

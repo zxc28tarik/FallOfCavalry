@@ -3,18 +3,8 @@
  * Oyunu başlatan ve tüm sistemleri bağlayan ana dosya
  */
 
-import InputManager from './core/input.js';
 import { isDevMode } from './systems/dev-gate.js';
 import * as utils from './utils.js';
-import { BattleManager } from './managers/BattleManager.js';
-import { WorldManager } from './managers/WorldManager.js';
-import { SaveManager } from './managers/SaveManager.js';
-import { CityManager } from './managers/CityManager.js';
-import { PoiManager } from './managers/PoiManager.js';
-import { TuningManager } from './managers/TuningManager.js';
-import { UIManager } from './managers/UIManager.js';
-import { EncounterManager } from './managers/EncounterManager.js';
-import { GameFlowManager } from './managers/GameFlowManager.js';
 import { initializeGameSystems } from './core/game-composition.js';
 
 window.__FOC_BOOT_OK__ = true;

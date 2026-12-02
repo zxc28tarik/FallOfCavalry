@@ -1,5 +1,5 @@
 import * as CONST from '../constants.js';
-import * as utils from '../utils.js';
+import { clamp } from '../shared/math-random.js';
 import { TERRAIN as MAP_TERRAIN } from './map-data.js';
 
 export function createSettlementTerritory(terrain, { REF_MAP_W, REF_MAP_H, countScale, edgePadding }) {
@@ -104,16 +104,16 @@ export function createSettlementTerritory(terrain, { REF_MAP_W, REF_MAP_H, count
       [CONST.FACTION.ID.OTTOMAN]: { cx: 0.62, cy: 0.67, aspect: 1.72 },
       [CONST.FACTION.ID.SAFAVID]: { cx: 0.86, cy: 0.64, aspect: 0.86 },
     };
-    const clamp01 = (v) => utils.clamp(v, 0, 1);
+    const clamp01 = (v) => clamp(v, 0, 1);
     const buildFactionZone = (fc) => {
-      const ratio = utils.clamp(factionRatioById.get(fc.id) || 0.05, 0.02, 0.80);
+      const ratio = clamp(factionRatioById.get(fc.id) || 0.05, 0.02, 0.80);
       const hint = zoneHints[fc.id] || { cx: fc.cx / Math.max(1, this.MAP_W - 1), cy: fc.cy / Math.max(1, this.MAP_H - 1), aspect: 1.0 };
-      const aspect = utils.clamp(hint.aspect || 1.0, 0.20, 4.00);
+      const aspect = clamp(hint.aspect || 1.0, 0.20, 4.00);
 
       let nw = Math.sqrt(ratio * aspect);
       let nh = ratio / Math.max(0.0001, nw);
-      nw = utils.clamp(nw, 0.06, 0.95);
-      nh = utils.clamp(nh, 0.06, 0.95);
+      nw = clamp(nw, 0.06, 0.95);
+      nh = clamp(nh, 0.06, 0.95);
 
       let nx = clamp01((hint.cx || 0.5) - nw * 0.5);
       let ny = clamp01((hint.cy || 0.5) - nh * 0.5);

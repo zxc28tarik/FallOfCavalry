@@ -8,8 +8,8 @@ import { drawDimetricWireframe, runWireframeRoundTripSuite } from '../rendering/
 import { buildDimetricCameraConfig } from '../rendering/dimetric/view-config.js';
 import { AnchorSpatialIndex } from '../rendering/dimetric/anchor-spatial-index.js';
 import { renderDimetricAtmosphereOverlay, resolveDimetricAtmosphere } from '../rendering/dimetric/atmosphere-layer.js';
-import { renderDimetricWorldOverlays } from '../rendering/dimetric/world-overlays.js';
-import { _dk, _lt, _ellipse, _factionData, _drawFactionSymbol, _drawCavalrySilhouette, _mbLabel, _nowMs } from '../rendering/world-render-helpers.js';
+import { _dk, _lt, _ellipse, _nowMs } from '../rendering/world-render-primitives.js';
+import { _factionData, _drawFactionSymbol, _drawCavalrySilhouette, _mbLabel } from '../rendering/legacy-world-glyphs.js';
 
 export function getCachedWorldFeatureSets(map) {
     if (!map) {

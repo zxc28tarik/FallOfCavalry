@@ -4,7 +4,7 @@
  */
 
 import * as CONST from '../constants.js';
-import * as utils from '../utils.js';
+import { mulberry32 } from '../shared/math-random.js';
 import { FLAGS, HEIGHT_ENCODING, HEIGHT_RANGE, MapData } from './map-data.js';
 import { buildHeightField, noise2d, blurField, normalizeField, buildDistanceToSea, terrainIdAt, isWaterTerrainAt, isShoreTerrainAt, createTerrainLayer, smoothTerrainLayer, reduceInlandWater, createBiomes, smoothBiomes } from './world-generator-terrain.js';
 import { generatePOIs, generateRivers, generateSingleRiver, placeVegetationAndMountains, countMaskNeighbors } from './world-generator-nature.js';
@@ -14,7 +14,7 @@ import { connectRoads, generateRoadPath, generateCrossings } from './world-gener
 export class WorldGenerator {
   constructor(seed) {
     this.seed = Number.isFinite(seed) ? seed : 1337;
-    this.rng = utils.mulberry32(this.seed);
+    this.rng = mulberry32(this.seed);
     this._lastFactionZones = [];
     
     this.MAP_W = CONST.WORLD.PROCEDURAL_MAP_WIDTH || CONST.WORLD.MAP_WIDTH;

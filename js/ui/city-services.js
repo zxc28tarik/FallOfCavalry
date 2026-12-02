@@ -1,5 +1,7 @@
 import { CITY_PARCEL_STATE, ensureSettlementCityState } from '../systems/city-state.js';
-import { renderOverview, renderAreaMenu, renderBuildingInfo, renderLockedParcel, renderBuildPanel, renderLockedService, renderRecruit, renderTrade, renderContracts, renderDiplomacy, renderHealing, renderTaxPanel, escapeHtml } from './city-service-panels.js';
+import { renderOverview, renderAreaMenu, renderBuildingInfo, renderLockedParcel, renderBuildPanel } from './city-building-panels.js';
+import { renderLockedService, renderRecruit, renderTrade, renderContracts, renderDiplomacy, renderHealing, renderTaxPanel } from './city-economic-panels.js';
+import { escapeHtml } from './city-panel-html.js';
 import { bind, applyDiplomacyAction } from './city-service-actions.js';
 import { renderHeader, renderScene, renderPanel } from './city-scene-presentation.js';
 

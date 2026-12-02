@@ -1,4 +1,4 @@
-import * as utils from '../utils.js';
+import { getEl, devLog } from '../shared/dom-canvas.js';
 import * as CONST from '../constants.js';
 import { rollWarEvents } from '../systems/events.js';
 import { ensureWorldParties } from '../systems/world-ai.js';
@@ -7,66 +7,66 @@ import { toggleCurrentEventsModal } from '../ui/modals.js';
 export function setupDOMReferences() {
     const g = this.game;
     g.dom = {
-      hud: utils.getEl('hud'),
-      hudFaction: utils.getEl('hudFaction'),
-      hudGold: utils.getEl('hudGold'),
-      hudArmy: utils.getEl('hudArmy'),
-      hudRenown: utils.getEl('hudRenown'),
-      hudDay: utils.getEl('hudDay'),
-      startModal: utils.getEl('startModal'),
-      factionGrid: utils.getEl('factionGrid'),
-      btnStart: utils.getEl('btnStart'),
-      btnContinue: utils.getEl('btnContinue'),
-      btnLoadStart: utils.getEl('btnLoadStart'),
-      seedInput: utils.getEl('seedInput'),
-      randomSeedBtn: utils.getEl('randomSeedBtn'),
-      startSaveInfo: utils.getEl('startSaveInfo'),
-      selectedFactionName: utils.getEl('selectedFactionName'),
-      selectedFactionDesc: utils.getEl('selectedFactionDesc'),
-      selectedFactionDoc: utils.getEl('selectedFactionDoc'),
-      selectedFactionArmy: utils.getEl('selectedFactionArmy'),
-      mainMenuOverlay: utils.getEl('mainMenuOverlay'),
-      settlementModal: utils.getEl('settlementModal'),
-      citySceneModal: utils.getEl('citySceneModal'),
-      encounterModal: utils.getEl('encounterModal'),
-      poiModal: utils.getEl('poiModal'),
-      poiTitle: utils.getEl('poiTitle'),
-      poiDesc: utils.getEl('poiDesc'),
-      poiCooldown: utils.getEl('poiCooldown'),
-      poiResult: utils.getEl('poiResult'),
-      btnClosePoi: utils.getEl('btnClosePoi'),
-      btnPoiInvestigate: utils.getEl('btnPoiInvestigate'),
-      btnPoiLeave: utils.getEl('btnPoiLeave'),
-      battleResultModal: utils.getEl('battleResultModal'),
-      battleCommandBar: utils.getEl('battleCommandBar'),
-      battleDeployOverlay: utils.getEl('battleDeployOverlay'),
-      btnDeployStart: utils.getEl('btnDeployStart'),
-      btnDeployCancel: utils.getEl('btnDeployCancel'),
-      deployHint: utils.getEl('deployHint'),
-      toggleHints: utils.getEl('toggleHints'),
-      tooltip: utils.getEl('tooltip'),
-      debugOverlay: utils.getEl('debugOverlay'),
-      saveTransferText: utils.getEl('saveTransferText'),
-      accountingModal: utils.getEl('accountingModal'),
-      accountingBody: utils.getEl('accountingBody'),
-      btnAccountingContinue: utils.getEl('btnAccountingContinue'),
-      tuningModal: utils.getEl('tuningModal'),
-      tuningBody: utils.getEl('tuningBody'),
-      btnCloseTuning: utils.getEl('btnCloseTuning'),
-      btnTuningSave: utils.getEl('btnTuningSave'),
-      btnTuningReset: utils.getEl('btnTuningReset'),
-      buildInfo: utils.getEl('buildInfo'),
-      helpBtn: utils.getEl('helpBtn'),
-      settingsBtn: utils.getEl('settingsBtn'),
-      codexBtn: utils.getEl('codexBtn', { silent: true }),
-      helpOverlay: utils.getEl('helpOverlay'),
-      helpCloseBtn: utils.getEl('helpCloseBtn'),
-      worldMapToggleBtn: utils.getEl('worldMapToggleBtn'),
-      worldMapOverlay: utils.getEl('worldMapOverlay'),
-      worldMapCanvas: utils.getEl('worldMapCanvas'),
-      worldMapCloseBtn: utils.getEl('worldMapCloseBtn'),
-      worldMapSummary: utils.getEl('worldMapSummary'),
-      worldMapFooter: utils.getEl('worldMapFooter'),
+      hud: getEl('hud'),
+      hudFaction: getEl('hudFaction'),
+      hudGold: getEl('hudGold'),
+      hudArmy: getEl('hudArmy'),
+      hudRenown: getEl('hudRenown'),
+      hudDay: getEl('hudDay'),
+      startModal: getEl('startModal'),
+      factionGrid: getEl('factionGrid'),
+      btnStart: getEl('btnStart'),
+      btnContinue: getEl('btnContinue'),
+      btnLoadStart: getEl('btnLoadStart'),
+      seedInput: getEl('seedInput'),
+      randomSeedBtn: getEl('randomSeedBtn'),
+      startSaveInfo: getEl('startSaveInfo'),
+      selectedFactionName: getEl('selectedFactionName'),
+      selectedFactionDesc: getEl('selectedFactionDesc'),
+      selectedFactionDoc: getEl('selectedFactionDoc'),
+      selectedFactionArmy: getEl('selectedFactionArmy'),
+      mainMenuOverlay: getEl('mainMenuOverlay'),
+      settlementModal: getEl('settlementModal'),
+      citySceneModal: getEl('citySceneModal'),
+      encounterModal: getEl('encounterModal'),
+      poiModal: getEl('poiModal'),
+      poiTitle: getEl('poiTitle'),
+      poiDesc: getEl('poiDesc'),
+      poiCooldown: getEl('poiCooldown'),
+      poiResult: getEl('poiResult'),
+      btnClosePoi: getEl('btnClosePoi'),
+      btnPoiInvestigate: getEl('btnPoiInvestigate'),
+      btnPoiLeave: getEl('btnPoiLeave'),
+      battleResultModal: getEl('battleResultModal'),
+      battleCommandBar: getEl('battleCommandBar'),
+      battleDeployOverlay: getEl('battleDeployOverlay'),
+      btnDeployStart: getEl('btnDeployStart'),
+      btnDeployCancel: getEl('btnDeployCancel'),
+      deployHint: getEl('deployHint'),
+      toggleHints: getEl('toggleHints'),
+      tooltip: getEl('tooltip'),
+      debugOverlay: getEl('debugOverlay'),
+      saveTransferText: getEl('saveTransferText'),
+      accountingModal: getEl('accountingModal'),
+      accountingBody: getEl('accountingBody'),
+      btnAccountingContinue: getEl('btnAccountingContinue'),
+      tuningModal: getEl('tuningModal'),
+      tuningBody: getEl('tuningBody'),
+      btnCloseTuning: getEl('btnCloseTuning'),
+      btnTuningSave: getEl('btnTuningSave'),
+      btnTuningReset: getEl('btnTuningReset'),
+      buildInfo: getEl('buildInfo'),
+      helpBtn: getEl('helpBtn'),
+      settingsBtn: getEl('settingsBtn'),
+      codexBtn: getEl('codexBtn', { silent: true }),
+      helpOverlay: getEl('helpOverlay'),
+      helpCloseBtn: getEl('helpCloseBtn'),
+      worldMapToggleBtn: getEl('worldMapToggleBtn'),
+      worldMapOverlay: getEl('worldMapOverlay'),
+      worldMapCanvas: getEl('worldMapCanvas'),
+      worldMapCloseBtn: getEl('worldMapCloseBtn'),
+      worldMapSummary: getEl('worldMapSummary'),
+      worldMapFooter: getEl('worldMapFooter'),
     };
 
     const optionalStartUi = new Set([
@@ -172,10 +172,10 @@ export function setupEventListeners() {
         });
       }
       g.worldManager.getCurrentRegionModifiers(day);
-      utils.devLog(this.state, `[Game] Day ${day} started`);
+      devLog(this.state, `[Game] Day ${day} started`);
     });
     this.state.on('player:gold:changed', ({ old, new: newGold, delta }) => {
-      utils.devLog(this.state, `[Game] Gold: ${old} → ${newGold} (${delta >= 0 ? '+' : ''}${delta})`);
+      devLog(this.state, `[Game] Gold: ${old} → ${newGold} (${delta >= 0 ? '+' : ''}${delta})`);
     });
 
     this.state.on('render:start', () => g.renderManager.renderStart());
@@ -243,7 +243,7 @@ export function setupCanvas() {
     const resize = () => {
       g.canvas.width = typeof window.innerWidth === 'number' ? window.innerWidth : g.canvas.width;
       g.canvas.height = typeof window.innerHeight === 'number' ? window.innerHeight : g.canvas.height;
-      utils.devLog(this.state, `[Canvas] Resized to ${g.canvas.width}x${g.canvas.height}`);
+      devLog(this.state, `[Canvas] Resized to ${g.canvas.width}x${g.canvas.height}`);
     };
 
     g.resizeHandler = resize;

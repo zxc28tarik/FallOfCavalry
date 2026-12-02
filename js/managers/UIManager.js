@@ -3,7 +3,7 @@
  * Handles DOM setup, event listener wiring, and UI component initialization.
  */
 
-import * as utils from '../utils.js';
+import { devLog, safeClass } from '../shared/dom-canvas.js';
 import * as CONST from '../constants.js';
 import { computeWeatherForDay } from '../systems/weather.js';
 import { setWeatherState } from '../rendering/weather-layer.js';
@@ -131,7 +131,7 @@ export class UIManager {
 
   onModeChanged(oldMode, newMode) {
     const g = this.game;
-    utils.devLog(this.state, `[Game] Mode changed: ${oldMode} → ${newMode}`);
+    devLog(this.state, `[Game] Mode changed: ${oldMode} → ${newMode}`);
     if (newMode !== 'map') {
       this.poiUI?.hide?.();
       g.poiManager.activePoi = null;
@@ -140,17 +140,17 @@ export class UIManager {
     if (newMode !== 'map') this.toggleWorldMapOverlay(false);
     this.worldMapOverlay?.setLauncherVisible?.(newMode === 'map');
     if (newMode === 'start') {
-      utils.safeClass(g.dom.hud, 'add', 'hidden');
-      utils.safeClass(g.dom.startModal, 'remove', 'hidden');
-      utils.safeClass(g.dom.mainMenuOverlay, 'add', 'hidden');
+      safeClass(g.dom.hud, 'add', 'hidden');
+      safeClass(g.dom.startModal, 'remove', 'hidden');
+      safeClass(g.dom.mainMenuOverlay, 'add', 'hidden');
       g.gameFlowManager.startScreen?.refresh?.();
       g.battleManager.battleCommandsUI?.hide?.();
       return;
     }
 
-    utils.safeClass(g.dom.hud, 'remove', 'hidden');
-    utils.safeClass(g.dom.startModal, 'add', 'hidden');
-    utils.safeClass(g.dom.mainMenuOverlay, 'add', 'hidden');
+    safeClass(g.dom.hud, 'remove', 'hidden');
+    safeClass(g.dom.startModal, 'add', 'hidden');
+    safeClass(g.dom.mainMenuOverlay, 'add', 'hidden');
     if (newMode !== 'city') g.cityUI?.hide?.();
     if (newMode === 'battle') g.battleManager.battleCommandsUI?.show?.();
     else g.battleManager.battleCommandsUI?.hide?.();

@@ -1,5 +1,5 @@
 import * as CONST from '../constants.js';
-import * as utils from '../utils.js';
+import { safeClass, safeText } from '../shared/dom-canvas.js';
 import { DialogFocus } from './ui-primitives.js';
 import { ensureBaseCanvas, drawCameraRect, drawPlayerMarker } from './world-map-painter.js';
 
@@ -88,13 +88,13 @@ export class WorldMapOverlay {
   }
 
   setLauncherVisible(isVisible) {
-    utils.safeClass(this.elements.toggleBtn, isVisible ? 'remove' : 'add', 'hidden');
+    safeClass(this.elements.toggleBtn, isVisible ? 'remove' : 'add', 'hidden');
   }
 
   toggle(force = null) {
     const nextVisible = typeof force === 'boolean' ? force : !this.visible;
     this.visible = nextVisible;
-    utils.safeClass(this.elements.overlay, nextVisible ? 'remove' : 'add', 'hidden');
+    safeClass(this.elements.overlay, nextVisible ? 'remove' : 'add', 'hidden');
     this.setLauncherVisible(!nextVisible && this.state?.mode === 'map');
     if (nextVisible) {
       this.game?.input?.reset?.();
@@ -208,8 +208,8 @@ export class WorldMapOverlay {
     const playerTy = player ? Math.max(0, Math.min(map.height - 1, Math.floor(player.y / tileSize))) : 0;
     const summary = `Oyuncu: ${playerTx},${playerTy}   Zoom: x${camera.zoom.toFixed(2)}   Harita: ${map.width}x${map.height}`;
     const footer = 'Esc: kapat | Haritada tık: kamerayı ortala | Koyu: keşfedilmemiş; soluk: eski keşif (güncel sahiplik yok)';
-    utils.safeText(this.elements.summary, summary);
-    utils.safeText(this.elements.footer, footer);
+    safeText(this.elements.summary, summary);
+    safeText(this.elements.footer, footer);
   }
 }
 

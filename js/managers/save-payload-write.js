@@ -1,4 +1,4 @@
-import { normalizeBuildingState } from '../systems/save-system.js';
+import { normalizeBuildingState } from '../systems/save-normalization.js';
 import * as CONST from '../constants.js';
 import { serializeSettings } from '../systems/settings.js';
 import { createInitialEventState } from '../systems/events.js';

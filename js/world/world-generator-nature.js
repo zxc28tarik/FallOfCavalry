@@ -1,5 +1,6 @@
 import * as CONST from '../constants.js';
-import * as utils from '../utils.js';
+import { distance, clamp } from '../shared/math-random.js';
+import { getNeighbors8 } from '../shared/collections-grid.js';
 
 export function generatePOIs(biomes, settlements) {
     const count = this.randInt(CONST.POI.MIN_COUNT, CONST.POI.MAX_COUNT);
@@ -11,7 +12,7 @@ export function generatePOIs(biomes, settlements) {
     const settlementDistance = (x, y) => {
       let nearestDist = Number.POSITIVE_INFINITY;
       for (const s of settlements || []) {
-        const dist = utils.distance(x, y, s.x, s.y);
+        const dist = distance(x, y, s.x, s.y);
         if (dist < nearestDist) nearestDist = dist;
       }
       return nearestDist;
@@ -142,7 +143,7 @@ export function generateSingleRiver(heightMap) {
       
       // Score neighbors: prioritize downhill, but keep directional continuity.
       const candidates = [];
-      const neighbors = utils.getNeighbors8(x, y);
+      const neighbors = getNeighbors8(x, y);
       for (const n of neighbors) {
         if (n.x >= 0 && n.x < this.MAP_W && n.y >= 0 && n.y < this.MAP_H) {
           const dx = n.x - x;
@@ -208,7 +209,7 @@ export function placeVegetationAndMountains(heightMap) {
           const ridgeA = this.noise2d(nx * 7.2, ny * 7.2, this.seed + 911);
           const ridgeB = this.noise2d(nx * 13.5, ny * 13.5, this.seed + 1403);
           const ridgeScore = ridgeA * 0.7 + ridgeB * 0.3;
-          const steepness = utils.clamp((h - (CONST.WORLD.MOUNTAIN_MIN - 0.08)) / 0.30, 0, 1);
+          const steepness = clamp((h - (CONST.WORLD.MOUNTAIN_MIN - 0.08)) / 0.30, 0, 1);
           const ridgeGate = ridgeScore > 0.53 ? 1 : 0.30;
           const chance = mountainBaseChance * (0.40 + steepness * 0.95) * ridgeGate;
           if (this.rand() < chance) mountainMask[i] = 1;
@@ -258,7 +259,7 @@ export function placeVegetationAndMountains(heightMap) {
 
             const ridgeAlign = this.noise2d((tx / this.MAP_W) * 7.2, (ty / this.MAP_H) * 7.2, this.seed + 911);
             const ridgeBoost = ridgeAlign > 0.50 ? 1 : 0.56;
-            const altitude = utils.clamp((h - (CONST.WORLD.MOUNTAIN_MIN - 0.10)) / 0.34, 0, 1);
+            const altitude = clamp((h - (CONST.WORLD.MOUNTAIN_MIN - 0.10)) / 0.34, 0, 1);
             const support = this.countMaskNeighbors(extendedMountains, tx, ty);
             const chance = (0.28 + altitude * 0.44 + support * 0.05) * ridgeBoost;
             if (this.rand() < chance) {
@@ -351,7 +352,7 @@ export function placeVegetationAndMountains(heightMap) {
         const moisture = this.noise2d(nx * 5.5, ny * 5.5, this.seed + 701);
         const canopy = this.noise2d(nx * 11.2, ny * 11.2, this.seed + 1701);
         const glade = this.noise2d(nx * 2.8, ny * 2.8, this.seed + 2053);
-        const hillFactor = utils.clamp((h - CONST.WORLD.SHORE_MAX) / (CONST.WORLD.MOUNTAIN_MIN - CONST.WORLD.SHORE_MAX + 0.001), 0, 1);
+        const hillFactor = clamp((h - CONST.WORLD.SHORE_MAX) / (CONST.WORLD.MOUNTAIN_MIN - CONST.WORLD.SHORE_MAX + 0.001), 0, 1);
         const mountainAdj = this.countMaskNeighbors(mountainMask, x, y);
 
         let chance = forestBaseChance * (0.46 + moisture * 0.72);

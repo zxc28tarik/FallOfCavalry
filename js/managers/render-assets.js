@@ -1,4 +1,4 @@
-import * as utils from '../utils.js';
+import { devLog } from '../shared/dom-canvas.js';
 import { loadMainGroundTextures } from '../rendering/main-ground-texture.js';
 
 export async function loadSpriteAssets() {
@@ -21,7 +21,7 @@ export async function loadSpriteAssets() {
       if (spriteReady) {
         g.assetsReady = true;
       } else {
-        if (this.state?.devMode) utils.devLog(this.state, '[Assets] Sprite pipeline disabled; using fallback rendering.');
+        if (this.state?.devMode) devLog(this.state, '[Assets] Sprite pipeline disabled; using fallback rendering.');
         g.assetsReady = false;
       }
       return g.assetsReady;

@@ -1,6 +1,6 @@
-import GameState from '../core/state.js';
-import InputManager from '../core/input.js';
-import GameLoop from '../core/game-loop.js';
+import GameState from './state.js';
+import InputManager from './input.js';
+import GameLoop from './game-loop.js';
 import HUDManager from '../ui/hud.js';
 import AudioSystem from '../systems/audio-system.js';
 import { isDevMode } from '../systems/dev-gate.js';

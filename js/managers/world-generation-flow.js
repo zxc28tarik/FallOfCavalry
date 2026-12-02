@@ -1,7 +1,8 @@
 import * as CONST from '../constants.js';
 import WorldGenerator from '../world/world-generator.js';
 import FogOfWar from '../world/fog-of-war.js';
-import { MapData, LegacyMapView, TERRAIN } from '../world/map-data.js';
+import { MapData, TERRAIN } from '../world/map-data.js';
+import { LegacyMapView } from '../world/legacy-map-view.js';
 import WorldMapAssetLoader from '../world/world-map-asset-loader.js';
 import { assignInitialSettlementOwners } from '../systems/factions.js';
 

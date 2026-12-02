@@ -3,7 +3,7 @@ import { getCitySceneDef } from '../data/city-scene-defs.js';
 import { resolveCityHotspotRect } from '../systems/city-layout-validation.js';
 import { CITY_SERVICE, CITY_SERVICE_LABELS, getCityBuildingDef } from '../data/city-building-catalog.js';
 import { CITY_AREA_FILL_LABELS, CITY_PARCEL_STATE, canUseCityService, ensureSettlementCityState } from '../systems/city-state.js';
-import { renderOverview, renderAreaMenu, renderBuildingInfo, renderLockedParcel, renderLockedService, renderRecruit, renderTrade, renderContracts, renderDiplomacy, renderHealing, renderTaxPanel, escapeHtml } from './city-service-panels.js';
+import { escapeHtml } from './city-panel-html.js';
 
 export function renderHeader() {
     const settlement = this.currentSettlement || {};

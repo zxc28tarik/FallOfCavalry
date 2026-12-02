@@ -1,5 +1,6 @@
 import SaveSystem from '../systems/save-system.js';
-import { buildMapSavePayload, buildSavePayload, applySavePayload } from './save-payload.js';
+import { buildMapSavePayload, buildSavePayload } from './save-payload-write.js';
+import { applySavePayload } from './save-payload-restore.js';
 
 export class SaveManager {
   constructor(gameState) {
