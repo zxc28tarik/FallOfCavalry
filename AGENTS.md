@@ -13,12 +13,12 @@
 | Area | Entry / source |
 |---|---|
 | Startup and lifecycle | `index.html`, `js/main.js`, `js/core/`, `js/managers/GameFlowManager.js` |
-| World and map | `js/managers/WorldManager.js`, `js/world/world-generator.js` (terrain, nature, settlements, transport sibling modules), `js/world/map-data.js` |
+| World and map | `js/managers/WorldManager.js`, `WorldSimManager.js` + `world-sim-*` siblings, `js/world/world-generator.js` (terrain, nature, settlements, transport sibling modules), `js/world/map-data.js` |
 | Drawing | `js/managers/RenderManager.js`, `js/rendering/world-render-helpers.js`, `js/rendering/dimetric/`; legacy world fallback remains active |
-| Battle | `js/managers/BattleManager.js`, `js/battle/` |
-| City and economy | `js/managers/CityManager.js`, `js/managers/EconomyManager.js`, `js/ui/city-services.js`, `js/ui/city-service-panels.js`, `js/systems/`, `js/data/` |
-| UI and input | `js/ui/`, `css/styles.css`, `js/managers/InputManager.js` |
-| Save and settings | `js/managers/SaveManager.js`, `js/systems/save-system.js`, `js/core/state.js` |
+| Battle | `js/managers/BattleManager.js`, `battle-combat.js`, `battle-outcome.js`, `js/battle/` |
+| City and economy | `js/managers/CityManager.js`, `js/managers/EconomyManager.js` + `economy-*` siblings, `js/ui/city-services.js`, `js/ui/city-service-panels.js`, `js/systems/`, `js/data/` |
+| UI and input | `js/ui/`, `css/styles.css`, `js/managers/InputManager.js`, `map-build-input.js`, `keyboard-input.js` |
+| Save and settings | `js/managers/SaveManager.js`, `js/managers/save-payload.js`, `js/systems/save-system.js`, `js/core/state.js` |
 | Local development | `package.json` (npm ci, npm run dev), Vite; existing tests under `tests/` and `js/battle/` |
 | Standalone 3D experiment | `FOC-Visual-Sandbox/` — separate from main entry |
 

@@ -1,16 +1,15 @@
 import * as CONST from '../constants.js';
 import { STARTING_ROSTER_COUNTS } from '../systems/new-game-start.js';
-import { getStance } from '../systems/factions.js';
-import { computeRiskMultiplier, riskLabel } from '../systems/encounter-risk.js';
 import { getBanditCap } from '../systems/world-ai.js';
 import { getBanditCapFromEvents } from '../systems/events.js';
 import { tickWeatherLayer } from '../rendering/weather-layer.js';
 import { isCurrentEventsModalOpen, renderCurrentEventsModal } from '../ui/modals.js';
 import { setContractsRuntimeContext } from '../systems/contracts.js';
 import { createInitialRegionState, getActiveRegionModifiers } from '../systems/region-state.js';
-import { ensureModeManager } from '../core/ModeManager.js';
 import WorldPartyManager from './WorldPartyManager.js';
-import { normalizeEncounterType } from '../data/encounter-defs.js';
+import { hasTypingFocus, getMapCameraPanInput, updateMapCameraPan } from './world-sim-camera.js';
+import { computeEncounterRiskContext, tryTriggerEncounter, triggerEncounter, processWorldAiEncounters, cleanupTemporaryEnemy, despawnEnemyParty } from './world-sim-encounters.js';
+import { updatePlayerParty, updateEnemyParties } from './world-sim-motion.js';
 
 export class WorldSimManager {
   constructor() {
@@ -28,112 +27,15 @@ export class WorldSimManager {
   }
 
   hasTypingFocus() {
-    if (typeof document === 'undefined') return false;
-    const active = document.activeElement;
-    if (!active || typeof active !== 'object') return false;
-    if (active.isContentEditable) return true;
-    const tag = String(active.tagName || '').toUpperCase();
-    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    return hasTypingFocus.call(this);
   }
 
   getMapCameraPanInput() {
-    const input = this.game?.input;
-    const canvas = this.game?.canvas;
-    if (this.game?.uiManager?.isInformationOverlayOpen?.() || this.game?.mode === 'paused') return { x: 0, y: 0, magnitude: 0 };
-    const allowKeyboard = !this.hasTypingFocus();
-    let moveX = 0;
-    let moveY = 0;
-
-    if (input && allowKeyboard) {
-      if (input.isKeyDown('arrowleft')) moveX -= 1;
-      if (input.isKeyDown('arrowright')) moveX += 1;
-      if (input.isKeyDown('arrowup')) moveY -= 1;
-      if (input.isKeyDown('arrowdown')) moveY += 1;
-    }
-
-    const mouse = input?.mouse;
-    const canEdgePan = Boolean(
-      mouse?.over
-      && canvas
-      && Number.isFinite(canvas.width)
-      && Number.isFinite(canvas.height)
-      && Number.isFinite(mouse.x)
-      && Number.isFinite(mouse.y),
-    );
-
-    if (canEdgePan) {
-      const edgeZone = Math.max(14, Math.min(42, Math.round(Math.min(canvas.width, canvas.height) * 0.024)));
-      const rightDist = canvas.width - mouse.x;
-      const bottomDist = canvas.height - mouse.y;
-      const edgePow = 1.35;
-      const toWeight = (distance) => {
-        if (!Number.isFinite(distance) || distance >= edgeZone) return 0;
-        const t = Math.max(0, Math.min(1, (edgeZone - distance) / edgeZone));
-        return t ** edgePow;
-      };
-
-      moveX += toWeight(rightDist);
-      moveX -= toWeight(mouse.x);
-      moveY += toWeight(bottomDist);
-      moveY -= toWeight(mouse.y);
-    }
-
-    const magnitude = Math.hypot(moveX, moveY);
-    if (magnitude > 1e-6) {
-      const inv = 1 / Math.max(1, magnitude);
-      return {
-        x: moveX * inv,
-        y: moveY * inv,
-        magnitude: Math.min(1, magnitude),
-      };
-    }
-    return { x: 0, y: 0, magnitude: 0 };
+    return getMapCameraPanInput.call(this);
   }
 
   updateMapCameraPan(dt) {
-    const camera = this.world?.getCameraSafe?.();
-    if (!camera || !Number.isFinite(dt) || dt <= 0) return false;
-
-    if (this.game?.uiManager?.isInformationOverlayOpen?.() || this.game?.mode === 'paused') {
-      this.cameraPanVelocity.x = 0;
-      this.cameraPanVelocity.y = 0;
-      return false;
-    }
-    const panInput = this.getMapCameraPanInput();
-    const hasInput = panInput.magnitude > 0.001;
-    const shiftBoost = this.game?.input?.isKeyDown?.('shift') ? 1.7 : 1.0;
-    const zoom = Math.max(0.35, Number(camera.zoom) || 1);
-    const baseSpeed = Math.max(120, Number(CONST.GAME?.CAMERA_SPEED) || 220);
-    const maxSpeed = (baseSpeed * 5.5 * shiftBoost) / zoom;
-    const targetVx = panInput.x * maxSpeed;
-    const targetVy = panInput.y * maxSpeed;
-    const accel = hasInput ? 14 : 9;
-    const blend = 1 - Math.exp(-accel * dt);
-    this.cameraPanVelocity.x += (targetVx - this.cameraPanVelocity.x) * blend;
-    this.cameraPanVelocity.y += (targetVy - this.cameraPanVelocity.y) * blend;
-
-    if (!hasInput) {
-      const damping = Math.exp(-8.5 * dt);
-      this.cameraPanVelocity.x *= damping;
-      this.cameraPanVelocity.y *= damping;
-      if (Math.abs(this.cameraPanVelocity.x) < 1) this.cameraPanVelocity.x = 0;
-      if (Math.abs(this.cameraPanVelocity.y) < 1) this.cameraPanVelocity.y = 0;
-    }
-
-    if (hasInput && this.game?.followParty) {
-      this.game.followParty = false;
-    }
-    if (this.game?.followParty) return false;
-
-    const prevX = Number(camera.x) || 0;
-    const prevY = Number(camera.y) || 0;
-    camera.x = prevX + (this.cameraPanVelocity.x * dt);
-    camera.y = prevY + (this.cameraPanVelocity.y * dt);
-    this.world.clampCameraToWorld();
-
-    if (camera.x === prevX) this.cameraPanVelocity.x = 0;
-    if (camera.y === prevY) this.cameraPanVelocity.y = 0;
-    return camera.x !== prevX || camera.y !== prevY;
+    return updateMapCameraPan.call(this, dt);
   }
 
   initEnemyParties() {
@@ -225,128 +127,19 @@ export class WorldSimManager {
   }
 
   computeEncounterRiskContext() {
-    const player = this.game?.playerParty;
-    if (!player || !this.world.state?.map) return { mult: 1, label: 'Orta' };
-
-    const moveContext = this.world.getMovementContextAt(player.x, player.y);
-    const { tx, ty } = this.world.getTilePosition(player.x, player.y);
-    const biomeKey = this.world.getBiomeKeyAtTile(tx, ty) || 'PLAINS';
-    const nearestSettlement = this.world.getNearestSettlementAt(tx, ty);
-    const settlementTx = Number.isFinite(nearestSettlement?.tx) ? nearestSettlement.tx : Math.floor(Number(nearestSettlement?.x ?? 0) / CONST.WORLD.TILE_SIZE);
-    const settlementTy = Number.isFinite(nearestSettlement?.ty) ? nearestSettlement.ty : Math.floor(Number(nearestSettlement?.y ?? 0) / CONST.WORLD.TILE_SIZE);
-    const nearSettlement = nearestSettlement && Math.hypot((settlementTx - tx), (settlementTy - ty)) <= 2.5;
-    const market = nearSettlement ? this.world.state?.markets?.[nearestSettlement.id] : null;
-    const mult = computeRiskMultiplier({
-      state: this.world.state,
-      movementCtx: moveContext,
-      biomeKey,
-      inCamp: Boolean(this.world.state?.camp?.active),
-      supplies: this.world.state?.supplies,
-      market,
-    });
-    return { mult, label: riskLabel(mult) };
+    return computeEncounterRiskContext.call(this);
   }
 
   tryTriggerEncounter() {
-    if (this.world.state?.mode !== 'map' || !this.game?.playerParty || !Array.isArray(this.world.enemyParties)) return false;
-    if (this.world.state.encounter) return false;
-
-    const now = Date.now();
-    for (const enemy of this.world.enemyParties) {
-      if (!enemy?.id) continue;
-
-      const cooldownUntil = this.world.lastEncounterEndTimeByEnemyId?.[enemy.id] ?? 0;
-      if (now - cooldownUntil < this.world.encounterCooldownMs) continue;
-
-      const dist = Math.hypot(this.game.playerParty.x - enemy.x, this.game.playerParty.y - enemy.y);
-      const triggerDist = (this.game.playerParty.radius ?? 12) + (enemy.radius ?? 12) + this.world.encounterMargin;
-      if (dist > triggerDist) continue;
-
-      const rollAt = this.world._encounterRollByEnemyId[enemy.id] ?? 0;
-      if (now - rollAt < 350) continue;
-      this.world._encounterRollByEnemyId[enemy.id] = now;
-
-      const moveContext = this.world.getMovementContextAt(this.game.playerParty.x, this.game.playerParty.y);
-      const riskCtx = this.computeEncounterRiskContext();
-      this.world.state.encounterRisk = riskCtx;
-      const rateMult = Number(CONST.GAME.ENCOUNTER_RATE_MULT ?? 1) || 1;
-      let chance = 0.1 * moveContext.encounterMult * (Number(riskCtx?.mult) || 1) * rateMult;
-      if (moveContext.onRiver && !moveContext.onCrossing) {
-        chance *= 1.35;
-      }
-
-      if (Math.random() > Math.max(0, Math.min(0.95, chance))) continue;
-
-      this.triggerEncounter(enemy, { encounterType: enemy.encounterType || enemy.worldPartyKind || enemy.kind });
-      return true;
-    }
-
-    return false;
+    return tryTriggerEncounter.call(this);
   }
 
   triggerEncounter(enemy, context = {}) {
-    if (!this.world.state || this.world.state.mode !== 'map' || !enemy?.id) return false;
-
-    const encounterType = normalizeEncounterType(context.encounterType || enemy.encounterType || enemy.worldPartyKind || enemy.kind || enemy.type);
-    const isSurprise = Boolean(context.surprise || enemy.surprise);
-    this.world.cancelPlayerDestination();
-    this.world.state.encounter = {
-      enemyId: enemy.id,
-      encounterType,
-      type: encounterType,
-      isSurprise,
-      surprise: isSurprise,
-      worldPartyId: context.worldPartyId || enemy.worldPartyId || null,
-      startedAt: Date.now(),
-      enemySnapshot: {
-        id: enemy.id,
-        x: enemy.x,
-        y: enemy.y,
-        radius: enemy.radius,
-        kind: enemy.worldPartyKind || enemy.kind,
-        factionId: enemy.factionId,
-        encounterType,
-      },
-      resultLog: [],
-    };
-    this.world.state.uiPanel = this.game?.encounterManager?.buildEncounterPanelData?.();
-    ensureModeManager(this.world.state)?.switchTo('encounter', { enemyId: enemy.id, encounterType, surprise: isSurprise, returnTarget: 'map' });
-    this.game?.maybeShowTutorialHint?.({ nearSettlement: false, nearPoi: false, inCamp: false, inBattleDeploy: false, inBattleFight: false, inEncounter: true });
-    return true;
+    return triggerEncounter.call(this, enemy, context);
   }
 
   processWorldAiEncounters(encounters = []) {
-    if (!Array.isArray(encounters) || encounters.length === 0) return false;
-    if (this.world.state?.mode !== 'map' || this.world.state?.encounter) return false;
-
-    const first = encounters.find((entry) => entry?.partyId);
-    if (!first) return false;
-    const party = (this.world.worldAi?.parties || []).find((p) => p?.id === first.partyId);
-    if (!party) return false;
-
-    const enemyId = `wai-${party.id}`;
-    const existing = (this.world.enemyParties || []).find((e) => e?.id === enemyId);
-    if (!existing) {
-      this.world.enemyParties.push({
-        id: enemyId,
-        x: Number(party.x ?? first.x ?? 0),
-        y: Number(party.y ?? first.y ?? 0),
-        radius: 12,
-        speed: 30,
-        vx: 0,
-        vy: 0,
-        temporary: true,
-        factionId: party.factionId,
-        worldPartyKind: party.kind,
-        encounterType: normalizeEncounterType(party.encounterType || party.kind),
-      });
-    }
-
-    this.world.worldEncounterPartyByEnemyId[enemyId] = party.id;
-    return this.triggerEncounter({ id: enemyId, x: party.x, y: party.y, radius: 12, worldPartyKind: party.kind, encounterType: party.encounterType, factionId: party.factionId }, {
-      encounterType: party.encounterType || party.kind,
-      worldPartyId: party.id,
-    });
+    return processWorldAiEncounters.call(this, encounters);
   }
 
   updateTransientUIState() {
@@ -419,165 +212,11 @@ export class WorldSimManager {
   }
 
   updatePlayerParty(dt) {
-    const party = this.game?.playerParty;
-    if (!party || !Number.isFinite(dt) || dt <= 0) return;
-    if (!Number.isFinite(party.vx)) party.vx = 0;
-    if (!Number.isFinite(party.vy)) party.vy = 0;
-    if (typeof party.moveState !== 'string' || !party.moveState) party.moveState = 'idle';
-
-    if (party.arrivalFeedbackTimer > 0) {
-      party.arrivalFeedbackTimer = Math.max(0, party.arrivalFeedbackTimer - dt);
-    }
-
-    if (this.game?.followParty) {
-      this.world.centerCameraOnParty();
-    }
-
-    if (this.game?.mode === 'paused' || this.world.state?.mode !== 'map') {
-      party.vx = 0;
-      party.vy = 0;
-      if (party.moveState !== 'arrived') party.moveState = 'idle';
-      return;
-    }
-
-    if (!party.hasDestination) {
-      party.vx = 0;
-      party.vy = 0;
-      if (party.moveState !== 'arrived') party.moveState = 'idle';
-      return;
-    }
-
-    const dx = party.destX - party.x;
-    const dy = party.destY - party.y;
-    const dist = Math.hypot(dx, dy);
-    const epsilon = 2;
-
-    if (dist <= epsilon) {
-      this.world.completePlayerArrival();
-      return;
-    }
-
-    if (this.world.state?.camp?.active) {
-      this.world.cancelPlayerDestination();
-      return;
-    }
-
-    const currentContext = this.world.getMovementContextAt(party.x, party.y);
-    const logistics = this.game?.getLogisticsSpeedMult?.() || { starvingMult: 1, overcapMult: 1, weight: 0, cap: 100 };
-    this.world.currentTerrainStatus = `${currentContext.terrainLabel} | Yük: ${Math.round(logistics.weight)}/${Math.round(logistics.cap)}`;
-    if (currentContext.blocked) {
-      this.world.cancelPlayerDestination();
-      party.moveState = 'blocked';
-      return;
-    }
-
-    const playerSpeedMult = Number.isFinite(CONST.GAME.PLAYER_WORLD_SPEED_MULT)
-      ? Math.max(0.01, CONST.GAME.PLAYER_WORLD_SPEED_MULT)
-      : 1;
-    const step = party.speed * playerSpeedMult * currentContext.speedMult * logistics.starvingMult * logistics.overcapMult * dt;
-    if (step >= dist) {
-      this.world.completePlayerArrival();
-      return;
-    }
-
-    const nx = party.x + (dx / dist) * step;
-    const ny = party.y + (dy / dist) * step;
-    const nextContext = this.world.getMovementContextAt(nx, ny);
-    if (nextContext.blocked) {
-      this.world.cancelPlayerDestination();
-      party.moveState = 'blocked';
-      return;
-    }
-
-    const prevX = Number(party.x) || 0;
-    const prevY = Number(party.y) || 0;
-    party.x = nx;
-    party.y = ny;
-
-    const clamped = this.world.clampToWorld(party.x, party.y);
-    party.x = clamped.x;
-    party.y = clamped.y;
-    const movedX = party.x - prevX;
-    const movedY = party.y - prevY;
-    party.vx = movedX / dt;
-    party.vy = movedY / dt;
-    party.moveState = (Math.hypot(party.vx, party.vy) > 0.001) ? 'moving' : 'idle';
-
-    if (this.game?.followParty) {
-      this.world.centerCameraOnParty();
-    }
+    return updatePlayerParty.call(this, dt);
   }
 
   updateEnemyParties(dt) {
-    const enemies = this.world.enemyParties;
-    if (!Array.isArray(enemies) || enemies.length === 0) return;
-    if (!Number.isFinite(dt) || dt <= 0 || this.world.state?.mode !== 'map') return;
-
-    const bounds = this.world.getWorldBounds();
-    const driftRate = 0.15;
-    const playerX = Number(this.game?.playerParty?.x ?? 0);
-    const playerY = Number(this.game?.playerParty?.y ?? 0);
-
-    enemies.forEach((enemy, index) => {
-      if (!enemy || !Number.isFinite(enemy.x) || !Number.isFinite(enemy.y)) return;
-      if (typeof enemy.moveState !== 'string' || !enemy.moveState) enemy.moveState = 'patrol';
-
-      const wobble = (this.world.state.timeSec * 0.65) + (index * 1.37);
-      enemy.vx = (enemy.vx ?? 0) + Math.sin(wobble) * driftRate * dt;
-      enemy.vy = (enemy.vy ?? 0) + Math.cos(wobble * 1.11) * driftRate * dt;
-
-      const enemyFactionId = enemy.factionId || CONST.FACTION.ID.BANDIT;
-      const stance = getStance(this.world.state?.factions, enemyFactionId, 'player', CONST.DIPLOMACY_RELATIONS);
-      const dxToPlayer = playerX - enemy.x;
-      const dyToPlayer = playerY - enemy.y;
-      const playerDist = Math.hypot(dxToPlayer, dyToPlayer) || 1;
-      const playerDirX = dxToPlayer / playerDist;
-      const playerDirY = dyToPlayer / playerDist;
-      const aggroRadius = stance === 'WAR' ? 260 : (stance === 'NEUTRAL' ? 140 : 0);
-      let nextMoveState = 'patrol';
-      if (aggroRadius > 0 && playerDist <= aggroRadius) {
-        const aggroStrength = stance === 'WAR' ? 0.85 : 0.25;
-        enemy.vx += playerDirX * aggroStrength * dt;
-        enemy.vy += playerDirY * aggroStrength * dt;
-        nextMoveState = stance === 'WAR' ? 'chase' : 'approach';
-      }
-      if (stance === 'ALLY' && playerDist < 140) {
-        enemy.vx -= playerDirX * 0.5 * dt;
-        enemy.vy -= playerDirY * 0.5 * dt;
-        nextMoveState = 'retreat';
-      }
-
-      const speedLen = Math.hypot(enemy.vx, enemy.vy) || 1;
-      enemy.vx /= speedLen;
-      enemy.vy /= speedLen;
-
-      const speed = Number.isFinite(enemy.speed) ? enemy.speed : 35;
-      const radius = Number.isFinite(enemy.radius) ? enemy.radius : 12;
-      const context = this.world.getMovementContextAt(enemy.x, enemy.y);
-      const moveSpeed = speed * context.speedMult;
-      const nx = enemy.x + enemy.vx * moveSpeed * dt;
-      const ny = enemy.y + enemy.vy * moveSpeed * dt;
-      const nextContext = this.world.getMovementContextAt(nx, ny);
-      if (nextContext.blocked) {
-        enemy.vx *= -1;
-        enemy.vy *= -1;
-        enemy.moveState = 'blocked';
-      } else {
-        enemy.x = nx;
-        enemy.y = ny;
-        enemy.moveState = nextMoveState;
-      }
-
-      if (enemy.x < bounds.minX + radius || enemy.x > bounds.maxX - radius) {
-        enemy.vx *= -1;
-        enemy.x = Math.max(bounds.minX + radius, Math.min(bounds.maxX - radius, enemy.x));
-      }
-      if (enemy.y < bounds.minY + radius || enemy.y > bounds.maxY - radius) {
-        enemy.vy *= -1;
-        enemy.y = Math.max(bounds.minY + radius, Math.min(bounds.maxY - radius, enemy.y));
-      }
-      enemy.worldSpeed = moveSpeed;
-    });
+    return updateEnemyParties.call(this, dt);
   }
 
   updateMapSimulation(dt) {
@@ -623,24 +262,11 @@ export class WorldSimManager {
   }
 
   cleanupTemporaryEnemy(enemyId, { force = false } = {}) {
-    if (!enemyId || !Array.isArray(this.world.enemyParties)) return false;
-    const enemy = this.world.enemyParties.find((party) => party?.id === enemyId);
-    if (!enemy) return false;
-    if (force || enemy?.temporary) return this.despawnEnemyParty(enemyId);
-    return false;
+    return cleanupTemporaryEnemy.call(this, enemyId, { force });
   }
 
   despawnEnemyParty(enemyId) {
-    if (!enemyId || !Array.isArray(this.world.enemyParties)) return false;
-    const idx = this.world.enemyParties.findIndex((party) => party?.id === enemyId);
-    if (idx === -1) return false;
-    this.world.enemyParties.splice(idx, 1);
-
-    if (Array.isArray(this.world.state?.aiParties) && this.world.state.aiParties !== this.world.enemyParties) {
-      const stateIdx = this.world.state.aiParties.findIndex((party) => party?.id === enemyId);
-      if (stateIdx >= 0) this.world.state.aiParties.splice(stateIdx, 1);
-    }
-    return true;
+    return despawnEnemyParty.call(this, enemyId);
   }
 
   getRegionIdAtTile(tx, ty) {
