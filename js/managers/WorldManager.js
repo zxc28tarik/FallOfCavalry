@@ -4,11 +4,9 @@ import { createInitialRegionState } from '../systems/region-state.js';
 import { WorldGenManager } from './WorldGenManager.js';
 import { WorldSimManager } from './WorldSimManager.js';
 import { distanceToSettlementTiles, findSettlementAtWorldPoint, getSettlementInteractRangeTiles } from '../systems/settlement-picking.js';
-import { screenToWorldPrecise } from '../rendering/dimetric/projection.js';
-import { buildDimetricCameraConfig, resolveProjectionMode } from '../rendering/dimetric/view-config.js';
-import { BuildingSystem } from '../systems/building-system.js';
-import { resolveWallVariant } from '../rendering/dimetric/wall-auto-tile.js';
-import { TERRAIN as MAP_TERRAIN } from '../world/map-data.js';
+import { pickQuestTargetRegion, pickQuestTargetFort, pickQuestTargetCommander, applyEffect, changeGold, changeReputation, changeHonor, changeNam, decreaseMorale, decreaseEliteApproval } from './world-quest-effects.js';
+import { getCameraSafe, getWorldBounds, getWorldScale, worldPixelDistanceToKm, clampToWorld, refreshProjectionMode, isDimetricMode, isLegacyTopdownMode, getDimetricViewConfig, screenToWorld, getTilePosition, clampCameraToWorld, zoomMapCamera, centerCameraOnParty, updatePointerWorldState } from './world-camera-coordinates.js';
+import { buildBuildingAdapter, ensureBuildingSystem, syncBuildingStateToMap, placeBuilding, canPlaceBuilding, removeBuilding, getBuildingAtTile, getBuildingById, getWallVariantAtTile } from './world-building-manager.js';
 
 export class WorldManager {
   constructor(gameState) {
@@ -51,49 +49,15 @@ export class WorldManager {
   // ─── 3A: Pure Coordinate & Utility Methods ─────────────────────
 
   getCameraSafe() {
-    if (!this.state) return { x: 0, y: 0, zoom: 1 };
-    if (!this.state.camera || typeof this.state.camera !== 'object') {
-      this.state.camera = { x: 0, y: 0, zoom: 1 };
-    }
-
-    if (!Number.isFinite(this.state.camera.x)) this.state.camera.x = 0;
-    if (!Number.isFinite(this.state.camera.y)) this.state.camera.y = 0;
-    if (!Number.isFinite(this.state.camera.zoom) || this.state.camera.zoom <= 0) {
-      this.state.camera.zoom = 1;
-    }
-
-    return this.state.camera;
+    return getCameraSafe.call(this);
   }
 
   getWorldBounds() {
-    const mapWidthTiles = Number.isFinite(this.state?.map?.width) ? this.state.map.width : CONST.WORLD.MAP_WIDTH;
-    const mapHeightTiles = Number.isFinite(this.state?.map?.height) ? this.state.map.height : CONST.WORLD.MAP_HEIGHT;
-    const tileSize = Number.isFinite(CONST.WORLD?.TILE_SIZE) ? CONST.WORLD.TILE_SIZE : 60;
-
-    const maxX = Math.max(0, mapWidthTiles * tileSize);
-    const maxY = Math.max(0, mapHeightTiles * tileSize);
-
-    return {
-      minX: 0,
-      minY: 0,
-      maxX,
-      maxY,
-    };
+    return getWorldBounds.call(this);
   }
 
   getWorldScale() {
-    const mapData = this.state?.map?.mapData || this.state?.map?.__mapData || this.state?.mapData;
-    const scale = mapData?.assetMetadata?.worldScale || this.state?.map?.assetMetadata?.worldScale;
-    if (scale && typeof scale === 'object') return scale;
-    return {
-      unit: 'km',
-      kmPerTileX: CONST.WORLD.MAP_KM_PER_TILE_X,
-      kmPerTileY: CONST.WORLD.MAP_KM_PER_TILE_Y,
-      averageKmPerTile: CONST.WORLD.MAP_AVERAGE_KM_PER_TILE,
-      kmPerWorldPixelX: CONST.WORLD.MAP_KM_PER_WORLD_PIXEL_X,
-      kmPerWorldPixelY: CONST.WORLD.MAP_KM_PER_WORLD_PIXEL_Y,
-      tileSizePx: CONST.WORLD.TILE_SIZE,
-    };
+    return getWorldScale.call(this);
   }
 
   getCurrentDay() {
@@ -114,191 +78,75 @@ export class WorldManager {
   }
 
   pickQuestTargetRegion(rule, _context = {}) {
-    const current = this.getCurrentRegionContext?.();
-    if (current?.regionId) return current.regionId;
-    const settlements = Array.isArray(this.state?.map?.settlements) ? this.state.map.settlements : [];
-    const target = settlements.find((settlement) => settlement?.id);
-    return target?.id ? `region:${target.id}` : null;
+    return pickQuestTargetRegion.call(this, rule, _context);
   }
 
   pickQuestTargetFort(_rule, _context = {}) {
-    const settlements = Array.isArray(this.state?.map?.settlements) ? this.state.map.settlements : [];
-    const fort = settlements.find((settlement) => {
-      const type = String(settlement?.type || '').toLowerCase();
-      return settlement?.id && (type.includes('fort') || type.includes('castle'));
-    });
-    return fort?.id || null;
+    return pickQuestTargetFort.call(this, _rule, _context);
   }
 
   pickQuestTargetCommander(_rule, _context = {}) {
-    const commanders = Array.isArray(this.state?.commanders) ? this.state.commanders : [];
-    return commanders.find((commander) => commander?.id)?.id || null;
+    return pickQuestTargetCommander.call(this, _rule, _context);
   }
 
   applyEffect(effect) {
-    if (!effect || !effect.type) return;
-    const amount = Number(effect.amount ?? 0);
-    switch (effect.type) {
-      case 'increase_city_security':
-        this.game?.cityManager?.increaseSecurity?.(effect.cityId, amount);
-        break;
-      case 'decrease_city_security':
-        this.game?.cityManager?.decreaseSecurity?.(effect.cityId, amount);
-        break;
-      case 'improve_trade_route':
-        this.game?.economyManager?.improveTradeRoute?.(effect.routeId, amount);
-        break;
-      case 'damage_trade_route':
-        this.game?.economyManager?.damageTradeRoute?.(effect.routeId, amount);
-        break;
-      case 'change_faction_relation':
-        (this.game?.factionManager || this.game?.diplomacyManager)?.changeRelation?.(effect.factionId, amount);
-        break;
-      case 'decrease_army_morale':
-        this.decreaseMorale(amount);
-        break;
-      case 'decrease_elite_unit_approval':
-        this.decreaseEliteApproval(amount);
-        break;
-      case 'spawn_world_party':
-        this.simManager?.worldPartyManager?.spawnParty?.(effect.partyTemplateId, effect.location);
-        break;
-      case 'change_player_gold':
-        this.changeGold(amount);
-        break;
-      case 'change_player_reputation':
-        this.changeReputation(amount);
-        break;
-      case 'change_player_honor':
-        this.changeHonor(amount);
-        break;
-      case 'change_player_nam':
-        this.changeNam(amount);
-        break;
-      default:
-        console.warn('Unknown world effect:', effect);
-        break;
-    }
+    return applyEffect.call(this, effect);
   }
 
   changeGold(amount) {
-    if (!this.game?.playerParty || !Number.isFinite(amount)) return;
-    this.game.playerParty.gold = Math.floor(Number(this.game.playerParty.gold ?? 0) + amount);
+    return changeGold.call(this, amount);
   }
 
   changeReputation(amount) {
-    if (!this.game?.playerParty || !Number.isFinite(amount)) return;
-    this.game.playerParty.renown = Math.max(0, Math.floor(Number(this.game.playerParty.renown ?? 0) + amount));
+    return changeReputation.call(this, amount);
   }
 
   changeHonor(amount) {
-    if (!this.game?.playerParty || !Number.isFinite(amount)) return;
-    this.game.playerParty.honor = Math.floor(Number(this.game.playerParty.honor ?? 0) + amount);
+    return changeHonor.call(this, amount);
   }
 
   changeNam(amount) {
-    if (!this.game?.playerParty || !Number.isFinite(amount)) return;
-    this.game.playerParty.nam = Math.floor(Number(this.game.playerParty.nam ?? 0) + amount);
+    return changeNam.call(this, amount);
   }
 
   decreaseMorale(amount) {
-    if (!this.game?.playerParty || !Number.isFinite(amount)) return;
-    this.game.playerParty.morale = Math.max(0, Math.floor(Number(this.game.playerParty.morale ?? 0) - Math.abs(amount)));
+    return decreaseMorale.call(this, amount);
   }
 
   decreaseEliteApproval(amount) {
-    if (!this.game?.playerParty || !Number.isFinite(amount)) return;
-    this.game.playerParty.eliteApproval = Math.max(0, Math.floor(Number(this.game.playerParty.eliteApproval ?? 50) - Math.abs(amount)));
+    return decreaseEliteApproval.call(this, amount);
   }
 
   worldPixelDistanceToKm(dx, dy) {
-    const scale = this.getWorldScale();
-    const kmX = Number(scale?.kmPerWorldPixelX) || (Number(CONST.WORLD.MAP_KM_PER_TILE_X) / Number(CONST.WORLD.TILE_SIZE || 32));
-    const kmY = Number(scale?.kmPerWorldPixelY) || (Number(CONST.WORLD.MAP_KM_PER_TILE_Y) / Number(CONST.WORLD.TILE_SIZE || 32));
-    return Math.hypot((Number(dx) || 0) * kmX, (Number(dy) || 0) * kmY);
+    return worldPixelDistanceToKm.call(this, dx, dy);
   }
 
   clampToWorld(x, y) {
-    const bounds = this.getWorldBounds();
-    const safeX = Number.isFinite(x) ? x : bounds.minX;
-    const safeY = Number.isFinite(y) ? y : bounds.minY;
-
-    return {
-      x: Math.max(bounds.minX, Math.min(bounds.maxX, safeX)),
-      y: Math.max(bounds.minY, Math.min(bounds.maxY, safeY)),
-    };
+    return clampToWorld.call(this, x, y);
   }
 
   refreshProjectionMode() {
-    this.projectionMode = resolveProjectionMode(Boolean(CONST.DIMETRIC?.USE_DIMETRIC), {
-      allowLegacyUrlOverride: Boolean(this.state?.devMode),
-      allowLegacyRuntime: Boolean(this.state?.devMode),
-    });
-    return this.projectionMode;
+    return refreshProjectionMode.call(this);
   }
 
   isDimetricMode() {
-    return Boolean(this.projectionMode?.dimetricEnabled);
+    return isDimetricMode.call(this);
   }
 
   isLegacyTopdownMode() {
-    return Boolean(this.projectionMode?.legacyTopdownEnabled);
+    return isLegacyTopdownMode.call(this);
   }
 
   getDimetricViewConfig(camera = this.getCameraSafe()) {
-    return buildDimetricCameraConfig({
-      camera,
-      map: this.state?.map,
-      canvas: this.game?.canvas,
-      tileSize: CONST.WORLD?.TILE_SIZE,
-      tileW: CONST.DIMETRIC?.TILE_W,
-      tileH: CONST.DIMETRIC?.TILE_H,
-      elevationPx: CONST.DIMETRIC?.ELEVATION_PX,
-    });
+    return getDimetricViewConfig.call(this, camera);
   }
 
   screenToWorld(screenX, screenY) {
-    const camera = this.getCameraSafe();
-    const x = Number.isFinite(screenX) ? screenX : 0;
-    const y = Number.isFinite(screenY) ? screenY : 0;
-    if (this.isDimetricMode() && this.game?.canvas) {
-      const view = this.getDimetricViewConfig(camera);
-      if (view?.config) {
-        const picked = screenToWorldPrecise(x, y, camera, view.config, 0);
-        const tileX = Math.max(0, Math.min(view.mapWidth - 1, picked.tileX));
-        const tileY = Math.max(0, Math.min(view.mapHeight - 1, picked.tileY));
-        const tileSize = Math.max(1, Number(view.tileSize) || Number(CONST.WORLD?.TILE_SIZE) || 32);
-        return {
-          x: (tileX + 0.5) * tileSize,
-          y: (tileY + 0.5) * tileSize,
-          tileX,
-          tileY,
-          isDimetric: true,
-        };
-      }
-    }
-    return {
-      x: x / camera.zoom + camera.x,
-      y: y / camera.zoom + camera.y,
-    };
+    return screenToWorld.call(this, screenX, screenY);
   }
 
   getTilePosition(x, y) {
-    if (x && typeof x === 'object') {
-      if (Number.isFinite(x.tileX) && Number.isFinite(x.tileY)) {
-        return {
-          tx: Math.floor(x.tileX),
-          ty: Math.floor(x.tileY),
-        };
-      }
-      if (Number.isFinite(x.x) || Number.isFinite(x.y)) {
-        return this.getTilePosition(x.x, x.y);
-      }
-    }
-    const tileSize = CONST.WORLD.TILE_SIZE;
-    const tx = Math.floor((Number.isFinite(x) ? x : 0) / tileSize);
-    const ty = Math.floor((Number.isFinite(y) ? y : 0) / tileSize);
-    return { tx, ty };
+    return getTilePosition.call(this, x, y);
   }
 
   getEffectiveCount(entry) {
@@ -385,192 +233,55 @@ export class WorldManager {
   // ─── 3B: Camera, Pointer, World Gen, FOW, Masks ────────────────
 
   buildBuildingAdapter(map = this.state?.map) {
-    const tileSize = Number(CONST.WORLD?.TILE_SIZE) || 32;
-    if (!map || !Number.isFinite(map.width) || !Number.isFinite(map.height)) return null;
-    const mapData = map?.mapData || map?.__mapData || this.state?.mapData || null;
-    const terrain = mapData?.terrain instanceof Uint8Array ? mapData.terrain : null;
-    const getTerrainIdAt = (x, y) => {
-      if (!terrain) return null;
-      if (x < 0 || y < 0 || x >= map.width || y >= map.height) return null;
-      return terrain[(y * map.width) + x];
-    };
-    const settlementSet = new Set((map.settlements || []).map((settlement) => {
-      const tx = Number.isFinite(settlement?.tx) ? settlement.tx : Math.floor(Number(settlement?.x || 0) / tileSize);
-      const ty = Number.isFinite(settlement?.ty) ? settlement.ty : Math.floor(Number(settlement?.y || 0) / tileSize);
-      return `${tx},${ty}`;
-    }));
-    return {
-      width: map.width,
-      height: map.height,
-      isValidTile(x, y) {
-        return Number.isFinite(x) && Number.isFinite(y) && x >= 0 && y >= 0 && x < map.width && y < map.height;
-      },
-      isWaterTile(x, y) {
-        return getTerrainIdAt(x, y) === MAP_TERRAIN.WATER;
-      },
-      isHardBlockedTile(x, y) {
-        return settlementSet.has(`${x},${y}`);
-      },
-      setWalkable(x, y, walkable) {
-        if (!(map.walkabilityOverrides instanceof Map)) map.walkabilityOverrides = new Map();
-        map.walkabilityOverrides.set(`${x},${y}`, Boolean(walkable));
-      },
-    };
+    return buildBuildingAdapter.call(this, map);
   }
 
   ensureBuildingSystem(options = {}) {
-    const map = options?.map || this.state?.map;
-    if (!map || !Number.isFinite(map.width) || !Number.isFinite(map.height)) {
-      this.buildingSystem = null;
-      this._buildingSystemMapRef = null;
-      return null;
-    }
-
-    const shouldRecreate = options?.reset === true || !this.buildingSystem || this._buildingSystemMapRef !== map;
-    if (shouldRecreate) {
-      const adapter = this.buildBuildingAdapter(map);
-      if (!adapter) return null;
-      this.buildingSystem = new BuildingSystem(adapter);
-      this._buildingSystemMapRef = map;
-      const sourceState = options?.state || map.buildingState;
-      if (sourceState && typeof sourceState === 'object') {
-        this.buildingSystem.load(sourceState);
-      }
-      map.buildingState = this.buildingSystem.toJSON();
-    }
-
-    return this.buildingSystem;
+    return ensureBuildingSystem.call(this, options);
   }
 
   syncBuildingStateToMap() {
-    const map = this.state?.map;
-    const system = this.buildingSystem;
-    if (!map || !system || this._buildingSystemMapRef !== map) return null;
-    map.buildingState = system.toJSON();
-    return map.buildingState;
+    return syncBuildingStateToMap.call(this);
   }
 
   placeBuilding(defId, anchorX, anchorY, options = {}) {
-    const system = this.ensureBuildingSystem();
-    if (!system) return null;
-    const placed = system.place(defId, anchorX, anchorY, options);
-    if (!placed) return null;
-    this.syncBuildingStateToMap();
-    return placed;
+    return placeBuilding.call(this, defId, anchorX, anchorY, options);
   }
 
   canPlaceBuilding(defId, anchorX, anchorY, options = {}) {
-    const system = this.ensureBuildingSystem();
-    if (!system || typeof system.canPlace !== 'function') {
-      return { ok: false, reason: 'system_unavailable' };
-    }
-    return system.canPlace(defId, anchorX, anchorY, options);
+    return canPlaceBuilding.call(this, defId, anchorX, anchorY, options);
   }
 
   removeBuilding(buildingId) {
-    const system = this.ensureBuildingSystem();
-    if (!system) return false;
-    const removed = system.remove(buildingId);
-    if (removed) this.syncBuildingStateToMap();
-    return removed;
+    return removeBuilding.call(this, buildingId);
   }
 
   getBuildingAtTile(tx, ty) {
-    const system = this.ensureBuildingSystem();
-    if (!system) return null;
-    return system.getBuildingAt(tx, ty);
+    return getBuildingAtTile.call(this, tx, ty);
   }
 
   getBuildingById(buildingId) {
-    const system = this.ensureBuildingSystem();
-    if (!system) return null;
-    if (typeof system.getBuildingById !== 'function') return null;
-    return system.getBuildingById(buildingId);
+    return getBuildingById.call(this, buildingId);
   }
 
   getWallVariantAtTile(tx, ty) {
-    const system = this.ensureBuildingSystem();
-    if (!system) return null;
-    return resolveWallVariant(tx, ty, system.tileIndex, {
-      buildings: system.buildings,
-    });
+    return getWallVariantAtTile.call(this, tx, ty);
   }
 
   clampCameraToWorld() {
-    const camera = this.getCameraSafe();
-    const bounds = this.getWorldBounds();
-    if (!this.game?.canvas || !Number.isFinite(this.game.canvas.width) || !Number.isFinite(this.game.canvas.height)) {
-      return camera;
-    }
-
-    const minZoom = Math.max(0.01, Number(CONST.WORLD?.MIN_ZOOM ?? CONST.WORLD?.CAMERA_MIN_ZOOM) || 0.42);
-    const maxZoom = Math.max(minZoom, Number(CONST.WORLD?.CAMERA_MAX_ZOOM) || 2.5);
-    const zoom = Math.max(minZoom, Math.min(maxZoom, camera.zoom));
-    camera.zoom = zoom;
-
-    const viewW = this.game.canvas.width / zoom;
-    const viewH = this.game.canvas.height / zoom;
-
-    const maxCameraX = Math.max(bounds.minX, bounds.maxX - viewW);
-    const maxCameraY = Math.max(bounds.minY, bounds.maxY - viewH);
-
-    camera.x = Math.max(bounds.minX, Math.min(maxCameraX, camera.x));
-    camera.y = Math.max(bounds.minY, Math.min(maxCameraY, camera.y));
-    return camera;
+    return clampCameraToWorld.call(this);
   }
 
   zoomMapCamera(factor) {
-    const camera = this.getCameraSafe();
-    const canvas = this.game?.canvas;
-    if (!canvas || !Number.isFinite(canvas.width) || !Number.isFinite(canvas.height) || !Number.isFinite(factor) || factor <= 0) return false;
-    const minZoom = Math.max(0.01, Number(CONST.WORLD?.MIN_ZOOM ?? CONST.WORLD?.CAMERA_MIN_ZOOM) || 0.42);
-    const maxZoom = Math.max(minZoom, Number(CONST.WORLD?.CAMERA_MAX_ZOOM) || 2.5);
-    const next = Math.max(minZoom, Math.min(maxZoom, camera.zoom * factor));
-    if (next === camera.zoom) return false;
-    // Both map projections derive their anchor from the viewport center.
-    const cx = camera.x + canvas.width / (2 * camera.zoom);
-    const cy = camera.y + canvas.height / (2 * camera.zoom);
-    camera.zoom = next;
-    camera.x = cx - canvas.width / (2 * next);
-    camera.y = cy - canvas.height / (2 * next);
-    this.clampCameraToWorld();
-    return true;
+    return zoomMapCamera.call(this, factor);
   }
 
   centerCameraOnParty() {
-    if (!this.game?.playerParty || !this.game?.canvas) return false;
-
-    const camera = this.getCameraSafe();
-    const minZoom = Math.max(0.01, Number(CONST.WORLD?.MIN_ZOOM ?? CONST.WORLD?.CAMERA_MIN_ZOOM) || 0.42);
-    const maxZoom = Math.max(minZoom, Number(CONST.WORLD?.CAMERA_MAX_ZOOM) || 2.5);
-    const zoom = Math.max(minZoom, Math.min(maxZoom, camera.zoom));
-    const halfW = this.game.canvas.width / zoom / 2;
-    const halfH = this.game.canvas.height / zoom / 2;
-
-    camera.x = this.game.playerParty.x - halfW;
-    camera.y = this.game.playerParty.y - halfH;
-    this.clampCameraToWorld();
-    return true;
+    return centerCameraOnParty.call(this);
   }
 
   updatePointerWorldState(screenX, screenY) {
-    const world = this.screenToWorld(screenX, screenY);
-    this.game.mouseWorldX = world.x;
-    this.game.mouseWorldY = world.y;
-    if (Number.isFinite(world.tileX) && Number.isFinite(world.tileY)) {
-      this.game.mouseTileX = Math.floor(world.tileX);
-      this.game.mouseTileY = Math.floor(world.tileY);
-    } else {
-      const tile = this.getTilePosition(world.x, world.y);
-      this.game.mouseTileX = tile.tx;
-      this.game.mouseTileY = tile.ty;
-    }
-
-    if (this.game?.playerParty) {
-      this.game.playerParty.hovered = this.isWorldPointOnParty(world.x, world.y);
-    }
-
-    return world;
+    return updatePointerWorldState.call(this, screenX, screenY);
   }
 
   completePlayerArrival() {

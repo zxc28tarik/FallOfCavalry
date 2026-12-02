@@ -1,25 +1,10 @@
 /**
  * EncounterManager - map encounter choice and battle handoff flow.
  */
-import { ensureModeManager } from '../core/ModeManager.js';
-import {
-  ENCOUNTER_TYPE,
-  getEncounterDef,
-  normalizeEncounterType,
-} from '../data/encounter-defs.js';
 import { DEBUG } from '../constants/ui.js';
+import { getEncounterType, getPlayerMetric, getRenown, getMorale, getFood, getGold, computeOptionAccess, computeOptionSuccess, getEncounterOptions, buildEncounterPanelData, resolveEncounter, buildQuestContext, mapQuestOutcome, onEncounterOutcome, createBattleContext, applyEncounterOutcome } from './encounter-options.js';
+import { enterRoster, _buildPhaserArmyData, _launchPhaserBattle, _onPhaserBattleComplete, _applyPhaserCasualties, finishEncounterToMap, applyEncounterPushback, moveRosterCursor, toggleRosterSelectionAtCursor, buildBattleResultPanelData, initRosters } from './encounter-battle-handoff.js';
 
-// Lazy import — Phaser'ın browser-only global'larini Node test ortamından korur.
-let _battleBootModule = null;
-async function _getBattleBoot() {
-  if (!_battleBootModule) _battleBootModule = await import('../battle/BattleBoot.js');
-  return _battleBootModule;
-}
-let _battleAdapterModule = null;
-async function _getBattleAdapter() {
-  if (!_battleAdapterModule) _battleAdapterModule = await import('../battle/BattleAdapter.js');
-  return _battleAdapterModule;
-}
 
 export class EncounterManager {
   constructor(gameState) {
@@ -37,290 +22,71 @@ export class EncounterManager {
   }
 
   getEncounterType() {
-    return normalizeEncounterType(this.state?.encounter?.encounterType || this.state?.encounter?.type);
+    return getEncounterType.call(this);
   }
 
   getPlayerMetric(name) {
-    const party = this.game?.playerParty || this.state?.playerParty || {};
-    const stats = party.stats || party.skills || {};
-    const aliases = {
-      command: ['command', 'leadership', 'commander'],
-      charisma: ['charisma', 'charm', 'diplomacy'],
-      intelligence: ['intelligence', 'intellect', 'scout', 'cunning'],
-    }[name] || [name];
-    for (const key of aliases) {
-      const value = Number(stats[key] ?? party[key]);
-      if (Number.isFinite(value)) return value;
-    }
-    return 0;
+    return getPlayerMetric.call(this, name);
   }
 
   getRenown() {
-    const value = Number(this.game?.playerParty?.renown ?? this.state?.playerParty?.renown ?? 0);
-    return Number.isFinite(value) ? value : 0;
+    return getRenown.call(this);
   }
 
   getMorale() {
-    const value = Number(this.game?.playerParty?.morale ?? this.state?.playerParty?.morale ?? 60);
-    return Number.isFinite(value) ? value : 60;
+    return getMorale.call(this);
   }
 
   getFood() {
-    const suppliesFood = Number(this.state?.supplies?.food ?? this.game?.state?.supplies?.food);
-    if (Number.isFinite(suppliesFood)) return suppliesFood;
-    const items = this.game?.playerParty?.inventory?.items;
-    if (!Array.isArray(items)) return 0;
-    return items.reduce((sum, item) => {
-      const id = String(item?.id || '').toLowerCase();
-      if (!['food', 'grain', 'wheat', 'flour', 'bread', 'meat', 'fish', 'supply', 'supplies'].includes(id)) return sum;
-      return sum + Math.max(0, Number(item?.qty ?? item?.count ?? 0) || 0);
-    }, 0);
+    return getFood.call(this);
   }
 
   getGold() {
-    const value = Number(this.game?.playerParty?.gold ?? this.state?.playerParty?.gold ?? 0);
-    return Number.isFinite(value) ? value : 0;
+    return getGold.call(this);
   }
 
   computeOptionAccess(option) {
-    if (!option) return { enabled: false, reason: 'Unknown option' };
-    if (option.costGold && this.getGold() < option.costGold) return { enabled: false, reason: `Need ${option.costGold} gold` };
-    if (option.costFood && this.getFood() < option.costFood) return { enabled: false, reason: `Need ${option.costFood} food` };
-    if (option.skill) {
-      const score = this.getPlayerMetric(option.skill);
-      const renown = this.getRenown();
-      if (score < 2 && renown < 25) return { enabled: false, reason: `${option.skill} too low` };
-      const isHardCommand = option.skill === 'command' || option.id === 'intimidate' || option.id === 'demand_surrender';
-      if (isHardCommand && this.getMorale() < 20) return { enabled: false, reason: 'Morale too low' };
-    }
-    return { enabled: true, reason: '' };
+    return computeOptionAccess.call(this, option);
   }
 
   computeOptionSuccess(option) {
-    const skillScore = option?.skill ? this.getPlayerMetric(option.skill) : 1;
-    const renown = this.getRenown();
-    let chance = 55 + (skillScore * 10) + Math.floor(renown / 8);
-    if (this.getMorale() < 25 && option?.skill === 'command') chance -= 20;
-    chance = Math.max(10, Math.min(95, chance));
-    return {
-      chance,
-      autoSuccess: renown >= 60 && option?.skill && chance >= 80,
-    };
+    return computeOptionSuccess.call(this, option);
   }
 
   getEncounterOptions() {
-    const def = getEncounterDef(this.getEncounterType());
-    return (def.options || []).map((option, index) => {
-      const access = this.computeOptionAccess(option);
-      const success = this.computeOptionSuccess(option);
-      return {
-        ...option,
-        index,
-        enabled: access.enabled,
-        reason: access.reason,
-        successChance: success.chance,
-        autoSuccess: success.autoSuccess,
-      };
-    });
+    return getEncounterOptions.call(this);
   }
 
   buildEncounterPanelData() {
-    const encounter = this.state?.encounter;
-    if (!encounter) return { title: 'Encounter', body: 'No active encounter.', footer: '' };
-    const def = getEncounterDef(this.getEncounterType());
-    const tag = encounter.isSurprise ? 'Surprise' : 'Visible party';
-    const options = this.getEncounterOptions().map((option, index) => {
-      const lock = option.enabled ? '' : ` [locked: ${option.reason}]`;
-      return `${index + 1}. ${option.label}${lock}`;
-    }).join('\n');
-    const result = encounter.lastResult ? `\n\nResult: ${encounter.lastResult}` : '';
-    return {
-      title: `${def.title} - ${tag}`,
-      body: `${def.intro}\n\n${options}${result}`,
-      footer: '1-8 = option | F = fight | C = continue/pass',
-    };
+    return buildEncounterPanelData.call(this);
   }
 
   resolveEncounter(action) {
-    const encounter = this.state?.encounter;
-    if (!encounter?.enemyId || this.state?.mode !== 'encounter') return false;
-
-    const g = this.game;
-    const enemy = g.worldManager.enemyParties.find((party) => party.id === encounter.enemyId);
-    const type = this.getEncounterType();
-    const options = this.getEncounterOptions();
-    let selected = options.find((option) => option.id === action);
-    if (!selected && action === 'continue') selected = options.find((option) => option.id === 'pass' || option.id === 'let_pass' || option.outcome === 'map');
-    if (!selected && action === 'fight') selected = options.find((option) => option.outcome === 'battle') || { id: 'fight', label: 'Savas', outcome: 'battle', enabled: true };
-    if (!selected) return false;
-
-    if (selected.enabled === false) {
-      encounter.lastResult = `${selected.label}: ${selected.reason}`;
-      this.state.uiPanel = this.buildEncounterPanelData();
-      g.worldManager.updateTransientUIState();
-      return false;
-    }
-
-    if (selected.outcome === 'battle') {
-      this.enterRoster(encounter.enemyId, this.createBattleContext(type, selected));
-      return true;
-    }
-
-    if (selected.outcome === 'trade') {
-      const modes = ensureModeManager(this.state);
-      if (!modes) return false;
-      const alreadyOpen = modes.overlayStack.some((panel) =>
-        panel.name === 'trade' && panel.context?.enemyId === encounter.enemyId);
-      if (alreadyOpen) return true;
-      modes.pushOverlay('trade', { encounterType: type, enemyId: encounter.enemyId });
-      encounter.lastResult = 'Trade panel opened.';
-      this.onEncounterOutcome(type, 'trade_opened', this.buildQuestContext(encounter));
-      this.state.uiPanel = this.buildEncounterPanelData();
-      g.worldManager.updateTransientUIState();
-      return true;
-    }
-
-    if (selected.outcome === 'quest_placeholder') {
-      encounter.lastResult = 'Quest system is not implemented yet.';
-      this.onEncounterOutcome(type, selected.id, this.buildQuestContext(encounter));
-      this.state.uiPanel = this.buildEncounterPanelData();
-      g.worldManager.updateTransientUIState();
-      return true;
-    }
-
-    this.applyEncounterOutcome(selected, type);
-    this.onEncounterOutcome(type, this.mapQuestOutcome(type, selected), this.buildQuestContext(encounter));
-    this.finishEncounterToMap(enemy, encounter.enemyId);
-    return true;
+    return resolveEncounter.call(this, action);
   }
 
   buildQuestContext(encounter = this.state?.encounter) {
-    const party = this.game?.playerParty || {};
-    const nearestCityId = this.game?.worldManager?.findNearestCityId?.(party.x, party.y) || null;
-    return {
-      issuerFactionId: encounter?.enemySnapshot?.factionId || this.state?.selectedFaction?.id || null,
-      nearestCityId,
-      targetCityId: nearestCityId,
-    };
+    return buildQuestContext.call(this, encounter);
   }
 
   mapQuestOutcome(encounterType, selected) {
-    if (encounterType === ENCOUNTER_TYPE.MESSENGER && ['stop', 'read', 'seize', 'interrogate'].includes(selected?.id)) return 'intercepted';
-    if (encounterType === ENCOUNTER_TYPE.MESSENGER && selected?.id === 'follow') return 'followed';
-    if (encounterType === ENCOUNTER_TYPE.VILLAGERS && ['talk', 'info', 'help'].includes(selected?.id)) return 'informed';
-    return selected?.id || selected?.outcome || null;
+    return mapQuestOutcome.call(this, encounterType, selected);
   }
 
   onEncounterOutcome(encounterType, outcome, context = {}) {
-    const generator = this.game?.questGenerator;
-    const manager = this.game?.questManager;
-    if (!generator || !manager) return null;
-
-    let templateId = null;
-    const normalizedType = normalizeEncounterType(encounterType);
-    if (normalizedType === ENCOUNTER_TYPE.MESSENGER && outcome === 'intercepted') templateId = 'intercept_messenger';
-    if (normalizedType === ENCOUNTER_TYPE.MESSENGER && outcome === 'followed') templateId = 'intercept_messenger';
-    if (normalizedType === ENCOUNTER_TYPE.VILLAGERS && outcome === 'informed') templateId = 'secure_trade_route';
-    if (!templateId) return null;
-
-    const quest = generator.generateFromTemplate(templateId, context);
-    if (quest) manager.addQuest(quest);
-    return quest;
+    return onEncounterOutcome.call(this, encounterType, outcome, context);
   }
 
   createBattleContext(type, option) {
-    const encounter = this.state?.encounter || {};
-    const context = { encounterType: type, encounterOption: option?.id || null };
-    if (encounter.isSurprise && (type === ENCOUNTER_TYPE.BANDIT || type === ENCOUNTER_TYPE.ENEMY_PATROL)) {
-      context.ambushType = 'surprise';
-      context.playerDeployPenalty = true;
-      context.enemySectorAdvantage = [1, 2];
-    }
-    return context;
+    return createBattleContext.call(this, type, option);
   }
 
   applyEncounterOutcome(option, type) {
-    const party = this.game?.playerParty || {};
-    const encounter = this.state?.encounter;
-    const result = [];
-    const success = option.autoSuccess || Math.random() * 100 <= (option.successChance ?? 55);
-    const applyEffect = (effect) => this.game?.worldManager?.applyEffect?.(effect);
-
-    if (option.costGold) {
-      applyEffect({ type: 'change_player_gold', amount: -option.costGold });
-      result.push(`-${option.costGold} gold`);
-    }
-    if (option.costFood && this.state?.supplies) {
-      this.state.supplies.food = Math.max(0, Number(this.state.supplies.food ?? 0) - option.costFood);
-      result.push(`-${option.costFood} food`);
-    }
-
-    if (option.outcome === 'recruit_bandits') {
-      if ((option.successChance ?? 0) >= 80 && success) {
-        if (!Array.isArray(party.roster)) party.roster = [];
-        party.roster.push({ id: `bandit-${Date.now()}`, name: 'Bandit Volunteers', class: 'infantry', count: 6, hp: 88, maxHp: 88, atk: 11, def: 5, speed: 72, morale: 42 });
-        applyEffect({ type: 'decrease_army_morale', amount: 8 });
-        applyEffect({ type: 'change_player_reputation', amount: -5 });
-        applyEffect({ type: 'change_player_honor', amount: -8 });
-        applyEffect({ type: 'decrease_elite_unit_approval', amount: 1 });
-        result.push('bandits joined, morale/honor dropped, elite units are uneasy');
-      } else {
-        result.push('bandits refused the offer');
-      }
-    } else if (option.outcome === 'recruit') {
-      if (!Array.isArray(party.roster)) party.roster = [];
-      party.roster.push({ id: `${type}-recruit-${Date.now()}`, name: 'Local Recruits', class: 'infantry', count: 3, hp: 82, maxHp: 82, atk: 9, def: 4, speed: 68, morale: 50 });
-      result.push('+3 recruits');
-    } else if (option.outcome === 'resource') {
-      const goldDelta = option.id === 'bribe' ? 0 : (success ? 12 : 0);
-      if (goldDelta !== 0) applyEffect({ type: 'change_player_gold', amount: goldDelta });
-      if (goldDelta > 0) result.push(`+${goldDelta} gold`);
-      if (option.id === 'surrender') {
-        applyEffect({ type: 'decrease_army_morale', amount: 12 });
-        result.push('morale dropped');
-      }
-    } else if (option.outcome === 'reputation') {
-      applyEffect({ type: 'change_player_reputation', amount: success ? 3 : 1 });
-      result.push(success ? '+3 renown' : '+1 renown');
-    } else if (option.outcome === 'info') {
-      result.push(success ? 'useful information gained' : 'nothing reliable learned');
-    }
-
-    if (encounter) {
-      encounter.lastResult = result.join(', ') || `${option.label} resolved`;
-      encounter.resultLog = [...(encounter.resultLog || []), encounter.lastResult];
-    }
+    return applyEncounterOutcome.call(this, option, type);
   }
 
   enterRoster(enemyId, battleContext = {}) {
-    const g = this.game;
-    if (!this.state || this.state.mode !== 'encounter') return false;
-    this.playerRoster = (g.playerParty?.roster || []).map((unit, idx) => ({
-      ...unit,
-      status: unit?.status || 'healthy',
-      selected: idx < this.maxUnitsToDeploy,
-    }));
-    this.enemyRoster = g.battleManager.getEnemyUnits(enemyId).map((unit) => ({ ...unit, selected: true }));
-    this.rosterCursorIndex = 0;
-
-    this.state.battle = {
-      phase: 'deploy',
-      deployStep: 'selection',
-      enemyId,
-      warning: '',
-      maxDeploy: this.maxUnitsToDeploy,
-      battleContext: { ...battleContext },
-      ...battleContext,
-    };
-    g.battleManager.battlePhase = 'deploy';
-    ensureModeManager(this.state)?.switchTo('battle', { enemyId, phase: 'deploy', returnTarget: 'map', battleContext: { ...battleContext }, ...battleContext });
-    g.worldManager.updateTransientUIState();
-
-    if (DEBUG.USE_PHASER_BATTLE) {
-      this._launchPhaserBattle(enemyId);
-    }
-
-    return true;
+    return enterRoster.call(this, enemyId, battleContext);
   }
 
   // ── Phaser Battle Bridge ─────────────────────────────────────────────────────
@@ -344,46 +110,7 @@ export class EncounterManager {
    * @returns {{ attackerArmy: object, defenderArmy: object }}
    */
   _buildPhaserArmyData() {
-    const selected = (this.playerRoster || []).filter((u) => u.selected);
-    this._phaserSelectedRoster = selected;
-
-    const attackerArmy = {
-      side: 'player',
-      units: selected.map((u) => {
-        const isRanged = u.type === 'ranged' || u.class === 'archer';
-        const isCavalry = u.class === 'cavalry';
-        return {
-          unitClass:       u.id || u.class || 'infantry',
-          count:           Math.max(1, u.count ?? 1),
-          bodyType:        isCavalry ? 'mounted' : 'infantry',
-          mountType:       isCavalry ? 'horse' : null,
-          combatRole:      isRanged ? 'ranged' : 'melee',
-          visualProfileId: isRanged ? 'tiny_archer' : (isCavalry ? 'mounted_knight_placeholder' : 'tiny_warrior'),
-          defaultWeapon:   isRanged ? 'bow' : 'sword',
-        };
-      }),
-    };
-
-    const defenderArmy = {
-      side: 'enemy',
-      units: (this.enemyRoster || []).map((u) => {
-        const isRanged = Boolean(u.isRanged);
-        // count yoksa DEFAULT_ENEMY_SQUAD_SIZE ile normalize et.
-        // getEnemyUnits() Canvas-sistemi için ürettiğinden count alanı içermez.
-        const count = Math.max(1, u.count ?? EncounterManager.DEFAULT_ENEMY_SQUAD_SIZE);
-        return {
-          unitClass:       u.id || u.class || 'infantry',
-          count,
-          bodyType:        'infantry',
-          mountType:       null,
-          combatRole:      isRanged ? 'ranged' : 'melee',
-          visualProfileId: isRanged ? 'tiny_archer' : 'tiny_warrior',
-          defaultWeapon:   isRanged ? 'bow' : 'sword',
-        };
-      }),
-    };
-
-    return { attackerArmy, defenderArmy };
+    return _buildPhaserArmyData.call(this);
   }
 
   /**
@@ -393,23 +120,7 @@ export class EncounterManager {
    * @param {string} enemyId
    */
   _launchPhaserBattle(enemyId) {
-    const armyData = this._buildPhaserArmyData();
-    console.info('[EncounterManager] Phaser battle başlatılıyor — enemyId:', enemyId);
-
-    // Önceki dinleyici varsa temizle (güvenli yeniden başlatma)
-    if (this._phaserBattleCompleteHandler) {
-      window.removeEventListener('battleComplete', this._phaserBattleCompleteHandler);
-    }
-    this._phaserBattleCompleteHandler = (e) => this._onPhaserBattleComplete(e);
-    window.addEventListener('battleComplete', this._phaserBattleCompleteHandler, { once: true });
-
-    _getBattleBoot().then(({ launchBattle }) => {
-      launchBattle(armyData);
-    }).catch((err) => {
-      console.error('[EncounterManager] Phaser battle başlatılamadı:', err);
-      window.removeEventListener('battleComplete', this._phaserBattleCompleteHandler);
-      this._phaserBattleCompleteHandler = null;
-    });
+    return _launchPhaserBattle.call(this, enemyId);
   }
 
   /**
@@ -422,32 +133,7 @@ export class EncounterManager {
    * @param {CustomEvent} e  e.detail = BattleAdapter.extractBattleResult() çıktısı
    */
   _onPhaserBattleComplete(e) {
-    this._phaserBattleCompleteHandler = null;
-    const phaserResult = e?.detail;
-    if (!phaserResult) {
-      console.error('[EncounterManager] battleComplete: detail eksik');
-      return;
-    }
-
-    console.info('[EncounterManager] Phaser battle tamamlandı:', phaserResult);
-
-    // 1. Phaser instance'ı kapat
-    _getBattleBoot().then(({ destroyBattle }) => destroyBattle()).catch(() => {});
-
-    // 2. Survivor sayılarını playerParty.roster'a uygula
-    this._applyPhaserCasualties(phaserResult);
-
-    // 3. battle.playerUnits'i boşalt — resolveBattle içindeki applyBattleOutcomes
-    //    bu dizi üzerinden çalışır; biz zaten 2. adımda uyguladık.
-    const battle = this.state?.battle;
-    if (battle) battle.playerUnits = [];
-
-    // 4. Mevcut ödül/diplomasi/faction-war pipeline'ını çalıştır
-    const outcome = phaserResult.playerWon ? 'victory' : 'defeat';
-    const resolved = this.game?.battleManager?.resolveBattle(outcome);
-    if (!resolved) {
-      console.warn('[EncounterManager] resolveBattle() false döndü — state uyumsuzluğu olabilir');
-    }
+    return _onPhaserBattleComplete.call(this, e);
   }
 
   /**
@@ -458,188 +144,30 @@ export class EncounterManager {
    * @param {{ unitResults: object[], playerWon: boolean }} phaserResult
    */
   _applyPhaserCasualties(phaserResult) {
-    const roster = this.game?.playerParty?.roster;
-    const selected = this._phaserSelectedRoster;
-    if (!Array.isArray(roster) || !Array.isArray(selected)) return;
-
-    // unitResults'ı player tarafıyla filtrele; BattleAdapter groupId sıralaması
-    // _buildPhaserArmyData'daki selected dizisiyle birebir eşleşir.
-    const playerResults = (phaserResult.unitResults || [])
-      .filter((r) => r.groupId?.startsWith('player_'));
-
-    for (let i = 0; i < selected.length; i++) {
-      const selectedUnit = selected[i];
-      const result = playerResults[i];
-      if (!result) continue;
-
-      const rosterUnit = roster.find((u) => u.id === selectedUnit.id);
-      if (!rosterUnit) continue;
-
-      if (result.survivors <= 0) {
-        rosterUnit.status = 'dead';
-        rosterUnit.count = 0;
-      } else {
-        rosterUnit.count = result.survivors;
-        // Hayatta kalma oranı düşükse yaralı say
-        const survivalRatio = result.survivors / Math.max(1, result.initialCount);
-        if (survivalRatio <= 0.35 && rosterUnit.status !== 'dead') {
-          rosterUnit.status = 'wounded';
-          rosterUnit.healProgress = 0;
-        }
-      }
-    }
-
-    // Ölü birimleri temizle
-    this.game.playerParty.roster = roster.filter((u) => (u.count ?? 1) > 0 && u.status !== 'dead');
-    this._phaserSelectedRoster = null;
+    return _applyPhaserCasualties.call(this, phaserResult);
   }
 
   finishEncounterToMap(enemy, enemyId) {
-    const g = this.game;
-    this.applyEncounterPushback(enemy);
-    g.worldManager.cleanupTemporaryEnemy(enemyId);
-    g.worldManager.lastEncounterEndTimeByEnemyId[enemyId] = Date.now();
-    if (this.state) {
-      this.state.encounter = null;
-      this.state.uiPanel = null;
-      g.battleManager.battleCommandsUI?.hide?.();
-      ensureModeManager(this.state)?.switchTo('map');
-    }
+    return finishEncounterToMap.call(this, enemy, enemyId);
   }
 
   applyEncounterPushback(enemy) {
-    const g = this.game;
-    if (!g.playerParty || !enemy) return;
-
-    let dx = g.playerParty.x - enemy.x;
-    let dy = g.playerParty.y - enemy.y;
-    let dist = Math.hypot(dx, dy);
-
-    if (dist < 0.001) {
-      const angleSeed = (enemy.id?.length ?? 1) * 0.73;
-      dx = Math.cos(angleSeed);
-      dy = Math.sin(angleSeed);
-      dist = 1;
-    }
-
-    const ux = dx / dist;
-    const uy = dy / dist;
-    const halfPush = this.encounterPushbackDistance / 2;
-
-    const playerTarget = g.worldManager.clampToWorld(
-      g.playerParty.x + ux * halfPush,
-      g.playerParty.y + uy * halfPush,
-    );
-    const enemyTarget = g.worldManager.clampToWorld(
-      enemy.x - ux * halfPush,
-      enemy.y - uy * halfPush,
-    );
-
-    g.playerParty.x = playerTarget.x;
-    g.playerParty.y = playerTarget.y;
-    enemy.x = enemyTarget.x;
-    enemy.y = enemyTarget.y;
+    return applyEncounterPushback.call(this, enemy);
   }
 
   moveRosterCursor(delta) {
-    const g = this.game;
-    if (!Array.isArray(this.playerRoster) || this.playerRoster.length === 0) return false;
-    const next = this.rosterCursorIndex + delta;
-    this.rosterCursorIndex = Math.max(0, Math.min(this.playerRoster.length - 1, next));
-    g.worldManager.updateTransientUIState();
-    return true;
+    return moveRosterCursor.call(this, delta);
   }
 
   toggleRosterSelectionAtCursor() {
-    const g = this.game;
-    if (!Array.isArray(this.playerRoster) || this.playerRoster.length === 0) return false;
-    const unit = this.playerRoster[this.rosterCursorIndex];
-    if (!unit || g.worldManager.getEffectiveCount(unit) <= 0) return false;
-
-    if (unit.selected) {
-      unit.selected = false;
-      if (this.state?.battle) this.state.battle.warning = '';
-      g.worldManager.updateTransientUIState();
-      return true;
-    }
-
-    const selected = g.getSelectedRosterCount();
-    if (selected >= this.maxUnitsToDeploy) {
-      if (this.state?.battle) this.state.battle.warning = `Deploy limit reached (${this.maxUnitsToDeploy}).`;
-      g.worldManager.updateTransientUIState();
-      return false;
-    }
-
-    unit.selected = true;
-    if (this.state?.battle) this.state.battle.warning = '';
-    g.worldManager.updateTransientUIState();
-    return true;
+    return toggleRosterSelectionAtCursor.call(this);
   }
 
   buildBattleResultPanelData() {
-    const g = this.game;
-    const a = this.state?.battle?.battleResult || g?.battleManager?.battleResult;
-    if (!a) return { title: 'Savaş sonucu', body: 'Savaş sonucu henüz mevcut değil.', footer: 'Enter: Devam et' };
-
-    const outcome = typeof a.result === 'string' ? a.result.toLowerCase() : '';
-    const outcomeText = outcome === 'victory' ? 'Zafer' : outcome === 'defeat' ? 'Yenilgi' : 'Bilinmiyor';
-    const countText = (value) => Number.isFinite(value) && value >= 0 ? String(Math.floor(value)) : 'Bilinmiyor';
-    const loot = Array.isArray(a.loot) ? a.loot : null;
-    const lootRows = (loot || []).map((item) => {
-      if (!item || typeof item.id !== 'string' || !item.id.trim() || !Number.isSafeInteger(item.qty) || item.qty <= 0) {
-        return '- Geçersiz ganimet kaydı';
-      }
-      const name = g?.economyManager?.getItemName?.(item.id) || item.name || item.id;
-      return `- ${name} x${item.qty}`;
-    });
-    const lootLines = loot === null ? '- Bilinmiyor' : lootRows.join('\n') || '- Yok';
-    const gainText = (value) => countText(value) === 'Bilinmiyor' ? 'Bilinmiyor' : `+${countText(value)}`;
-
-    return {
-      title: 'Savaş sonucu',
-      body: `Sonuç: ${outcomeText}
-
-Kayıplar
-- Ölü: ${countText(a.casualties?.dead)}
-- Yaralı: ${countText(a.casualties?.wounded)}
-
-Ganimet
-- Kazanılan altın: ${gainText(a.goldDelta)}
-${lootLines}
-
-Şöhret
-- ${gainText(a.renownDelta)} şöhret
-- Yeni toplam: ${countText(a.renownTotal ?? g?.playerParty?.renown)}`,
-      footer: 'Devam et: Enter / Esc / T / L',
-    };
+    return buildBattleResultPanelData.call(this);
   }
 
   initRosters() {
-    const g = this.game;
-    if (Array.isArray(this.playerRoster) && this.playerRoster.length > 0) return;
-    this.playerRoster = (g.playerParty?.roster || []).map((stack, idx) => ({
-      id: stack.id,
-      name: stack.name,
-      type: stack.id === 'archers' ? 'ranged' : 'melee',
-      count: stack.count,
-      hp: 100,
-      atk: stack.id === 'archers' ? 13 : 15,
-      morale: g.playerParty?.morale ?? 60,
-      fatigue: 10,
-      injured: stack.wounded ?? 0,
-      dead: (stack.count ?? 0) <= 0,
-      status: stack?.status || 'healthy',
-      selected: idx < 2,
-    }));
-    this.enemyRoster = [];
-
-    if (this.state) {
-      this.state.battle = {
-        phase: 'deploy',
-        deployStep: 'selection',
-        warning: '',
-        enemyId: null,
-      };
-    }
+    return initRosters.call(this);
   }
 }

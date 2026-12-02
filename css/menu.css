@@ -1,0 +1,180 @@
+/* Şehir içi sağ panel (JS ile oluşturuluyor) */
+.corner-panel{
+  position:absolute;
+  top: 14px;
+  right: 14px;
+  width: min(360px, calc(100vw - 28px));
+  pointer-events:auto;
+  z-index: 35;
+}
+
+
+.pause-overlay{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap: 8px;
+  background: rgba(0,0,0,0.55);
+  z-index: 48;
+  pointer-events:none;
+}
+
+.pause-overlay-title{
+  font-family: "Cinzel", serif;
+  font-size: clamp(28px, 6vw, 52px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.95);
+}
+
+.pause-overlay-hint{
+  font-size: clamp(12px, 2vw, 18px);
+  color: rgba(255,255,255,0.86);
+}
+
+
+.pause-overlay-btn{
+  margin-top: 10px;
+  pointer-events:auto;
+}
+
+.menu-overlay{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  --menu-light-x:50%;
+  --menu-light-y:32%;
+  background-color:#101210;
+  background-image:
+    radial-gradient(ellipse at var(--menu-light-x) var(--menu-light-y), rgba(153,115,61,0.20), transparent 66%),
+    radial-gradient(ellipse at 50% 45%, transparent 28%, rgba(0,0,0,0.36) 100%),
+    linear-gradient(145deg, #23231e, #151814 57%, #101210);
+  z-index:60;
+}
+.menu-card{
+  flex:none;
+  width:min(360px, 100%);
+  min-width:0;
+  margin:auto;
+  padding:12px 8px;
+  text-align:center;
+}
+.menu-identity,
+.menu-controls{
+  min-width:0;
+}
+@media (min-width:560px) and (max-height:480px) and (orientation:landscape){
+  .menu-overlay{
+    --menu-light-x:30%;
+    --menu-light-y:50%;
+  }
+  .menu-card{
+    width:min(720px, 100%);
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);
+    align-items:center;
+    gap:clamp(24px, 6vw, 56px);
+  }
+  .menu-card .menu-title{
+    font-size:clamp(28px, 5.5vw, 40px);
+    margin-bottom:0;
+  }
+}
+.menu-emblem{
+  display:block;
+  width:clamp(54px, 10vw, 76px);
+  height:auto;
+  aspect-ratio:1;
+  margin:0 auto 14px;
+}
+.menu-title{
+  font-family:"Cinzel", Georgia, "Times New Roman", serif;
+  font-size:clamp(32px, 8vw, 48px);
+  line-height:1.08;
+  font-weight:800;
+  color:#f1e4c9;
+  margin:0 0 30px;
+  overflow-wrap:normal;
+}
+.menu-title-prefix{
+  display:block;
+  font-size:.48em;
+  font-weight:700;
+  letter-spacing:.16em;
+  line-height:1.4;
+  margin-bottom:.16em;
+}
+.menu-title-name{
+  display:block;
+  letter-spacing:.025em;
+  overflow-wrap:anywhere;
+}
+.menu-actions{
+  display:grid;
+  gap:10px;
+}
+.menu-actions .action-btn,
+.menu-settings-panel .action-btn{
+  min-height:46px;
+  font-family:inherit;
+  font-size:15px;
+  text-shadow:none;
+  box-shadow:none;
+  border-radius:4px;
+}
+.menu-actions .action-btn span{
+  display:inline-block;
+  width:1.5em;
+  margin-right:6px;
+}
+.menu-actions .btn-gold{
+  background:#c7a568;
+  color:#201a12;
+  border-color:#d4b477;
+}
+.menu-actions .btn-dark,
+.menu-settings-panel .btn-dark{
+  background:rgba(255,255,255,0.035);
+  border-color:rgba(212,180,119,0.3);
+  color:#f1e4c9;
+}
+.menu-actions .action-btn:active:not(:disabled){
+  transform:translateY(1px);
+}
+.menu-card :focus-visible{
+  outline:2px solid #f3dc9a;
+  outline-offset:3px;
+}
+.menu-hint{
+  margin-top:16px;
+  font-size:13px;
+  color:#c4bba8;
+}
+.menu-settings-panel{
+  margin-top:18px;
+  padding-top:16px;
+  border-top:1px solid rgba(212,180,119,0.24);
+  display:grid;
+  gap:12px;
+}
+.menu-settings-label{
+  text-align:left;
+  font-size:14px;
+  color:#e2d5bb;
+}
+.menu-settings-panel input[type="range"]{
+  width:100%;
+  accent-color:#c7a568;
+}
+@media (prefers-reduced-motion: reduce){
+  .menu-card .action-btn{ transition:none; transform:none; }
+}
+

@@ -1,0 +1,267 @@
+:root{
+  --panelA: rgba(44,28,14,0.90);
+  --panelB: rgba(20,12,6,0.86);
+  --line: rgba(196,152,58,0.62);
+  --frameMid: rgba(94,58,24,0.92);
+  --frameInner: rgba(34,20,9,0.78);
+  --panelGlow: rgba(228,177,74,0.20);
+}
+
+*{ box-sizing: border-box; }
+body{
+  font-family: "Crimson Text", serif;
+  background:
+    radial-gradient(1200px 740px at 50% -10%, rgba(238,191,86,0.16), transparent 62%),
+    radial-gradient(980px 560px at 25% 110%, rgba(88,56,28,0.24), transparent 66%),
+    #0f0b07;
+}
+.royal-font{ font-family: "Cinzel", serif; }
+.hidden{ display:none !important; }
+
+.build-info{
+  position: fixed;
+  left: 10px;
+  bottom: 8px;
+  font-size: 11px;
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.boot-notice{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  background: rgba(0,0,0,0.65); z-index: 9999;
+}
+.boot-notice-card{
+  width:min(720px, 92vw);
+  background: rgba(10,12,16,0.92);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 18px;
+  padding: 18px 18px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+}
+.boot-notice-title{ font-size: 22px; font-weight: 800; }
+.boot-notice-text{ margin-top: 10px; font-size: 14px; opacity: 0.92; line-height: 1.5; }
+.boot-notice-pre{
+  margin-top: 8px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
+  padding: 10px;
+  border-radius: 12px;
+  overflow:auto;
+}
+
+.hud{
+  position:absolute;
+  inset: 0;
+  pointer-events:none;
+}
+
+.hud-left{
+  position:absolute;
+  top: 14px;
+  left: 14px;
+  width: min(420px, calc(100vw - 28px));
+  pointer-events:auto;
+  display:none !important; /* TEMP HIDE */
+}
+
+.hud-right{
+  position:absolute;
+  top: 14px;
+  right: 14px;
+  width: min(360px, calc(100vw - 28px));
+  pointer-events:auto;
+  display:none !important; /* TEMP HIDE */
+}
+
+.hud-settings{
+  position:absolute;
+  top: 214px;
+  right: 14px;
+  width: min(260px, calc(100vw - 28px));
+  padding: 12px;
+  pointer-events:auto;
+  display:none !important; /* TEMP HIDE */
+}
+
+.keybind-list{
+  display: grid;
+  gap: 6px;
+}
+
+.keybind-row{
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.keybind-key{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(0,0,0,0.28);
+  color: rgba(255,255,255,0.90);
+  min-width: 54px;
+  text-align: center;
+}
+
+.frame-dark{
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.00) 22%),
+    linear-gradient(180deg, var(--panelA), var(--panelB));
+  border: 2px solid var(--line);
+  box-shadow:
+    0 10px 24px rgba(0,0,0,0.52),
+    inset 0 1px 0 rgba(255,226,160,0.28),
+    inset 0 -1px 0 rgba(0,0,0,0.34);
+  border-radius: 10px;
+  backdrop-filter: blur(1px);
+}
+
+.frame-dark::before{
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(116,76,32,0.65);
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px rgba(232,188,92,0.18);
+  pointer-events: none;
+}
+
+
+.modal{
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(0,0,0,0.65);
+  z-index: 6000;
+}
+
+.modal-title{ font-size: 20px; font-weight: 800; }
+.modal-body{ margin-top:12px; font-size:14px; line-height:1.5; }
+.modal-actions{ margin-top:14px; display:flex; justify-content:flex-end; gap:10px; }
+
+.modal-wrap{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding: 18px;
+  background:
+    radial-gradient(1200px 700px at 50% 20%, rgba(212,175,55,0.10), transparent 60%),
+    radial-gradient(900px 600px at 60% 70%, rgba(184,115,51,0.10), transparent 62%),
+    rgba(0,0,0,0.66);
+  z-index: 50;
+}
+
+.modal-card{
+  width: min(1100px, 100%);
+  max-height: min(92vh, 980px);
+  overflow:auto;
+  padding: 18px;
+  border-radius: 22px;
+  border: 1px solid rgba(212,175,55,0.24);
+  background: linear-gradient(180deg, rgba(15,16,20,0.86), rgba(8,9,11,0.74));
+  box-shadow: 0 18px 60px rgba(0,0,0,0.6);
+}
+
+.action-btn{
+  font-family: "Cinzel", serif;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border-radius: 9px;
+  padding: 9px 12px;
+  border: 1px solid rgba(179,134,49,0.70);
+  background:
+    linear-gradient(180deg, rgba(130,92,42,0.84), rgba(58,34,16,0.86));
+  color: rgba(247,234,197,0.95);
+  text-shadow: 0 1px 0 rgba(18,9,4,0.80);
+  box-shadow:
+    inset 0 1px 0 rgba(255,220,140,0.26),
+    inset 0 -1px 0 rgba(23,12,6,0.75),
+    0 3px 10px rgba(0,0,0,0.36);
+  transition: transform 0.08s ease, filter 0.16s ease, border 0.16s ease;
+}
+
+.action-btn:hover{
+  transform: translateY(-1px);
+  border-color: rgba(216,168,69,0.90);
+  filter: brightness(1.07) saturate(1.04);
+}
+
+.action-btn:disabled{
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-gold{
+  border-color: rgba(216,170,66,0.88);
+  background:
+    linear-gradient(180deg, rgba(230,188,86,0.92), rgba(118,78,28,0.86));
+  color: rgba(49,27,8,0.96);
+  text-shadow: 0 1px 0 rgba(255,225,152,0.62);
+}
+.btn-gold:hover{
+  border-color: rgba(245,198,90,0.96);
+}
+
+.btn-danger{
+  border-color: rgba(231,76,60,0.55);
+  background: linear-gradient(180deg, rgba(231,76,60,0.18), rgba(0,0,0,0.35));
+}
+.btn-danger:hover{
+  border-color: rgba(231,76,60,0.85);
+}
+
+.btn-dark{
+  border-color: rgba(172,132,54,0.62);
+  background:
+    linear-gradient(180deg, rgba(104,74,34,0.86), rgba(46,28,13,0.88));
+}
+
+#helpBtn::before,
+#settingsBtn::before,
+#btnSaveGame::before,
+#btnLoadGame::before,
+#btnResetGame::before,
+#btnOpenSaveTransfer::before{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  border: 1px solid rgba(214,172,78,0.72);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(84,54,23,0.92), rgba(40,24,11,0.90));
+  color: rgba(240,214,150,0.96);
+  font-size: 11px;
+  line-height: 1;
+}
+#helpBtn::before{ content: "?"; }
+#settingsBtn::before{ content: "S"; }
+#btnSaveGame::before{ content: "K"; }
+#btnLoadGame::before{ content: "Y"; }
+#btnResetGame::before{ content: "R"; }
+#btnOpenSaveTransfer::before{ content: "A"; }
+
+.kbd{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(0,0,0,0.28);
+  color: rgba(255,255,255,0.90);
+}
+

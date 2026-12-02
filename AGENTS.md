@@ -13,11 +13,12 @@
 | Area | Entry / source |
 |---|---|
 | Startup and lifecycle | `index.html`, `js/main.js`, `js/core/`, `js/managers/GameFlowManager.js` |
-| World and map | `js/managers/WorldManager.js`, `WorldSimManager.js` + `world-sim-*` siblings, `js/world/world-generator.js` (terrain, nature, settlements, transport sibling modules), `js/world/map-data.js` |
-| Drawing | `js/managers/RenderManager.js`, `js/rendering/world-render-helpers.js`, `js/rendering/dimetric/`; legacy world fallback remains active |
+| World and map | `js/managers/WorldManager.js` + `world-camera-coordinates.js`, `world-building-manager.js`, `world-quest-effects.js`, `WorldSimManager.js` + `world-sim-*` siblings, `js/world/world-generator.js` (terrain, nature, settlements, transport sibling modules), `js/world/map-data.js` |
+| Drawing | `js/managers/RenderManager.js`, `js/rendering/world-render-helpers.js`, `js/rendering/dimetric/` (terrain cache, palette, painter, base pass); legacy world fallback remains active |
+| Encounters | `js/managers/EncounterManager.js`, `encounter-options.js`, `encounter-battle-handoff.js` |
 | Battle | `js/managers/BattleManager.js`, `battle-combat.js`, `battle-outcome.js`, `js/battle/` |
 | City and economy | `js/managers/CityManager.js`, `js/managers/EconomyManager.js` + `economy-*` siblings, `js/ui/city-services.js`, `js/ui/city-service-panels.js`, `js/systems/`, `js/data/` |
-| UI and input | `js/ui/`, `css/styles.css`, `js/managers/InputManager.js`, `map-build-input.js`, `keyboard-input.js` |
+| UI and input | `js/ui/`, `js/managers/UIManager.js` + `ui-dom.js`, `ui-components.js`, `css/styles.css` (ordered CSS imports), `js/managers/InputManager.js`, `map-build-input.js`, `keyboard-input.js` |
 | Save and settings | `js/managers/SaveManager.js`, `js/managers/save-payload.js`, `js/systems/save-system.js`, `js/core/state.js` |
 | Local development | `package.json` (npm ci, npm run dev), Vite; existing tests under `tests/` and `js/battle/` |
 | Standalone 3D experiment | `FOC-Visual-Sandbox/` — separate from main entry |
