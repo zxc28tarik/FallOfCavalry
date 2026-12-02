@@ -278,7 +278,6 @@ export function updateBattleSimulation(dt) {
         const hitDist = Math.hypot(unit.x - projectile.x, unit.y - projectile.y);
         if (hitDist <= (unit.radius || 9)) {
           this.applyUnitDamage(projectile, unit, projectile.damage, { isMelee: false });
-          this.applyUnitDamage(projectile, unit, projectile.damage);
           applySuppressionOnHit({ target: unit, battleTimeSec: Number(battle.timeSec || 0), cfg: rangedCfg });
           hit = true;
           this.projectilePool?.release(projectile);
