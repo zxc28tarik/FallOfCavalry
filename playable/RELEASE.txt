@@ -1,0 +1,9 @@
+FallOfCavalry — generated campaign release
+version=47539105822a54a1
+sourceSha256=47539105822a54a1bedf71417146367c8e350cccfafb1c6800a7e5deb4bfde23
+builtAt=2026-12-02T12:26:43.199Z
+
+Direct play: open FallOfCavalry_PLAYABLE.html in a browser.
+HTTP alternative: serve this directory with python -m http.server 8080.
+Do not open the multi-file index.html directly.
+The separate WebGL RTS checkpoint is not this build.

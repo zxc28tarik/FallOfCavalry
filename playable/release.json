@@ -1,0 +1,77 @@
+{
+  "version": "47539105822a54a1",
+  "sourceSha256": "47539105822a54a1bedf71417146367c8e350cccfafb1c6800a7e5deb4bfde23",
+  "inputCount": 317,
+  "builtAt": "2026-12-02T12:26:43.199Z",
+  "entry": "index.html",
+  "format": "vite-static-http+standalone-html",
+  "standalone": "FallOfCavalry_PLAYABLE.html",
+  "standaloneSha256": "4b01a2cc40267859e700eb628b55ceefef0de922a95518773a04630e3e30a575",
+  "externalResources": {
+    "https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap": {
+      "sha256": "416bcf51a62a04f9cfacfad79433ddeac5e6f74b04961b2aab75de8fb0458798",
+      "bytes": 6348,
+      "mime": "text/css"
+    },
+    "https://fonts.gstatic.com/s/cinzel/v26/8vIJ7ww63mVu7gt7-GT7LEc.woff2": {
+      "sha256": "8fc2606f8ae6c569f444e138dba052d9a6e3f0657f9031796503bbb94eced600",
+      "bytes": 14540,
+      "mime": "font/woff2"
+    },
+    "https://fonts.gstatic.com/s/cinzel/v26/8vIJ7ww63mVu7gt79mT7.woff2": {
+      "sha256": "09941fb1c169c38fd414536b37690057fc01b3117a5c63dd6571186540c8f370",
+      "bytes": 25904,
+      "mime": "font/woff2"
+    },
+    "https://fonts.gstatic.com/s/crimsontext/v19/wlpogwHKFkZgtmSR3NB0oRJfajheK_Zt3Q.woff2": {
+      "sha256": "b9afb3c768a05d3565a8d33ad9571250e0ff1b5fbe38197d01a2e9a9ff372acf",
+      "bytes": 9224,
+      "mime": "font/woff2"
+    },
+    "https://fonts.gstatic.com/s/crimsontext/v19/wlpogwHKFkZgtmSR3NB0oRJfajhfK_Zt3Q.woff2": {
+      "sha256": "3b96a1dbe5bfe3ed5d979d564d5805f21e0df532149b04805e75972fd1f85502",
+      "bytes": 20800,
+      "mime": "font/woff2"
+    },
+    "https://fonts.gstatic.com/s/crimsontext/v19/wlpogwHKFkZgtmSR3NB0oRJfajhRK_Y.woff2": {
+      "sha256": "ded83489adaeec098ee0d639252e72be7de219f759b939ba4b2e606e5e68b272",
+      "bytes": 26052,
+      "mime": "font/woff2"
+    },
+    "https://fonts.gstatic.com/s/crimsontext/v19/wlp2gwHKFkZgtmSR3NB0oRJfYAhTM_I.woff2": {
+      "sha256": "a15974b0cdb5de5767067d3679d2f07404e7f316d83cc95f99518263e0ec4cb4",
+      "bytes": 8784,
+      "mime": "font/woff2"
+    },
+    "https://fonts.gstatic.com/s/crimsontext/v19/wlp2gwHKFkZgtmSR3NB0oRJfYQhTM_I.woff2": {
+      "sha256": "9a0af7542e58cbc60a7556c502238e1bb7577937d63aa09e2a50c963aef2231a",
+      "bytes": 20212,
+      "mime": "font/woff2"
+    },
+    "https://fonts.gstatic.com/s/crimsontext/v19/wlp2gwHKFkZgtmSR3NB0oRJfbwhT.woff2": {
+      "sha256": "538c7067580f457dd3dd98ebaabeb19405c12bdd01674d3db8fd9948ee73c862",
+      "bytes": 25184,
+      "mime": "font/woff2"
+    },
+    "https://fonts.gstatic.com/s/crimsontext/v19/wlppgwHKFkZgtmSR3NB0oRJXsCxGA9NQ5LE.woff2": {
+      "sha256": "7b5fcbc3b2d586ade714f135d75d999fb16bafabee1b6c416065c226f9aeeb13",
+      "bytes": 8628,
+      "mime": "font/woff2"
+    },
+    "https://fonts.gstatic.com/s/crimsontext/v19/wlppgwHKFkZgtmSR3NB0oRJXsCxGAtNQ5LE.woff2": {
+      "sha256": "966f88e13093064bb45470bfb9088a207a396147fcc2f7bcf4defb007ac15627",
+      "bytes": 21260,
+      "mime": "font/woff2"
+    },
+    "https://fonts.gstatic.com/s/crimsontext/v19/wlppgwHKFkZgtmSR3NB0oRJXsCxGDNNQ.woff2": {
+      "sha256": "e2ca4f57a77f4db70d61c4d16e748545ce2000e0252be1f67fa1c964040f9b9b",
+      "bytes": 26012,
+      "mime": "font/woff2"
+    },
+    "https://cdn.tailwindcss.com": {
+      "sha256": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15",
+      "bytes": 407279,
+      "mime": "text/javascript"
+    }
+  }
+}
