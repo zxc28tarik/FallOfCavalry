@@ -76,7 +76,9 @@ export function placeSettlements(heightMap, terrain) {
       if (type === CITY) return Math.max(1, base);
       if (type === FORT) return Math.max(1, base * 1.04);
       return Math.max(1, base * 1.08);
-    };    const { CORE_ANCHOR_CITY, CORE_ANCHOR_INDEPENDENT_FORT, addCoreAnchor, scaledAnchorConstraint, passesCoreAnchorConstraint, forEachRingPoint, buildSymmetricCandidates, buildRadialCandidates, buildCityLatticeCandidates, estimateMinPointDistance } = createSettlementCandidates.call(this, { zoneByOwner, randomInset });
+    };
+
+    const { CORE_ANCHOR_CITY, CORE_ANCHOR_INDEPENDENT_FORT, addCoreAnchor, scaledAnchorConstraint, passesCoreAnchorConstraint, forEachRingPoint, buildSymmetricCandidates, buildRadialCandidates, buildCityLatticeCandidates, estimateMinPointDistance } = createSettlementCandidates.call(this, { zoneByOwner, randomInset });
 
     const distanceProfile = (owner, type) => {
       const base = type === CITY

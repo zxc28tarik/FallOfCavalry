@@ -14,7 +14,7 @@ import { getDimetricWaterShimmerStrength, getDimetricWaterShimmerStride } from '
 import { drawDimetricUnitSprite, estimateDimetricUnitBodyBounds, getDimetricUnitAnimState, getDimetricUnitDetailLevel, getDimetricUnitFrameIndex, resolveDimetricUnitDirection } from '../rendering/dimetric/unit-sprite.js';
 import { resolveDimetricNatureVariant, sampleDimetricGroundDecal } from '../rendering/dimetric/nature-layer.js';
 import { getDimetricAmbientParticleBudget, getDimetricWeatherParticleBudget, sampleDimetricSmokePuff, sampleDimetricWeatherParticle } from '../rendering/dimetric/ambient-particles.js';
-import { renderDimetricAmbientParticles, renderDimetricWaterShimmer } from '../rendering/dimetric/effects-renderer.js';
+import { renderDimetricAmbientParticles as drawAmbientParticles, renderDimetricWaterShimmer as drawWaterShimmer } from '../rendering/dimetric/effects-renderer.js';
 import { getMainGroundSpriteVariants } from '../rendering/main-ground-texture.js';
 import { renderDimetricWorldOverlays as drawDimetricWorldOverlays } from '../rendering/dimetric/world-overlays.js';
 import { _dk, _lt, _ellipse, _snap, _terrainNoise, _drawScreenDiamond, _worldToTileCoord, _rectsOverlap, _nowMs, _getDimetricLodLevel, _applyDimetricLodBias } from '../rendering/world-render-primitives.js';
@@ -36,7 +36,7 @@ export function renderDimetricWorldOverlays(ctx, camera) {
     });
   }
 
-  renderDimetricWaterShimmer(ctx, camera, config, {
+export function renderDimetricWaterShimmer(ctx, camera, config, {
     minX,
     minY,
     maxX,
@@ -48,7 +48,7 @@ export function renderDimetricWorldOverlays(ctx, camera) {
     qualityProfile,
     timeMs,
   } = {}) {
-    return renderDimetricWaterShimmer(ctx, camera, config, {
+    return drawWaterShimmer(ctx, camera, config, {
       biome: CONST.BIOME,
       dimetric: CONST.DIMETRIC,
       fog,
@@ -67,7 +67,7 @@ export function renderDimetricWorldOverlays(ctx, camera) {
     });
   }
 
-  renderDimetricAmbientParticles(ctx, camera, {
+export function renderDimetricAmbientParticles(ctx, camera, {
     settlementQueue,
     buildingQueue,
     screenTileW,
@@ -85,7 +85,7 @@ export function renderDimetricWorldOverlays(ctx, camera) {
     mapWidth,
   } = {}) {
     if (CONST.DIMETRIC?.ENABLE_WEATHER_EFFECTS !== true) return 0;
-    return renderDimetricAmbientParticles(ctx, camera, {
+    return drawAmbientParticles(ctx, camera, {
       buildingQueue,
       dimetric: CONST.DIMETRIC,
       ellipse: _ellipse,
@@ -111,7 +111,7 @@ export function renderDimetricWorldOverlays(ctx, camera) {
     });
   }
 
-  renderDimetricWorldTerrain(ctx, camera, {
+export function renderDimetricWorldTerrain(ctx, camera, {
     map,
     width,
     height,

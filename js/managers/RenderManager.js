@@ -14,7 +14,7 @@ import { DimetricBiomeBaseLayer } from '../rendering/dimetric/biome-base-layer.j
 import { DimetricPerformanceManager } from '../rendering/dimetric/performance-manager.js';
 import { loadDimetricTreeBillboards } from '../rendering/dimetric/tree-billboard-assets.js';
 import { getCachedWorldFeatureSets, renderMap, renderDimetricWireframeOverlay, renderWorldOverlays } from './render-map-flow.js';
-import { renderDimetricWorldOverlays, renderWorldTerrain } from './render-terrain-flow.js';
+import { renderDimetricWorldOverlays, renderDimetricWaterShimmer, renderDimetricAmbientParticles, renderDimetricWorldTerrain, renderWorldTerrain } from './render-terrain-flow.js';
 import { loadSpriteAssets, reloadSpriteAssets } from './render-assets.js';
 import { renderStart, renderEncounter, renderCity, renderDebugInfo } from './render-screen-ui.js';
 
@@ -147,6 +147,18 @@ export class RenderManager {
 
   renderDimetricWorldOverlays(ctx, camera) {
     return renderDimetricWorldOverlays.call(this, ctx, camera);
+  }
+
+  renderDimetricWaterShimmer(ctx, camera, config, options = {}) {
+    return renderDimetricWaterShimmer.call(this, ctx, camera, config, options);
+  }
+
+  renderDimetricAmbientParticles(ctx, camera, options = {}) {
+    return renderDimetricAmbientParticles.call(this, ctx, camera, options);
+  }
+
+  renderDimetricWorldTerrain(ctx, camera, options = {}) {
+    return renderDimetricWorldTerrain.call(this, ctx, camera, options);
   }
 
   renderWorldTerrain(ctx, camera) {
