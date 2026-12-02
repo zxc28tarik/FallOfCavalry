@@ -12,9 +12,9 @@
 
 | Area | Entry / source |
 |---|---|
-| Startup and lifecycle | `index.html`, `js/main.js`, `js/core/`, `js/managers/GameFlowManager.js` + `game-*-flow.js` siblings |
-| World and map | `js/managers/WorldManager.js` + `world-camera-coordinates.js`, `world-building-manager.js`, `world-quest-effects.js`, `WorldSimManager.js` + `world-sim-*` siblings, `js/world/world-generator.js` (terrain, nature, settlements, transport sibling modules), `js/world/map-data.js`, `world-map-asset-loader.js` + visual/IO siblings |
-| Drawing | `js/managers/RenderManager.js`, `js/rendering/world-render-helpers.js`, `js/rendering/dimetric/` (terrain cache, palette, painter, base pass); legacy world fallback remains active |
+| Startup and lifecycle | `index.html`, `js/main.js`, `js/core/game-composition.js`, `js/core/`, `js/managers/GameFlowManager.js` + `game-*-flow.js` siblings |
+| World and map | `js/managers/WorldGenManager.js` (generation flow, map queries), `js/managers/WorldManager.js` + `world-camera-coordinates.js`, `world-building-manager.js`, `world-quest-effects.js`, `WorldSimManager.js` + `world-sim-*` siblings, `js/world/world-generator.js` (terrain, nature, settlements, territory, identity, transport sibling modules), `js/world/map-data.js`, `world-map-asset-loader.js` + visual/IO siblings |
+| Drawing | `js/managers/RenderManager.js` + `render-*-flow.js`, `render-assets.js`, `render-screen-ui.js`; `js/rendering/world-render-helpers.js` (primitives and glyphs), `js/rendering/dimetric/` (terrain cache, palette, painter, base pass); legacy world fallback remains active |
 | Encounters | `js/managers/EncounterManager.js`, `encounter-options.js`, `encounter-battle-handoff.js` |
 | Battle | `js/managers/BattleManager.js`, `battle-combat.js`, `battle-outcome.js`, `js/battle/` |
 | City and economy | `js/managers/CityManager.js`, `js/managers/EconomyManager.js` + `economy-*` siblings, `js/ui/city-services.js`, `js/ui/city-service-panels.js`, `js/systems/city-state.js` + rules/parcels, `js/data/city-building-catalog.js` + grouped building definitions, `js/systems/`, `js/data/` |

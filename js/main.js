@@ -3,31 +3,19 @@
  * Oyunu başlatan ve tüm sistemleri bağlayan ana dosya
  */
 
-import GameState from './core/state.js';
 import InputManager from './core/input.js';
-import GameLoop from './core/game-loop.js';
-import HUDManager from './ui/hud.js';
-import AudioSystem from './systems/audio-system.js';
 import { isDevMode } from './systems/dev-gate.js';
-import { initWeatherLayer } from './rendering/weather-layer.js';
 import * as utils from './utils.js';
 import { BattleManager } from './managers/BattleManager.js';
 import { WorldManager } from './managers/WorldManager.js';
 import { SaveManager } from './managers/SaveManager.js';
-import { EconomyManager } from './managers/EconomyManager.js';
-import { GameInputManager } from './managers/InputManager.js';
-import { RenderManager } from './managers/RenderManager.js';
 import { CityManager } from './managers/CityManager.js';
 import { PoiManager } from './managers/PoiManager.js';
 import { TuningManager } from './managers/TuningManager.js';
 import { UIManager } from './managers/UIManager.js';
-import { DevManager } from './managers/DevManager.js';
-import { DiplomacyManager } from './managers/DiplomacyManager.js';
 import { EncounterManager } from './managers/EncounterManager.js';
 import { GameFlowManager } from './managers/GameFlowManager.js';
-import { QuestManager } from './managers/QuestManager.js';
-import { QuestGenerator } from './systems/QuestGenerator.js';
-import QuestCompletionOverlay from './ui/QuestCompletionOverlay.js';
+import { initializeGameSystems } from './core/game-composition.js';
 
 window.__FOC_BOOT_OK__ = true;
 
@@ -112,82 +100,7 @@ class FallOfCavalry {
       return false;
     }
 
-    this.state = this.state || new GameState();
-    this.modeManager = this.state.modeManager;
-    this.battleManager = this.battleManager || new BattleManager(this.state);
-    this.battleManager.init(this);
-    this.worldManager = this.worldManager || new WorldManager(this.state);
-    this.worldManager.init(this);
-    this.economyManager = this.economyManager || new EconomyManager(this.state);
-    this.economyManager.init(this);
-    this.poiManager = this.poiManager || new PoiManager(this.state);
-    this.poiManager.init(this);
-    this.tuningManager = this.tuningManager || new TuningManager(this.state);
-    this.tuningManager.init(this);
-    this.uiManager = this.uiManager || new UIManager(this.state);
-    this.uiManager.init(this);
-    this.uiManager.ensureTutorialState();
-    this.tuningManager.ensureTuningState();
-    this.diplomacyManager = this.diplomacyManager || new DiplomacyManager(this.state);
-    this.diplomacyManager.init(this);
-    this.diplomacyManager.ensureFactionState();
-    this.state.devMode = isDevMode();
-    this.uiManager.applyDevOnlyDomLock();
-    this.input = this.input || new InputManager(this.canvas);
-    this.input.isUiInputBlocked = () => this.uiManager?.isInformationOverlayOpen?.() === true;
-    this.gameLoop = this.gameLoop || new GameLoop(this.state, this.input, null);
-    this.hudManager = this.hudManager || new HUDManager(this.state);
-    this.saveManager = this.saveManager || new SaveManager(this.state);
-    this.saveManager.init(this);
-    this.inputManager = this.inputManager || new GameInputManager(this.state);
-    this.inputManager.init(this);
-    this.renderManager = this.renderManager || new RenderManager(this.state);
-    this.renderManager.init(this);
-    this.cityManager = this.cityManager || new CityManager(this.state);
-    this.cityManager.init(this);
-    this.questGenerator = this.questGenerator || new QuestGenerator(this.worldManager, this.cityManager, this.economyManager, this.diplomacyManager);
-    this.questManager = this.questManager || new QuestManager(this.modeManager, this.worldManager, this.questGenerator);
-    this.questCompletionOverlay = this.questCompletionOverlay || new QuestCompletionOverlay({ modeManager: this.modeManager, questManager: this.questManager });
-    this.state.on?.('overlay:pushed', ({ panel, context }) => {
-      if (panel === 'questCompletion') this.questCompletionOverlay.show(context);
-    });
-    this.state.on?.('overlay:popped', ({ panel }) => {
-      if (panel?.name === 'questCompletion') this.questCompletionOverlay.hide();
-    });
-    this.encounterManager = this.encounterManager || new EncounterManager(this.state);
-    this.encounterManager.init(this);
-    this.devManager = this.devManager || new DevManager(this.state);
-    this.devManager.init(this);
-    this.gameFlowManager = this.gameFlowManager || new GameFlowManager(this.state);
-    this.gameFlowManager.init(this);
-    this.audioSystem = this.audioSystem || new AudioSystem(this.devicePreferences || {});
-
-    this.uiManager.setupCanvas();
-    initWeatherLayer(this.uiManager.getWeatherConfig());
-    this.uiManager.setupEventListeners();
-    this.worldManager.initPlayerParty();
-    this.uiManager.refreshWeatherState(this.state?.day ?? 1);
-    this.inputManager.setupPartyInputHandlers();
-    this.uiManager.setupDOMReferences();
-    this.uiManager.ensureHudEventsButton();
-    this.hudManager?.setupElements?.();
-    this.hudManager?.setupListeners?.();
-    this.uiManager.updateBuildInfoBadge();
-    this.uiManager.applyDevOnlyDomLock();
-    this.uiManager.setupSettingsUI();
-    this.uiManager.setupWorldMapOverlay();
-    this.uiManager.setupHelpOverlay();
-    this.uiManager.setupMenuActions();
-    this.gameFlowManager.setupStartFlow();
-    this.cityManager.setupCityServicesUI();
-    this.uiManager.setupCampUI();
-    this.battleManager.setupBattleCommandsUI();
-    this.battleManager.setupBattleDeployUI();
-    this.uiManager.setupAccountingUI();
-    this.uiManager.setupPoiUI();
-    this.uiManager.onModeChanged(this.state.mode, this.state.mode);
-    this.gameFlowManager.enterMenu();
-    this.renderManager.loadSpriteAssets();
+    initializeGameSystems.call(this);
 
     if (typeof window !== 'undefined') {
       window.game = this;
