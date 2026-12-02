@@ -3,3 +3,4 @@ node_modules/
 .vite/
 docs/
 *.md
+playable/

@@ -7,7 +7,7 @@ export default defineConfig({
       'js/battle/**/*.test.js',
       'js/managers/**/*.test.js',
     ],
-    exclude: ['node_modules/**', 'dist/**', 'tools/**'],
+    exclude: ['node_modules/**', 'dist/**', 'playable/**', 'tools/**'],
     environment: 'node',
     globals: false,
   },

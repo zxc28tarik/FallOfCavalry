@@ -1,41 +1,37 @@
 # FallOfCavalry Web — Agent rules
 
-- Scope: this web repository only. Do not edit the separate Unity repository.
-- Use the current working branch/HEAD. Preserve user changes, gameplay, save compatibility, assets and approved design decisions. No force-push or unrelated branch cleanup.
-- Current task instructions take precedence. Do not run tests, builds, benchmarks, simulations or Actions when the user prohibits them; do not claim runtime success without evidence. Preserve existing test infrastructure.
-- Keep changes cohesive and minimal in architecture; no speculative abstractions, dependencies, reports or duplicated instructions. Commit real changes and report limitations. New or revised substantive plans/decisions belong in existing `docs/plans/` with the index updated; do not create a plan for every refactor.
-- ES modules, English identifiers, shared constants in `js/constants/`, GameState observer and manager boundaries. Preserve public interfaces and serialization. Prefer existing modules; inspect only relevant code and callers first.
-- Original 2D art decisions remain in force for the main web line: do not restore user-deleted legacy world art/data or retired renderers; procedural generation is temporary. Soldier visual work is last and requires user approval. Preserve the separate 3D sandbox/branches; do not silently promote them to the main runtime.
-- No new official geography, map representation, save migration, Canvas/Phaser default choice, military/port gameplay activation or final art style without explicit approval. The approved full-world data scope has no initial limited-region pilot. Preserve art acceptance gates for future mass art work.
+- Work on the current branch; preserve user changes, public interfaces, saves, gameplay, assets and approved decisions. No force-push, unrelated cleanup or new dependencies without need.
+- Main campaign source: `index.html`, `js/`, `css/`, `assets/`. The separate WebGL RTS checkpoint in `FOC-Visual-Sandbox/` and Unity are not campaign build outputs. Keep them separate until an approved integration; do not silently overwrite or promote either.
+- Use ES modules, domain constants in `js/constants/`, GameState observer and existing manager boundaries. Prefer direct internal imports, preserve compatibility exports. Avoid speculative abstractions and needless splitting.
+- Preserve the original 2D art decisions: removed legacy world data/art stays removed; procedural generation is temporary. Soldier art is last and requires approval. No new official geography, map representation, save migration, Canvas/Phaser default change, military/port gameplay activation or final art without approval. Full-world data scope has no limited-region pilot.
+- Follow the current task's restrictions. Preserve existing tests; run tests, lint, benchmarks, simulations or Actions only when permitted. Never claim unverified runtime success.
 
-## Source map (open only the relevant area)
+## Playable release and local workflow
 
-| Area | Entry / source |
+- `npm ci` installs locked dependencies; `npm run dev` starts development. `npm run build` produces ordinary untracked `dist/`.
+- `npm run build:export` (also `tools/export-build.ps1`) generates the campaign `playable/` via Vite, including runtime assets and `release.json` source fingerprint. Serve `playable/index.html` over HTTP (e.g. `npm run preview:playable` or a static server). The main campaign is not a standalone file:// HTML.
+- After each runtime source change, regenerate and commit the matching `playable/` output with the source in the same commit. Never hand-edit, read wholesale, or independently develop generated bundles. If export cannot run, state the blocker; do not label a stale release current. Do not replace the separately maintained RTS HTML with a campaign export.
+- Use `[skip ci]` when Actions are prohibited. Do not create duplicate release or test reports, nor machine-specific configuration.
+
+## Source map — open only the relevant area
+
+| Area | Entry / implementation |
 |---|---|
-| Startup and lifecycle | `index.html`, `js/main.js`, `js/core/game-composition.js`, `js/core/`, `js/managers/GameFlowManager.js` + `game-*-flow.js` siblings |
-| World and map | `js/managers/WorldGenManager.js` (generation flow, map queries), `js/managers/WorldManager.js` + `world-camera-coordinates.js`, `world-building-manager.js`, `world-quest-effects.js`, `WorldSimManager.js` + `world-sim-*` siblings, `js/world/world-generator.js` (terrain, nature, settlements, territory, candidates, identity, transport sibling modules), `js/world/map-data.js` (typed storage), `legacy-map-view.js`, `world-map-asset-loader.js` + visual/IO siblings |
-| Drawing | `js/managers/RenderManager.js` + `render-*-flow.js`, `render-assets.js`, `render-screen-ui.js`; `js/rendering/world-render-helpers.js` (primitives and glyphs), `js/rendering/dimetric/` (terrain cache, palette, painter, base pass, feature queue); legacy world fallback remains active |
-| Encounters | `js/managers/EncounterManager.js`, `encounter-options.js`, `encounter-battle-handoff.js` |
-| Battle | `js/managers/BattleManager.js`, roster/deployment modules, `battle-combat.js` → damage/morale, command control, simulation loop; `battle-outcome.js`, `js/battle/BattleScene.js` + scene assets/sectors, `js/battle/core/BattleSimulation.js` + group motion/combat tick |
-| City and economy | `js/managers/CityManager.js`, `js/managers/EconomyManager.js` + `economy-*` siblings, `js/ui/city-services.js` + actions/scene presentation, `js/ui/city-service-panels.js` → building/economic panels, `js/systems/contracts.js` + generation, `js/systems/city-state.js` + rules/parcels, `js/data/city-building-catalog.js` + grouped building definitions, `js/systems/`, `js/data/` |
-| UI and input | `js/ui/` (`hud.js` + `hud-live-panels.js`), `js/managers/UIManager.js` + `ui-dom.js`, `ui-components.js`, `css/styles.css` (ordered CSS imports), `js/managers/InputManager.js`, `map-build-input.js`, `keyboard-input.js` + mode shortcuts |
-| Save and settings | `js/managers/SaveManager.js`, `js/systems/save-normalization.js`, `js/managers/save-payload.js` → write/restore, `js/systems/save-system.js`, `js/core/state.js` + observer/serialization, `js/managers/TuningManager.js` + defaults |
-| Local development | `package.json` (npm ci, npm run dev), Vite; existing tests under `tests/` and `js/battle/` |
-| Standalone 3D experiment | `FOC-Visual-Sandbox/` — separate from main entry |
+| Startup/state | `index.html`, `js/main.js`, `js/core/game-composition.js`, `state.js` + observer/serialization, `js/managers/GameFlowManager.js` + `game-*-flow.js` |
+| World | `js/managers/WorldGenManager.js`, `WorldManager.js`, `WorldSimManager.js` + `world-*` siblings; `js/world/world-generator.js` + terrain/nature/settlements/transport, territory/candidates/identity; `map-data.js`, `legacy-map-view.js`, asset loader + visual/IO |
+| Drawing | `js/managers/RenderManager.js` + render flows/assets/screens; `js/rendering/dimetric/` terrain cache/palette/painter/base pass/feature queue; world primitives/glyphs, legacy fallback |
+| Encounter/battle | `js/managers/EncounterManager.js` + options/handoff; `BattleManager.js`, roster/deployment/combat/damage/morale/command/outcome; `js/battle/` Phaser scene, core simulation; lazy `load-battle-boot.js` |
+| Economy/city | `js/managers/EconomyManager.js` + `economy-*`, `CityManager.js`; `js/ui/city-services.js` + panels/actions/scene; `js/systems/city-state.js` + rules/parcels, contracts + generation; `js/data/city-building-catalog.js` + grouped defs |
+| UI/input | `js/managers/UIManager.js` + UI DOM/components, `InputManager.js` + keyboard/map build; `js/ui/hud.js` + live panels; `css/styles.css` ordered imports |
+| Persistence/settings | `js/managers/SaveManager.js` + payload write/restore, `js/systems/save-system.js` + normalization, `TuningManager.js` + defaults |
+| Shared | `js/shared/` math/random, DOM/canvas, collections/grid; `js/utils.js` facade; `js/systems/world-ai.js` → party geometry/spawn/motion; POI outcomes |
 
-## Local workflow and context budget
+## Context and knowledge
 
-- Shared helpers: `js/shared/{math-random,dom-canvas,collections-grid}.js`; `js/utils.js` remains a compatibility facade. World AI: `js/systems/world-ai.js` → geometry/spawn/motion; POI: `poi-system.js` → `poi-outcomes.js`.
-- From the checkout root, install locked dependencies with `npm ci` and launch with `npm run dev` when requested. Use existing package scripts; do not install project-specific agents or new tooling without a need. Local user preferences and tool caches stay outside versioned source.
-- Browser battle entry: `js/battle/load-battle-boot.js` lazily loads `BattleBoot.js`; do not eagerly import Phaser in the campaign entry. Keep the Canvas and Phaser implementations distinct.
-- Search exact symbols/paths with `rg` first; open only relevant functions and immediate callers. Facade files point to implementations; keep compatibility exports, but prefer direct leaf imports inside new code. Avoid full-repository dumps, binary assets, generated output and the standalone sandbox unless in scope.
-- Do not load all historical plans, reports or CORE decisions for routine implementation. Use the index to locate the specific approved decision; preserve its content.
-- Keep changes in source, not generated summaries. Reuse existing tests and docs, with execution only when permitted.
+Search exact symbols with `rg`, inspect relevant implementations and immediate callers; avoid repository dumps, generated output, binary assets, old archives and unrelated branches. Preserve historical knowledge and decisions; use indexes rather than loading all documents. New substantive decisions belong in existing plans, not new refactor reports.
 
-## Project knowledge (on demand, not mandatory full reads)
-
-- `docs/plans/README.md`: index of current and historical decisions.
-- `docs/plans/ai-thinking-136/second-pass/README.md`: current CORE work and tracker; preserve existing IDs and acceptance status.
-- `docs/plans/web-rebuild-v2/README.md`: unified web roadmap and approved visual/data decisions.
-- `docs/city-overhaul/`: city design, catalog, art and gameplay details.
-- `docs/archive/agent-guides-before-codex-optimization.md`: historical agent guidance; `progress.md`: historical implementation log (not required context).
+- `docs/plans/README.md` — decision index.
+- `docs/plans/ai-thinking-136/second-pass/README.md` — CORE tracker; preserve IDs and acceptance state.
+- `docs/plans/web-rebuild-v2/README.md` — unified roadmap.
+- `docs/city-overhaul/` — city decisions and art.
+- `docs/archive/agent-guides-before-codex-optimization.md`, `progress.md` — historical records, on demand.

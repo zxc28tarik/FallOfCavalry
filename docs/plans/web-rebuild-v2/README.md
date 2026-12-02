@@ -25,3 +25,7 @@
 - [06_BROWSER_WORLD_SMOKE_IMPLEMENTATION.md](06_BROWSER_WORLD_SMOKE_IMPLEMENTATION.md): Chromium ile Start→World, screenshot ve console/network raporu. Görevler henüz UYGULAMADA.
 
 - [07_SAVE_ROUNDTRIP_IMPLEMENTATION.md](07_SAVE_ROUNDTRIP_IMPLEMENTATION.md): gerçek Chrome ile yeni dünyanın save/load smoke testi; eski kayıt migrasyonu kapsam dışı.
+
+## Güncel web sürümü üretimi
+- Ana kampanya kaynağı `index.html`, `js/`, `css/`, `assets/`; `npm run build:export` Vite ile `playable/` altında sürüm çıktısı üretir. Kaynak ve üretilen çıktı birlikte commit edilir. `release.json` kaynak parmak izini taşır. `npm run preview:playable` ile HTTP üzerinden oynanır. Çıktı elle düzenlenmez.
+- `FOC-Visual-Sandbox/` ayrı WebGL RTS hattıdır; kampanya çıktısı onun yerine geçmez. Eski plan ve kabul kararları korunur.
