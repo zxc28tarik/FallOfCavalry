@@ -1,5 +1,4 @@
 import { BattleSimulation } from './core/BattleSimulation.js';
-import { SectorManager } from './sector/SectorManager.js';
 import * as FormationController from './unit/FormationController.js';
 import { TacticalOrderController } from './input/TacticalOrderController.js';
 import { extractBattleResult } from './BattleAdapter.js';

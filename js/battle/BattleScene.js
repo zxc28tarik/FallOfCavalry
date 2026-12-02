@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { BattleManager } from './core/BattleManager.js';
-import { BattleSimulation } from './core/BattleSimulation.js';
 import { SectorManager } from './sector/SectorManager.js';
 import { SectorRenderer } from './sector/SectorRenderer.js';
 import { DeployScreen } from './ui/DeployScreen.js';
@@ -8,7 +7,6 @@ import { VISUAL_PROFILES } from './config/visualProfiles.js';
 import { VisualSoldierPool } from './visual/VisualSoldierPool.js';
 import { createTestBattleData } from './data/testBattleData.js';
 import { BattleInputController } from './input/BattleInputController.js';
-import { TacticalOrderController } from './input/TacticalOrderController.js';
 import { createBattleData } from './BattleAdapter.js';
 import { preload, _generateFallbackTexture, _registerProfileAnimations } from './battle-scene-assets.js';
 import { _onDeployConfirmed, _onBattleComplete, _switchSectorRelative, _spawnUnitGroup } from './battle-scene-sectors.js';
@@ -42,7 +40,7 @@ export class BattleScene extends Phaser.Scene {
     this.sectorRenderer    = null;
     /** @type {DeployScreen|null} */
     this.deployScreen      = null;
-    /** @type {TacticalOrderController|null} */
+    /** @type {import('./input/TacticalOrderController.js').TacticalOrderController|null} */
     this.tacticalController = null;
     /** true olduğunda battle loop aktif, deploy ekranı kapalı */
     this._battleStarted    = false;

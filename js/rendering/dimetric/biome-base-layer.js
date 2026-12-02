@@ -1,6 +1,8 @@
 import * as CONST from '../../constants.js';
 import { finite, clampInt, defaultCanvasFactory, hasCtxMethod, safeCtxSave, safeCtxRestore, rgbCss, normalizeGroundStylePreset, biomeBaseLayerRgb, resolveBiomeBasePixelsPerTile } from './terrain-palette.js';
 
+import { buildTerrainCell, drawTerrainCellBase } from './terrain-cell-painter.js';
+
 export class DimetricBiomeBaseLayer {
   constructor({
     canvasFactory = defaultCanvasFactory,

@@ -3,6 +3,8 @@ import { DEBUG } from '../constants/ui.js';
 
 import { getBattleBoot } from '../battle/load-battle-boot.js';
 
+export const DEFAULT_ENEMY_SQUAD_SIZE = 20;
+
 export function enterRoster(enemyId, battleContext = {}) {
     const g = this.game;
     if (!this.state || this.state.mode !== 'encounter') return false;
@@ -61,7 +63,7 @@ export function _buildPhaserArmyData() {
         const isRanged = Boolean(u.isRanged);
         // count yoksa DEFAULT_ENEMY_SQUAD_SIZE ile normalize et.
         // getEnemyUnits() Canvas-sistemi için ürettiğinden count alanı içermez.
-        const count = Math.max(1, u.count ?? EncounterManager.DEFAULT_ENEMY_SQUAD_SIZE);
+        const count = Math.max(1, u.count ?? DEFAULT_ENEMY_SQUAD_SIZE);
         return {
           unitClass:       u.id || u.class || 'infantry',
           count,

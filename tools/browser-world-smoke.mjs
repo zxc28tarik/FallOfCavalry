@@ -26,8 +26,9 @@ async function main() {
   mkdirSync(dirname(out), { recursive: true });
   mkdirSync(imageDir, { recursive: true });
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader'] });
+  let page;
   try {
-    const page = await browser.newPage({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1 });
+    page = await browser.newPage({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1 });
     const expectedOrigin = new URL(url).origin;
     page.on('pageerror', err => report.pageErrors.push(String(err)));
     page.on('console', msg => {
@@ -61,7 +62,7 @@ async function main() {
     const menuLayouts = [];
     for (const [width, height, split] of [[1366, 768, false], [390, 844, false], [640, 360, true], [320, 240, false], [560, 360, true], [240, 320, false]]) {
       await page.setViewportSize({ width, height });
-      const layout = await menu.evaluate((root) => {
+      const layout = await menu.evaluate(async (root) => {
         const card = root.querySelector('.menu-card');
         const identity = root.querySelector('.menu-identity');
         const controls = root.querySelector('.menu-controls');
@@ -75,12 +76,20 @@ async function main() {
         range.selectNodeContents(name);
         const titleBounds = box(title);
         const icon = document.querySelector('link[rel="icon"]');
+        // Bundlers may inline one copy and fingerprint the other; compare the actual SVG, not its URL.
+        const sharedIcon = Boolean(icon?.href && logo.currentSrc) && (icon.href === logo.currentSrc || await (async () => {
+          const [a, b] = await Promise.all([fetch(icon.href), fetch(logo.currentSrc)]);
+          if (!a.ok || !b.ok) return false;
+          const [left, right] = await Promise.all([a.text(), b.text()]);
+          const normalize = raw => new DOMParser().parseFromString(raw, 'image/svg+xml').documentElement.outerHTML.replace(/>\s+</g, '><').trim();
+          return normalize(left) === normalize(right) && !left.includes('<parsererror');
+        })());
         return {
           identityTitle: title.textContent.replace(/\s+/g, ' ').trim(),
           titleFits: [...range.getClientRects()].every(r => r.left >= titleBounds.left - 1 && r.right <= titleBounds.right + 1),
           logoLoaded: logo.complete && logo.naturalWidth > 0 && Math.abs(box(logo).width - box(logo).height) < 1,
           logoDecorative: logo.alt === '' && logo.getAttribute('aria-hidden') === 'true',
-          sharedIcon: icon?.href === logo.currentSrc,
+          sharedIcon,
           split: a.right <= b.left,
           noHorizontalOverflow: root.scrollWidth <= root.clientWidth + 1,
           topReachable: box(card).top >= box(root).top,
@@ -450,6 +459,7 @@ async function main() {
     console.error('[browser-world-smoke] ' + String(error));
     // Keep the original assertion and record the live mode if a transition interrupts the UI test.
     try {
+      if (!page) throw new Error('Browser page not created');
       report.failureRuntime = await page.evaluate(() => {
         const g=window.game;
         return { mode:g?.state?.mode ?? null, gameMode:g?.mode ?? null,

@@ -1,9 +1,8 @@
 /**
  * EncounterManager - map encounter choice and battle handoff flow.
  */
-import { DEBUG } from '../constants/ui.js';
 import { getEncounterType, getPlayerMetric, getRenown, getMorale, getFood, getGold, computeOptionAccess, computeOptionSuccess, getEncounterOptions, buildEncounterPanelData, resolveEncounter, buildQuestContext, mapQuestOutcome, onEncounterOutcome, createBattleContext, applyEncounterOutcome } from './encounter-options.js';
-import { enterRoster, _buildPhaserArmyData, _launchPhaserBattle, _onPhaserBattleComplete, _applyPhaserCasualties, finishEncounterToMap, applyEncounterPushback, moveRosterCursor, toggleRosterSelectionAtCursor, buildBattleResultPanelData, initRosters } from './encounter-battle-handoff.js';
+import { DEFAULT_ENEMY_SQUAD_SIZE, enterRoster, _buildPhaserArmyData, _launchPhaserBattle, _onPhaserBattleComplete, _applyPhaserCasualties, finishEncounterToMap, applyEncounterPushback, moveRosterCursor, toggleRosterSelectionAtCursor, buildBattleResultPanelData, initRosters } from './encounter-battle-handoff.js';
 
 
 export class EncounterManager {
@@ -96,7 +95,7 @@ export class EncounterManager {
    * alanı bulunmaz (her birim tek bir HP-varlığı olarak modellenir).
    * Phaser savaşı için her düşman birimi bu kadar SoldierInstance alır.
    */
-  static DEFAULT_ENEMY_SQUAD_SIZE = 20;
+  static DEFAULT_ENEMY_SQUAD_SIZE = DEFAULT_ENEMY_SQUAD_SIZE;
 
   /**
    * Seçili roster birimlerinden BattleAdapter formatında ordu verisi üretir.
