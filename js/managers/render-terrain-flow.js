@@ -16,11 +16,11 @@ import { resolveDimetricNatureVariant, sampleDimetricGroundDecal } from '../rend
 import { getDimetricAmbientParticleBudget, getDimetricWeatherParticleBudget, sampleDimetricSmokePuff, sampleDimetricWeatherParticle } from '../rendering/dimetric/ambient-particles.js';
 import { renderDimetricAmbientParticles, renderDimetricWaterShimmer } from '../rendering/dimetric/effects-renderer.js';
 import { getMainGroundSpriteVariants } from '../rendering/main-ground-texture.js';
-import { renderDimetricWorldOverlays } from '../rendering/dimetric/world-overlays.js';
+import { renderDimetricWorldOverlays as drawDimetricWorldOverlays } from '../rendering/dimetric/world-overlays.js';
 import { _dk, _lt, _ellipse, _snap, _terrainNoise, mbGroundTile, terrainIdToBiome, _factionData, _drawFactionSymbol, _drawCavalrySilhouette, _mbLabel, mbForestTile, mbMountainTile, _drawScreenDiamond, _worldToTileCoord, _rectsOverlap, _nowMs, _getDimetricLodLevel, _applyDimetricLodBias, _drawDimetricForestGlyph, _drawDimetricGroundDecalGlyph, _drawDimetricMountainGlyph, _drawDimetricPropBillboard } from '../rendering/world-render-helpers.js';
 
 export function renderDimetricWorldOverlays(ctx, camera) {
-    renderDimetricWorldOverlays(ctx, camera, {
+    drawDimetricWorldOverlays(ctx, camera, {
       buildDimetricCameraConfig,
       canvas: this.game?.canvas,
       dimetric: CONST.DIMETRIC,

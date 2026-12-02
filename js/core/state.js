@@ -6,6 +6,8 @@
 
 import * as CONST from '../constants.js';
 import ModeManager from './ModeManager.js';
+import { on, off, emit, once } from './state-observer.js';
+import { serialize, deserialize } from './state-serialization.js';
 
 /**
  * Ana oyun state'i
@@ -145,88 +147,28 @@ export class GameState {
    * Event listener ekle
    */
   on(event, callback) {
-    if (typeof callback !== 'function') {
-      if (!this.invalidListenerWarned) {
-        this.invalidListenerWarned = true;
-        console.warn('[Event] Ignoring listener: callback must be a function');
-      }
-      return this;
-    }
-
-    if (!this.listeners.has(event)) {
-      this.listeners.set(event, []);
-    }
-
-    const callbacks = this.listeners.get(event);
-    if (!callbacks.includes(callback)) {
-      callbacks.push(callback);
-    }
-
-    return this; // Chaining için
+    return on.call(this, event, callback);
   }
   
   /**
    * Event listener kaldır
    */
   off(event, callback) {
-    if (!this.listeners.has(event)) {
-      return this;
-    }
-
-    const callbacks = this.listeners.get(event);
-    if (!callbacks.length) {
-      return this;
-    }
-
-    if (typeof callback !== 'function') {
-      return this;
-    }
-
-    const filtered = callbacks.filter((cb) => cb !== callback);
-    if (filtered.length === callbacks.length) {
-      return this;
-    }
-
-    if (!filtered.length) {
-      this.listeners.delete(event);
-      return this;
-    }
-
-    this.listeners.set(event, filtered);
-    return this;
+    return off.call(this, event, callback);
   }
   
   /**
    * Event tetikle
    */
   emit(event, data) {
-    if (this.listeners.has(event)) {
-      const callbacks = this.listeners.get(event).slice();
-      callbacks.forEach((cb) => {
-        try {
-          cb(data);
-        } catch (err) {
-          console.error(`[Event] Error in ${event} listener:`, err);
-        }
-      });
-    }
-    return this;
+    return emit.call(this, event, data);
   }
   
   /**
    * Bir kez çalışacak listener
    */
   once(event, callback) {
-    if (typeof callback !== 'function') {
-      return this.on(event, callback);
-    }
-
-    const wrapper = (data) => {
-      this.off(event, wrapper);
-      callback(data);
-    };
-    this.on(event, wrapper);
-    return this;
+    return once.call(this, event, callback);
   }
   
   // ========================================================================
@@ -509,95 +451,14 @@ export class GameState {
    * State'i JSON'a serialize et
    */
   serialize() {
-    return {
-      version: CONST.SAVE.VERSION,
-      timestamp: Date.now(),
-      
-      // Core state
-      mode: this.mode,
-      seed: this.seed,
-      day: this.day,
-      timeSec: this.timeSec,
-      
-      // Player
-      player: {
-        x: this.player.x,
-        y: this.player.y,
-        gold: this.player.gold,
-        army: this.player.army,
-        renown: this.player.renown,
-        inventory: this.player.inventory,
-      },
-      
-      // Map
-      map: {
-        seed: this.seed,
-        settlements: this.map.settlements.map(s => ({
-          id: s.id,
-          x: s.x,
-          y: s.y,
-          name: s.name,
-          type: s.type,
-          owner: s.owner,
-          population: s.population,
-          garrison: s.garrison,
-          buildings: s.buildings,
-        })),
-      },
-      
-      // AI
-      aiParties: this.aiParties,
-      
-      // Faction
-      selectedFaction: this.selectedFaction?.id,
-      
-      // Settings
-      settings: this.settings,
-      
-      // Keybinds
-      keybinds: this.keybinds.map,
-    };
+    return serialize.call(this);
   }
   
   /**
    * JSON'dan state'i yükle
    */
   deserialize(data) {
-    // Core state
-    this.mode = data.mode || 'start';
-    this.seed = data.seed || 1337;
-    this.day = data.day || 1;
-    this.timeSec = data.timeSec || 0;
-    
-    // Player
-    if (data.player) {
-      Object.assign(this.player, data.player);
-      this.player.tx = this.player.x;
-      this.player.ty = this.player.y;
-    }
-    
-    // Map
-    if (data.map) {
-      this.map.settlements = data.map.settlements || [];
-    }
-    
-    // AI
-    this.aiParties = data.aiParties || [];
-    
-    // Settings
-    if (data.settings) {
-      Object.assign(this.settings, data.settings);
-    }
-    
-    // Keybinds
-    if (data.keybinds) {
-      this.keybinds.map = data.keybinds;
-    }
-    
-    this.emit('state:deserialized', data);
-    console.log('[State] State deserialized');
-    
-    return this;
+    return deserialize.call(this, data);
   }
   
   /**

@@ -13,15 +13,21 @@
 | Area | Entry / source |
 |---|---|
 | Startup and lifecycle | `index.html`, `js/main.js`, `js/core/game-composition.js`, `js/core/`, `js/managers/GameFlowManager.js` + `game-*-flow.js` siblings |
-| World and map | `js/managers/WorldGenManager.js` (generation flow, map queries), `js/managers/WorldManager.js` + `world-camera-coordinates.js`, `world-building-manager.js`, `world-quest-effects.js`, `WorldSimManager.js` + `world-sim-*` siblings, `js/world/world-generator.js` (terrain, nature, settlements, territory, identity, transport sibling modules), `js/world/map-data.js`, `world-map-asset-loader.js` + visual/IO siblings |
+| World and map | `js/managers/WorldGenManager.js` (generation flow, map queries), `js/managers/WorldManager.js` + `world-camera-coordinates.js`, `world-building-manager.js`, `world-quest-effects.js`, `WorldSimManager.js` + `world-sim-*` siblings, `js/world/world-generator.js` (terrain, nature, settlements, territory, identity, transport sibling modules), `js/world/map-data.js` (typed storage), `legacy-map-view.js`, `world-map-asset-loader.js` + visual/IO siblings |
 | Drawing | `js/managers/RenderManager.js` + `render-*-flow.js`, `render-assets.js`, `render-screen-ui.js`; `js/rendering/world-render-helpers.js` (primitives and glyphs), `js/rendering/dimetric/` (terrain cache, palette, painter, base pass); legacy world fallback remains active |
 | Encounters | `js/managers/EncounterManager.js`, `encounter-options.js`, `encounter-battle-handoff.js` |
-| Battle | `js/managers/BattleManager.js`, `battle-combat.js`, `battle-outcome.js`, `js/battle/` |
-| City and economy | `js/managers/CityManager.js`, `js/managers/EconomyManager.js` + `economy-*` siblings, `js/ui/city-services.js`, `js/ui/city-service-panels.js`, `js/systems/city-state.js` + rules/parcels, `js/data/city-building-catalog.js` + grouped building definitions, `js/systems/`, `js/data/` |
-| UI and input | `js/ui/`, `js/managers/UIManager.js` + `ui-dom.js`, `ui-components.js`, `css/styles.css` (ordered CSS imports), `js/managers/InputManager.js`, `map-build-input.js`, `keyboard-input.js` |
-| Save and settings | `js/managers/SaveManager.js`, `js/managers/save-payload.js`, `js/systems/save-system.js`, `js/core/state.js` |
+| Battle | `js/managers/BattleManager.js`, `battle-combat.js` → damage/morale, command control, simulation loop; `battle-outcome.js`, `js/battle/` |
+| City and economy | `js/managers/CityManager.js`, `js/managers/EconomyManager.js` + `economy-*` siblings, `js/ui/city-services.js`, `js/ui/city-service-panels.js` → building/economic panels, `js/systems/contracts.js` + generation, `js/systems/city-state.js` + rules/parcels, `js/data/city-building-catalog.js` + grouped building definitions, `js/systems/`, `js/data/` |
+| UI and input | `js/ui/` (`hud.js` + `hud-live-panels.js`), `js/managers/UIManager.js` + `ui-dom.js`, `ui-components.js`, `css/styles.css` (ordered CSS imports), `js/managers/InputManager.js`, `map-build-input.js`, `keyboard-input.js` |
+| Save and settings | `js/managers/SaveManager.js`, `js/managers/save-payload.js` → write/restore, `js/systems/save-system.js`, `js/core/state.js` + observer/serialization, `js/managers/TuningManager.js` + defaults |
 | Local development | `package.json` (npm ci, npm run dev), Vite; existing tests under `tests/` and `js/battle/` |
 | Standalone 3D experiment | `FOC-Visual-Sandbox/` — separate from main entry |
+
+## Context budget
+
+- Search exact symbols/paths with `rg` first; open only relevant functions and immediate callers. Facade files point to implementations. Avoid full-repository dumps, binary assets, generated output and the standalone sandbox unless in scope.
+- Do not load all historical plans, reports or CORE decisions for routine implementation. Use the index to locate the specific approved decision; preserve its content.
+- Keep changes in source, not generated summaries. Reuse existing tests and docs, with execution only when permitted.
 
 ## Project knowledge (on demand, not mandatory full reads)
 
