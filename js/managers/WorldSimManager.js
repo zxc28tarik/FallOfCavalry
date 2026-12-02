@@ -1,15 +1,13 @@
 import * as CONST from '../constants.js';
-import { STARTING_ROSTER_COUNTS } from '../systems/new-game-start.js';
-import { getBanditCap } from '../systems/world-ai.js';
-import { getBanditCapFromEvents } from '../systems/events.js';
 import { tickWeatherLayer } from '../rendering/weather-layer.js';
 import { isCurrentEventsModalOpen, renderCurrentEventsModal } from '../ui/modals.js';
 import { setContractsRuntimeContext } from '../systems/contracts.js';
-import { createInitialRegionState, getActiveRegionModifiers } from '../systems/region-state.js';
 import WorldPartyManager from './WorldPartyManager.js';
 import { hasTypingFocus, getMapCameraPanInput, updateMapCameraPan } from './world-sim-camera.js';
 import { computeEncounterRiskContext, tryTriggerEncounter, triggerEncounter, processWorldAiEncounters, cleanupTemporaryEnemy, despawnEnemyParty } from './world-sim-encounters.js';
 import { updatePlayerParty, updateEnemyParties } from './world-sim-motion.js';
+import { initEnemyParties, initPlayerParty, ensureRosterState } from './world-sim-party-init.js';
+import { getRegionIdAtTile, getCurrentRegionContext, getCurrentRegionModifiers, getWorldAiCfgWithRegionMods, getRenownGainMultAtCurrentRegion, getBanditCapWithEvents } from './world-sim-regions.js';
 
 export class WorldSimManager {
   constructor() {
@@ -39,91 +37,15 @@ export class WorldSimManager {
   }
 
   initEnemyParties() {
-    if (!this.world.state) return;
-    if (Array.isArray(this.world.state.aiParties) && this.world.state.aiParties.length > 0) {
-      this.world.enemyParties = this.world.state.aiParties;
-      this.world.state.aiParties = this.world.enemyParties;
-      if (this.game) this.game.enemyParties = this.world.enemyParties;
-      return;
-    }
-    this.worldPartyManager?.ensureWorldParties();
+    return initEnemyParties.call(this);
   }
 
   initPlayerParty() {
-    if (this.game?.playerParty) {
-      if (!Number.isFinite(this.game.playerParty.vx)) this.game.playerParty.vx = 0;
-      if (!Number.isFinite(this.game.playerParty.vy)) this.game.playerParty.vy = 0;
-      if (typeof this.game.playerParty.moveState !== 'string' || !this.game.playerParty.moveState) {
-        this.game.playerParty.moveState = this.game.playerParty.hasDestination ? 'moving' : 'idle';
-      }
-      return;
-    }
-
-    const fallback = {
-      x: 320,
-      y: 320,
-      radius: 12,
-      speed: 180,
-      selected: false,
-      destX: null,
-      destY: null,
-      hasDestination: false,
-      arrivalFeedbackTimer: 0,
-      hovered: false,
-      vx: 0,
-      vy: 0,
-      moveState: 'idle',
-    };
-
-    const statePlayer = this.world.state?.player;
-    if (statePlayer && Number.isFinite(statePlayer.x) && Number.isFinite(statePlayer.y)) {
-      fallback.x = statePlayer.x;
-      fallback.y = statePlayer.y;
-      fallback.destX = null;
-      fallback.destY = null;
-    }
-
-    this.game.playerParty = fallback;
-    this.game?.ensureFactionState?.();
-    if (!Number.isFinite(this.game.playerParty.gold)) this.game.playerParty.gold = 0;
-    if (!Number.isFinite(this.game.playerParty.xp)) this.game.playerParty.xp = 0;
-    if (!Number.isFinite(this.game.playerParty.morale)) this.game.playerParty.morale = 64;
-    if (!Number.isFinite(this.game.playerParty.renown)) this.game.playerParty.renown = 0;
-    if (!Number.isFinite(this.game.playerParty.starveDays)) this.game.playerParty.starveDays = 0;
-    if (!Array.isArray(this.game.playerParty.contracts)) this.game.playerParty.contracts = [];
-    if (typeof this.game.playerParty.factionId !== 'string' || !this.game.playerParty.factionId) this.game.playerParty.factionId = CONST.FACTION.ID.PLAYER;
-    if (!Number.isFinite(this.game.playerParty.renown)) this.game.playerParty.renown = Number(CONST.GAME.STARTING_RENOWN ?? 0);
-    if (!Array.isArray(this.game.playerParty.roster) || this.game.playerParty.roster.length === 0) {
-      const roster = [];
-      for (let i = 0; i < STARTING_ROSTER_COUNTS.infantry; i += 1) {
-        roster.push({ id: `inf-${i + 1}`, name: `Infantry ${i + 1}`, class: 'infantry', hp: 100, maxHp: 100, atk: 14, def: 8, speed: 72, meleeRange: 20, isRanged: false, status: 'healthy', healProgress: 0 });
-      }
-      for (let i = 0; i < STARTING_ROSTER_COUNTS.archer; i += 1) {
-        roster.push({ id: `arc-${i + 1}`, name: `Archer ${i + 1}`, class: 'archer', hp: 78, maxHp: 78, atk: 10, def: 4, speed: 68, meleeRange: 14, rangedRange: 220, rangedDamage: 12, rangedCooldown: 1.2, isRanged: true, status: 'healthy', healProgress: 0 });
-      }
-      this.game.playerParty.roster = roster;
-    }
-    this.ensureRosterState();
-    if (!this.game.playerParty.inventory || typeof this.game.playerParty.inventory !== 'object') {
-      this.game.playerParty.inventory = { items: [], capacity: null };
-    }
-    this.game?.ensureInventoryModel?.();
-    if (this.world.state) {
-      this.world.state.playerParty = this.game.playerParty;
-      setContractsRuntimeContext({ party: this.game.playerParty, map: this.world.state?.map, worldSeed: this.world.state?.seed });
-      if (typeof this.world.state.lastEventLog !== 'string') this.world.state.lastEventLog = '';
-      if (!Number.isFinite(this.world.state.lastEventLogUntil)) this.world.state.lastEventLogUntil = 0;
-    }
-
-    this.initEnemyParties();
-    this.game?.initRosters?.();
+    return initPlayerParty.call(this);
   }
 
   ensureRosterState() {
-    const roster = this.game?.playerParty?.roster;
-    if (!Array.isArray(roster)) return;
-    roster.forEach((unit) => this.game?.ensureRosterUnitState?.(unit));
-    this.game.playerParty.roster = roster.filter((unit) => unit?.status !== 'dead');
+    return ensureRosterState.call(this);
   }
 
   computeEncounterRiskContext() {
@@ -270,57 +192,26 @@ export class WorldSimManager {
   }
 
   getRegionIdAtTile(tx, ty) {
-    const g = this.game;
-    const nearestSettlement = g.worldManager.getNearestSettlementAt(tx, ty);
-    if (nearestSettlement?.id) return String(nearestSettlement.id);
-    return `wild:${Math.floor(Number(tx) || 0)}:${Math.floor(Number(ty) || 0)}`;
+    return getRegionIdAtTile.call(this, tx, ty);
   }
 
   getCurrentRegionContext() {
-    const g = this.game;
-    const tilePos = g.worldManager.getTilePosition(g.playerParty?.x ?? 0, g.playerParty?.y ?? 0);
-    const regionId = this.getRegionIdAtTile(tilePos.tx, tilePos.ty);
-    const nearestSettlement = g.worldManager.getNearestSettlementAt(tilePos.tx, tilePos.ty);
-    return {
-      regionId,
-      regionName: nearestSettlement?.name || regionId,
-      tilePos,
-      settlement: nearestSettlement,
-    };
+    return getCurrentRegionContext.call(this);
   }
 
   getCurrentRegionModifiers(day) {
-    const d = day ?? this.world.state?.day;
-    const ctx = this.getCurrentRegionContext();
-    if (!this.world.state?.regionState) this.world.state.regionState = createInitialRegionState();
-    this.world.state.currentRegionId = ctx.regionId;
-    this.world.state.currentRegionName = ctx.regionName;
-    return getActiveRegionModifiers(this.world.state.regionState, ctx.regionId, d);
+    return getCurrentRegionModifiers.call(this, day);
   }
 
   getWorldAiCfgWithRegionMods() {
-    const g = this.game;
-    const base = g.tuningManager.getEffectiveTuning().WORLD_AI || CONST.WORLD_AI;
-    const mods = this.getCurrentRegionModifiers(this.world.state?.day);
-    const banditMult = mods.reduce((mult, mod) => (mod?.id === 'high_banditry' ? (mult * Number(CONST.REGION_MODIFIERS.HIGH_BANDITRY.banditSpawnMult || 1.5)) : mult), 1);
-    if (banditMult === 1) return base;
-    return {
-      ...base,
-      MAX_BANDIT_PARTIES: Math.max(1, Math.floor(Number(base.MAX_BANDIT_PARTIES ?? 0) * banditMult)),
-    };
+    return getWorldAiCfgWithRegionMods.call(this);
   }
 
   getRenownGainMultAtCurrentRegion() {
-    const mods = this.getCurrentRegionModifiers(this.world.state?.day);
-    return mods.reduce((mult, mod) => (mod?.id === 'pilgrimage' ? (mult * Number(CONST.REGION_MODIFIERS.PILGRIMAGE.renownGainMult || 1.2)) : mult), 1);
+    return getRenownGainMultAtCurrentRegion.call(this);
   }
 
   getBanditCapWithEvents(worldEvents) {
-    const g = this.game;
-    const tuning = g.tuningManager.getEffectiveTuning();
-    const worldCfg = tuning.WORLD_AI || CONST.WORLD_AI;
-    const eventsCfg = tuning.EVENTS || CONST.EVENTS;
-    const baseCap = Number(worldCfg.MAX_BANDIT_PARTIES ?? CONST.WORLD_AI.MAX_BANDIT_PARTIES);
-    return getBanditCap(worldEvents, getBanditCapFromEvents(worldEvents, baseCap, eventsCfg), eventsCfg);
+    return getBanditCapWithEvents.call(this, worldEvents);
   }
 }

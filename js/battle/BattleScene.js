@@ -7,10 +7,11 @@ import { DeployScreen } from './ui/DeployScreen.js';
 import { VISUAL_PROFILES } from './config/visualProfiles.js';
 import { VisualSoldierPool } from './visual/VisualSoldierPool.js';
 import { createTestBattleData } from './data/testBattleData.js';
-import * as FormationController from './unit/FormationController.js';
 import { BattleInputController } from './input/BattleInputController.js';
 import { TacticalOrderController } from './input/TacticalOrderController.js';
-import { createBattleData, extractBattleResult } from './BattleAdapter.js';
+import { createBattleData } from './BattleAdapter.js';
+import { preload, _generateFallbackTexture, _registerProfileAnimations } from './battle-scene-assets.js';
+import { _onDeployConfirmed, _onBattleComplete, _switchSectorRelative, _spawnUnitGroup } from './battle-scene-sectors.js';
 
 // ── Pending army data (BattleBoot.launchBattle → BattleScene.create köprüsü) ─
 // Modül-düzeyinde saklanır; create() bir kez okuyup temizler.
@@ -26,14 +27,6 @@ export function setPendingArmyData(data) {
 }
 
 // Distinct placeholder tint per profile so they're visually distinguishable
-const FALLBACK_COLORS = {
-  tiny_warrior:               0x8b7355,
-  tiny_lancer:                0x5a7a8a,
-  tiny_archer:                0x6b8b3a,
-  mounted_knight_placeholder: 0x8b6090,
-};
-const DEFAULT_FALLBACK_COLOR = 0x888888;
-
 export class BattleScene extends Phaser.Scene {
   constructor() {
     super({ key: 'BattleScene' });
@@ -70,26 +63,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   preload() {
-    const seen = new Set();
-    for (const profile of Object.values(VISUAL_PROFILES)) {
-      if (seen.has(profile.atlasKey)) continue;
-      seen.add(profile.atlasKey);
-      this._assetLoadStatus[profile.atlasKey] = 'pending';
-    }
-
-    this.load.on('loaderror', (file) => {
-      if (Object.prototype.hasOwnProperty.call(this._assetLoadStatus, file.key)) {
-        this._failedAtlasKeys.add(file.key);
-      }
-    });
-
-    for (const atlasKey of Object.keys(this._assetLoadStatus)) {
-      this.load.atlas(
-        atlasKey,
-        `assets/battle/${atlasKey}.png`,
-        `assets/battle/${atlasKey}.json`,
-      );
-    }
+    return preload.call(this);
   }
 
   create() {
@@ -243,51 +217,7 @@ export class BattleScene extends Phaser.Scene {
    * @param {Map<string, number>} assignments  groupId → sectorIndex
    */
   _onDeployConfirmed(sectorCount, assignments) {
-    const playerGroups = this._unitGroups.filter(g => g.side === 'player');
-    const enemyGroups  = this._unitGroups.filter(g => g.side === 'enemy');
-
-    // Sektör nesnelerini oluştur (boş gruplarla)
-    this.sectorManager.initSectors(sectorCount, [], []);
-
-    // Oyuncu gruplarını kullanıcının seçimine göre ata
-    for (let i = 0; i < sectorCount; i++) {
-      this.sectorManager.sectors[i].playerUnitGroups = playerGroups
-        .filter(g => assignments.get(g.id) === i);
-    }
-
-    // Düşman grupları round-robin
-    enemyGroups.forEach((g, i) => {
-      this.sectorManager.sectors[i % sectorCount].enemyUnitGroups.push(g);
-    });
-
-    console.info(
-      `SectorManager: ${sectorCount} sektör | ` +
-      `recommended=${this.sectorManager.recommendedCount} | ` +
-      `allowed=${this.sectorManager.minAllowed}-${this.sectorManager.maxAllowed}`,
-    );
-
-    // Aktif sektörü görsel olarak kur
-    this.sectorRenderer.mountSector(this.sectorManager.activeSectorId);
-
-    // BattleSimulation — onBattleComplete callback'li olarak burada oluşturulur
-    const pg = this._unitGroups.filter(g => g.side === 'player');
-    const eg = this._unitGroups.filter(g => g.side === 'enemy');
-    this.simulation = new BattleSimulation(
-      this,
-      pg,
-      eg,
-      this.sectorManager,
-      () => this._onBattleComplete(),
-    );
-    this.simulation.start();
-
-    // Taktik emir kontrolcüsü — Q/W/E/R/T tuşlarını dinler
-    this.tacticalController = new TacticalOrderController(
-      this,
-      () => this.inputController?.selectedGroup ?? null,
-    );
-
-    this._battleStarted = true;
+    return _onDeployConfirmed.call(this, sectorCount, assignments);
   }
 
   /**
@@ -296,28 +226,7 @@ export class BattleScene extends Phaser.Scene {
    *
    */
   _onBattleComplete() {
-    if (!this.sectorManager) return;
-
-    const result = extractBattleResult(this.sectorManager);
-
-    console.info(
-      '[Battle] Sonuç:\n' + JSON.stringify(result, null, 2),
-    );
-    console.info(
-      '// Ana oyundan çağrı:\n' +
-      '// import { launchBattle } from \'./battle/BattleBoot.js\';\n' +
-      '// launchBattle({ attackerArmy, defenderArmy });\n' +
-      '//\n' +
-      '// Sonuç dinleme:\n' +
-      '// window.addEventListener(\'battleComplete\', (e) => {\n' +
-      '//   const result = e.detail;\n' +
-      '//   applyBattleResult(attackerArmy, defenderArmy, result);\n' +
-      '// });',
-    );
-
-    window.dispatchEvent(
-      new CustomEvent('battleComplete', { detail: result }),
-    );
+    return _onBattleComplete.call(this);
   }
 
   update(time, delta) {
@@ -362,13 +271,7 @@ export class BattleScene extends Phaser.Scene {
    * @param {number} direction  +1 ileri, -1 geri
    */
   _switchSectorRelative(direction) {
-    if (!this.sectorManager || !this.sectorRenderer) return;
-    const sectors = this.sectorManager.sectors;
-    if (sectors.length <= 1) return;
-
-    const idx    = sectors.findIndex(s => s.id === this.sectorManager.activeSectorId);
-    const newIdx = (idx + direction + sectors.length) % sectors.length;
-    this.sectorRenderer.switchToSector(sectors[newIdx].id);
+    return _switchSectorRelative.call(this, direction);
   }
 
   // ── Spawn yardımcısı (geriye dönük uyumluluk için bırakıldı) ─────────────
@@ -378,68 +281,17 @@ export class BattleScene extends Phaser.Scene {
    * Dış kullanım veya test ortamı için korundu.
    */
   _spawnUnitGroup(group) {
-    const spacing  = FormationController.getFormationSpacing(group);
-    const acquired = [];
-
-    for (let i = 0; i < group.soldiers.length; i++) {
-      const soldier = group.soldiers[i];
-      const slot = FormationController.getSlotPosition(
-        i, group.position, group.formationType, spacing, group.size,
-      );
-      const vs = this.visualSoldierPool.acquire(soldier.visualProfileId, slot.x, slot.y);
-      if (!vs) {
-        console.warn(`[BattleScene] Pool doldu — "${group.id}" grubunun ${i}. askeri atlandı`);
-      }
-      acquired.push(vs);
-    }
-
-    group.bindVisuals(acquired);
-    FormationController.updateGroupPositions(group, acquired);
+    return _spawnUnitGroup.call(this, group);
   }
 
   // ── Private helpers ───────────────────────────────────────────────────────
 
   _generateFallbackTexture(atlasKey) {
-    const profile = Object.values(VISUAL_PROFILES).find(p => p.atlasKey === atlasKey);
-    const color   = (profile && FALLBACK_COLORS[profile.id]) ?? DEFAULT_FALLBACK_COLOR;
-    const gfx     = this.add.graphics();
-    gfx.fillStyle(color, 1);
-    gfx.fillRect(0, 0, 32, 32);
-    gfx.generateTexture(atlasKey, 32, 32);
-    gfx.destroy();
+    return _generateFallbackTexture.call(this, atlasKey);
   }
 
   _registerProfileAnimations(profile) {
-    if (!this.textures.exists(profile.atlasKey)) return;
-
-    const frameNames = this.textures.get(profile.atlasKey).getFrameNames();
-    if (!frameNames || frameNames.length === 0) return;
-
-    for (const [animRole, animName] of Object.entries(profile.animations)) {
-      if (!animName) continue;
-      if (this.anims.exists(animName)) continue;
-
-      const pattern        = new RegExp(`^${animName}_\\d+$`);
-      const matchingFrames = frameNames.filter(f => pattern.test(f));
-
-      if (matchingFrames.length === 0) {
-        console.warn(
-          `[BattleScene] No frames matching "${animName}_N" in atlas "${profile.atlasKey}"` +
-          ` (role: ${animRole}) — skipped`,
-        );
-        continue;
-      }
-
-      const isLooping = animRole === 'idle' || animRole === 'walk' || animRole === 'gallop';
-      this.anims.create({
-        key:       animName,
-        frames:    this.anims.generateFrameNames(profile.atlasKey, {
-          prefix: `${animName}_`, start: 0, end: matchingFrames.length - 1,
-        }),
-        frameRate: 8,
-        repeat:    isLooping ? -1 : 0,
-      });
-    }
+    return _registerProfileAnimations.call(this, profile);
   }
 
   shutdown() {

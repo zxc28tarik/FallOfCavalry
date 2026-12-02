@@ -13,17 +13,11 @@
  *        fallback olarak kullanılır (test uyumluluğu).
  */
 
-import * as FormationController from '../unit/FormationController.js';
-import * as AnimationResolver from '../visual/AnimationResolver.js';
 import { ProjectileManager } from '../visual/ProjectileManager.js';
+import { _moveEnemyGroups, _assignEnemyTargets, _findNearestGroup } from './battle-group-motion.js';
+import { _runCombatTick, _attack, _syncVisuals, _playIdleAnimations } from './battle-combat-tick.js';
 
 // ── Dahili yardımcılar ────────────────────────────────────────────────────────
-
-/** @param {number} a @param {number} b @param {number} t @returns {number} */
-function lerp(a, b, t) {
-  return a + (b - a) * t;
-}
-
 /** combatRole → piksel cinsinden engage range tablosu. */
 const ENGAGE_RANGES = {
   melee:          60,
@@ -109,88 +103,7 @@ export class BattleSimulation {
    * @param {import('../unit/UnitGroup.js').UnitGroup[]} [playerGroups]
    */
   _moveEnemyGroups(delta, enemyGroups = this.enemyGroups, playerGroups = this.playerGroups) {
-    const lerpFactor = 1 - Math.pow(0.01, delta / 1000);
-
-    // ── Düşman hareketi ────────────────────────────────────────────────────
-    for (const group of enemyGroups) {
-      if (group.aliveSoldiers.length === 0) continue;
-
-      const dx      = group.targetPosition.x - group.position.x;
-      const dy      = group.targetPosition.y - group.position.y;
-      const dist    = Math.sqrt(dx * dx + dy * dy);
-      const isMoving = dist > 2;
-
-      if (isMoving) {
-        group.position.x = lerp(group.position.x, group.targetPosition.x, lerpFactor);
-        group.position.y = lerp(group.position.y, group.targetPosition.y, lerpFactor);
-      } else if (dist > 0) {
-        group.position.x = group.targetPosition.x;
-        group.position.y = group.targetPosition.y;
-      }
-
-      FormationController.updateGroupPositions(group, group._visualSoldiers);
-
-      for (let i = 0; i < group.soldiers.length; i++) {
-        const soldier = group.soldiers[i];
-        if (!soldier.alive) continue;
-        const vs = group._visualSoldiers[i];
-        if (isMoving) {
-          soldier.state = 'moving';
-          if (vs) AnimationResolver.resolveAndPlay(vs, soldier, 'walk');
-        } else if (soldier.state === 'moving') {
-          soldier.state = 'idle';
-        }
-      }
-    }
-
-    // ── Oyuncu grupları: retreatFromMelee emri ─────────────────────────────
-    for (const pGroup of playerGroups) {
-      if (!pGroup.currentOrder?.retreatFromMelee) continue;
-      if (pGroup.aliveSoldiers.length === 0) continue;
-
-      const nearestEnemy = this._findNearestGroup(pGroup, enemyGroups);
-      if (!nearestEnemy) continue;
-
-      // Yalnızca engageRange içindeyse geri çekilir
-      const distToEnemy = this._distanceBetween(pGroup, nearestEnemy);
-      if (distToEnemy > this._getEngageRange(pGroup)) continue;
-
-      // Retreat hedefi: düşmandan 100px uzaklaşma vektörü
-      const dx = pGroup.position.x - nearestEnemy.position.x;
-      const dy = pGroup.position.y - nearestEnemy.position.y;
-      const d  = Math.sqrt(dx * dx + dy * dy);
-      if (d > 0) {
-        pGroup.targetPosition = {
-          x: pGroup.position.x + (dx / d) * 100,
-          y: pGroup.position.y + (dy / d) * 100,
-        };
-      }
-
-      // Pozisyonu retreat hedefine lerp et
-      const dxT    = pGroup.targetPosition.x - pGroup.position.x;
-      const dyT    = pGroup.targetPosition.y - pGroup.position.y;
-      const distT  = Math.sqrt(dxT * dxT + dyT * dyT);
-      const moving = distT > 2;
-
-      if (moving) {
-        pGroup.position.x = lerp(pGroup.position.x, pGroup.targetPosition.x, lerpFactor);
-        pGroup.position.y = lerp(pGroup.position.y, pGroup.targetPosition.y, lerpFactor);
-      }
-
-      FormationController.updateGroupPositions(pGroup, pGroup._visualSoldiers);
-
-      for (let i = 0; i < pGroup.soldiers.length; i++) {
-        const soldier = pGroup.soldiers[i];
-        if (!soldier.alive) continue;
-        const vs = pGroup._visualSoldiers[i];
-        if (moving) {
-          soldier.state = 'moving';
-          if (vs) AnimationResolver.resolveAndPlay(vs, soldier, 'walk');
-        } else if (soldier.state === 'moving') {
-          soldier.state = 'idle';
-        }
-      }
-    }
+    return _moveEnemyGroups.call(this, delta, enemyGroups, playerGroups);
   }
 
   // ── Combat tick ─────────────────────────────────────────────────────────────
@@ -201,29 +114,7 @@ export class BattleSimulation {
    * @param {import('../unit/UnitGroup.js').UnitGroup[]} [enemyGroups]
    */
   _runCombatTick(playerGroups = this.playerGroups, enemyGroups = this.enemyGroups) {
-    this._assignEnemyTargets(enemyGroups, playerGroups);
-    this._checkVictory(playerGroups, enemyGroups);
-    if (!this.active) return;
-
-    for (const playerGroup of playerGroups) {
-      if (playerGroup.aliveSoldiers.length === 0) continue;
-      const nearestEnemy = this._findNearestGroup(playerGroup, enemyGroups);
-      if (!nearestEnemy) continue;
-      if (this._distanceBetween(playerGroup, nearestEnemy) <= this._getEngageRange(playerGroup)) {
-        this._attack(playerGroup, nearestEnemy);
-      }
-    }
-
-    for (const enemyGroup of enemyGroups) {
-      if (enemyGroup.aliveSoldiers.length === 0) continue;
-      const nearestPlayer = this._findNearestGroup(enemyGroup, playerGroups);
-      if (!nearestPlayer) continue;
-      if (this._distanceBetween(enemyGroup, nearestPlayer) <= this._getEngageRange(enemyGroup)) {
-        this._attack(enemyGroup, nearestPlayer);
-      }
-    }
-
-    this._checkVictory(playerGroups, enemyGroups);
+    return _runCombatTick.call(this, playerGroups, enemyGroups);
   }
 
   // ── Saldırı ────────────────────────────────────────────────────────────────
@@ -233,69 +124,14 @@ export class BattleSimulation {
    * Ranged saldırılarda projectile uçar; melee anlık.
    */
   _attack(attackerGroup, defenderGroup) {
-    const alive = defenderGroup.aliveSoldiers;
-    if (alive.length === 0) return;
-
-    const casualties = Math.min(
-      Math.floor(Math.random() * 3) + 1,
-      alive.length,
-    );
-
-    const role     = this._getDominantRole(attackerGroup);
-    const isRanged = role === 'ranged' || role === 'mounted_ranged';
-
-    const attackerAlive = attackerGroup.aliveSoldiers;
-    for (let i = 0; i < Math.min(casualties, attackerAlive.length); i++) {
-      const attackerSoldier = attackerAlive[i];
-      attackerSoldier.state = 'attacking';
-      const attackerIdx = attackerGroup.soldiers.indexOf(attackerSoldier);
-      const attackerVs  = attackerGroup._visualSoldiers[attackerIdx];
-      if (attackerVs) AnimationResolver.resolveAndPlay(attackerVs, attackerSoldier, 'attack');
-    }
-
-    const targets = alive.slice(0, casualties);
-    targets.forEach((soldier, idx) => {
-      const attackerSoldier = attackerAlive[idx % Math.max(attackerAlive.length, 1)];
-      const attackerIdx     = attackerGroup.soldiers.indexOf(attackerSoldier);
-      const defIdx          = defenderGroup.soldiers.indexOf(soldier);
-
-      const attackerVS = attackerGroup._visualSoldiers[attackerIdx];
-      const defenderVS = defenderGroup._visualSoldiers[defIdx];
-
-      const fromX    = attackerVS?.sprite?.x ?? attackerGroup.position.x;
-      const fromY    = attackerVS?.sprite?.y ?? attackerGroup.position.y;
-      const toX      = defenderVS?.sprite?.x ?? defenderGroup.position.x;
-      const toY      = defenderVS?.sprite?.y ?? defenderGroup.position.y;
-      const weaponId = attackerSoldier?.activeWeapon ?? 'sword';
-
-      if (isRanged) {
-        this.projectileManager.fireProjectile(fromX, fromY, toX, toY, weaponId, () => {
-          soldier.alive = false;
-          soldier.state = 'dead';
-          if (defenderVS) AnimationResolver.resolveAndPlay(defenderVS, soldier, 'death');
-          this.scene.time.delayedCall(250, () => this._syncVisuals(defenderGroup));
-        });
-      } else {
-        soldier.alive = false;
-        soldier.state = 'dead';
-        if (defenderVS) AnimationResolver.resolveAndPlay(defenderVS, soldier, 'death');
-        this.scene.time.delayedCall(250, () => this._syncVisuals(defenderGroup));
-      }
-    });
+    return _attack.call(this, attackerGroup, defenderGroup);
   }
 
   // ── Görsel senkron ──────────────────────────────────────────────────────────
 
   /** Ölen askerlerin VisualSoldier'larını pool'a iade eder. */
   _syncVisuals(group) {
-    for (let i = 0; i < group.soldiers.length; i++) {
-      const soldier = group.soldiers[i];
-      const vs      = group._visualSoldiers[i];
-      if (!soldier.alive && vs !== null && vs !== undefined) {
-        if (vs.sprite?.visible) this.pool.release(vs);
-        group._visualSoldiers[i] = null;
-      }
-    }
+    return _syncVisuals.call(this, group);
   }
 
   // ── Hedef yönetimi ──────────────────────────────────────────────────────────
@@ -306,15 +142,7 @@ export class BattleSimulation {
    * @param {import('../unit/UnitGroup.js').UnitGroup[]} [playerGroups]
    */
   _assignEnemyTargets(enemyGroups = this.enemyGroups, playerGroups = this.playerGroups) {
-    const livingPlayers = playerGroups.filter(g => g.aliveSoldiers.length > 0);
-
-    for (const enemyGroup of enemyGroups) {
-      if (enemyGroup.aliveSoldiers.length === 0) continue;
-      const target = this._findNearestGroup(enemyGroup, livingPlayers);
-      if (target) {
-        enemyGroup.targetPosition = { x: target.position.x, y: target.position.y };
-      }
-    }
+    return _assignEnemyTargets.call(this, enemyGroups, playerGroups);
   }
 
   // ── Zafer koşulu ────────────────────────────────────────────────────────────
@@ -398,14 +226,7 @@ export class BattleSimulation {
    * @returns {import('../unit/UnitGroup.js').UnitGroup|null}
    */
   _findNearestGroup(from, candidates) {
-    let nearest = null;
-    let minDist = Infinity;
-    for (const candidate of candidates) {
-      if (candidate.aliveSoldiers.length === 0) continue;
-      const dist = this._distanceBetween(from, candidate);
-      if (dist < minDist) { minDist = dist; nearest = candidate; }
-    }
-    return nearest;
+    return _findNearestGroup.call(this, from, candidates);
   }
 
   /**
@@ -414,16 +235,7 @@ export class BattleSimulation {
    * @param {import('../unit/UnitGroup.js').UnitGroup[]} [enemyGroups]
    */
   _playIdleAnimations(playerGroups = this.playerGroups, enemyGroups = this.enemyGroups) {
-    for (const group of [...playerGroups, ...enemyGroups]) {
-      for (let i = 0; i < group.soldiers.length; i++) {
-        const soldier = group.soldiers[i];
-        if (!soldier.alive)           continue;
-        if (soldier.state !== 'idle') continue;
-        const vs = group._visualSoldiers[i];
-        if (!vs) continue;
-        AnimationResolver.resolveAndPlay(vs, soldier, 'idle');
-      }
-    }
+    return _playIdleAnimations.call(this, playerGroups, enemyGroups);
   }
 
   /**
