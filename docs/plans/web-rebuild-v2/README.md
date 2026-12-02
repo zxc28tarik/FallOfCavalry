@@ -27,5 +27,5 @@
 - [07_SAVE_ROUNDTRIP_IMPLEMENTATION.md](07_SAVE_ROUNDTRIP_IMPLEMENTATION.md): gerçek Chrome ile yeni dünyanın save/load smoke testi; eski kayıt migrasyonu kapsam dışı.
 
 ## Güncel web sürümü üretimi
-- Ana kampanya kaynağı `index.html`, `js/`, `css/`, `assets/`; `npm run build:export` Vite ile `playable/` altında sürüm çıktısı üretir. Kaynak ve üretilen çıktı birlikte commit edilir. `release.json` kaynak parmak izini taşır. `npm run preview:playable` ile HTTP üzerinden oynanır. Çıktı elle düzenlenmez.
+- Ana kampanya kaynağı `index.html`, `js/`, `css/`, `assets/`; `npm run build:export` Vite ile `playable/` altında sürüm çıktısı üretir. Kaynak ve üretilen çıktı birlikte commit edilir. `release.json` kaynak parmak izini taşır. `FallOfCavalry_PLAYABLE.html` doğrudan açılabilir tek dosya hedefidir; `npm run preview:playable` çok dosyalı HTTP alternatifi. Tek HTML için mevcut harici Tailwind ve fontlar üretim sırasında gömülür; ağ erişimi gerekir. Çıktı elle düzenlenmez.
 - `FOC-Visual-Sandbox/` ayrı WebGL RTS hattıdır; kampanya çıktısı onun yerine geçmez. Eski plan ve kabul kararları korunur.

@@ -1,0 +1,14 @@
+# Default rg/Codex searches: generated, vendored and historical bulk only.
+/playable/
+/dist/
+/node_modules/
+/vendor/
+**/vendor/
+/output/
+/tmp/
+/coverage/
+/.vite/
+/screenshots/
+/FOC-Visual-Sandbox/
+/docs/archive/
+/docs/progress-archive-*.md

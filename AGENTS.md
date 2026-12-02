@@ -9,7 +9,7 @@
 ## Playable release and local workflow
 
 - `npm ci` installs locked dependencies; `npm run dev` starts development. `npm run build` produces ordinary untracked `dist/`.
-- `npm run build:export` (also `tools/export-build.ps1`) generates the campaign `playable/` via Vite, including runtime assets and `release.json` source fingerprint. Serve `playable/index.html` over HTTP (e.g. `npm run preview:playable` or a static server). The main campaign is not a standalone file:// HTML.
+- `npm run build:export` (also `tools/export-build.ps1`) generates the campaign `playable/` via Vite, including runtime assets and `release.json` source fingerprint. Open generated `playable/FallOfCavalry_PLAYABLE.html` directly; serve the multi-file `playable/index.html` over HTTP (`npm run preview:playable`). Export embeds existing CDN/font resources at build time; network access is required for export.
 - After each runtime source change, regenerate and commit the matching `playable/` output with the source in the same commit. Never hand-edit, read wholesale, or independently develop generated bundles. If export cannot run, state the blocker; do not label a stale release current. Do not replace the separately maintained RTS HTML with a campaign export.
 - Use `[skip ci]` when Actions are prohibited. Do not create duplicate release or test reports, nor machine-specific configuration.
 
@@ -28,7 +28,7 @@
 
 ## Context and knowledge
 
-Search exact symbols with `rg`, inspect relevant implementations and immediate callers; avoid repository dumps, generated output, binary assets, old archives and unrelated branches. Preserve historical knowledge and decisions; use indexes rather than loading all documents. New substantive decisions belong in existing plans, not new refactor reports.
+Search exact symbols with `rg`, inspect relevant implementations and immediate callers; avoid repository dumps, generated output (excluded by `.ignore`), binary assets, old archives and unrelated branches. Preserve historical knowledge and decisions; use indexes rather than loading all documents. New substantive decisions belong in existing plans, not new refactor reports.
 
 - `docs/plans/README.md` — decision index.
 - `docs/plans/ai-thinking-136/second-pass/README.md` — CORE tracker; preserve IDs and acceptance state.
