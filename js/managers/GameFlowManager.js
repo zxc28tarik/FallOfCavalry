@@ -3,17 +3,14 @@
  * Game flow, pause state, start screen, and daily event effects extracted from main.js.
  */
 
-import * as utils from '../utils.js';
 import * as CONST from '../constants.js';
-import StartScreen from '../ui/start-screen.js';
-import { getRelation, setRelation } from '../systems/factions.js';
-import { EVENT_TYPES, getActiveEvents, getEventTypeLabel, createInitialEventState } from '../systems/events.js';
-import { showWinScreen, showLoseScreen } from '../ui/modals.js';
-import { applySettingsPatch, serializeSettings, deserializeSettings, createDefaultSettings } from '../systems/settings.js';
-import { readDevicePreferences, writeDevicePreferences, normalizeDevicePreferences, applyDevicePreferencesToSettings, DEFAULT_AUDIO } from '../systems/device-preferences.js';
-import { findFactionStartTile } from '../world/world-map-asset-loader.js';
-import { chooseSettlementStart, STARTING_ROSTER_COUNTS } from '../systems/new-game-start.js';
+import { createInitialEventState } from '../systems/events.js';
+import { serializeSettings, deserializeSettings } from '../systems/settings.js';
+import { readDevicePreferences, applyDevicePreferencesToSettings } from '../systems/device-preferences.js';
 import { ensureModeManager } from '../core/ModeManager.js';
+import { setupStartFlow, continueGame, setMapLoadingProgress, enterStart, enterMenu, startNewGame } from './game-start-flow.js';
+import { getDeviceAudio, persistDevicePreferences, applyDeviceAudio, applyMasterVolume, resetGameSettings, openSettings, closeSettings, applyGameSettingsPatch } from './game-settings-flow.js';
+import { applyDailyEventEffects, getCurrentEvents, refreshCurrentEventsSummary, evaluateCampaignOutcome, restartRun, showCampaignWin, showCampaignLose, setLastEventLog } from './game-campaign-flow.js';
 
 export class GameFlowManager {
   constructor(gameState) {
@@ -40,130 +37,15 @@ export class GameFlowManager {
   // ─── Phase 10C: Game flow methods ────────────────────────────────────────────
 
   setupStartFlow() {
-    const g = this.game;
-    if (!this.startScreen) {
-      this.startScreen = new StartScreen({
-        state: this.state,
-        saveSystem: g.saveManager.saveSystem,
-        onStart: async ({ faction, seed }) => {
-          this.state.seed = seed;
-          this.state.selectedFaction = {
-            id: faction.id,
-            name: faction.name,
-            color: faction.color,
-            doctrine: faction.doctrine,
-            desc: faction.desc,
-          };
-          if (this.state.player) {
-            this.state.player.gold = faction.startingGold;
-            this.state.player.renown = faction.startingRenown;
-            this.state.player.army = STARTING_ROSTER_COUNTS.infantry + STARTING_ROSTER_COUNTS.archer;
-          }
-          if (g.playerParty) {
-            g.playerParty.gold = faction.startingGold;
-            g.playerParty.renown = faction.startingRenown;
-            g.playerParty.factionId = faction.id;
-          }
-
-          try {
-            this.startScreen?.setLoading?.(true, 'Harita yukleniyor...');
-            this.startScreen?.setLoadingProgress?.(10, 'Harita verisi hazirlaniyor');
-            await g.worldManager.ensureWorldGenerated(seed);
-            this.startScreen?.setLoadingProgress?.(75, 'Harita gorselleri yukleniyor');
-            await g.renderManager?.loadSpriteAssets?.();
-            this.startScreen?.setLoadingProgress?.(100, 'Harita hazir');
-            if (!g.gameFlowManager.startNewGame()) throw new Error('No valid starting position or world');
-            console.info('[GameFlow] Game started after world load');
-          } catch (error) {
-            console.error('[GameFlow] Failed to start new game', error);
-            this.startScreen?.setInfoMessage?.('Dünya başlatılamadı. Yeniden dene veya başka bir dünya kodu seç.');
-          } finally {
-            this.startScreen?.setLoading?.(false);
-          }
-        },
-        onContinue: () => this.continueGame(),
-        onLoad: () => g.saveManager.openSaveLoadPanel(),
-        onBack: () => this.enterMenu(),
-      });
-    }
-
-    this.startScreen.bind({
-      factionGrid: utils.getEl('factionGrid'),
-      btnStart: utils.getEl('btnStart'),
-      btnContinue: utils.getEl('btnContinue'),
-      btnLoadStart: utils.getEl('btnLoadStart'),
-      btnBackToMainMenu: utils.getEl('btnBackToMainMenu'),
-      seedInput: utils.getEl('seedInput'),
-      randomSeedBtn: utils.getEl('randomSeedBtn'),
-      selectedFactionName: utils.getEl('selectedFactionName'),
-      selectedFactionDesc: utils.getEl('selectedFactionDesc'),
-      selectedFactionDoc: utils.getEl('selectedFactionDoc'),
-      selectedFactionArmy: utils.getEl('selectedFactionArmy'),
-      selectedFactionGold: utils.getEl('selectedFactionGold'),
-      selectedFactionRenown: utils.getEl('selectedFactionRenown'),
-      startSaveInfo: utils.getEl('startSaveInfo'),
-    });
+    return setupStartFlow.call(this);
   }
 
   continueGame() {
-    const g = this.game;
-    const canContinue = Boolean(g.saveManager.saveSystem?.hasSave?.());
-    g.hudManager?.setContinueEnabled?.(canContinue);
-    if (!canContinue) {
-      this.startScreen?.setInfoMessage?.('Kayit bulunamadi.');
-      return false;
-    }
-
-    const payload = g.saveManager.saveSystem?.loadLatest?.();
-    if (!payload) {
-      this.startScreen?.setInfoMessage?.('Kayit bulunamadi.');
-      return false;
-    }
-
-    const loadAndApply = async () => {
-      this.startScreen?.setLoading?.(true, 'Harita yukleniyor...');
-      this.startScreen?.setLoadingProgress?.(10, 'Harita verisi hazirlaniyor');
-      await g.worldManager.ensureWorldGenerated(payload?.game?.seed ?? this.state?.seed);
-      this.startScreen?.setLoadingProgress?.(75, 'Harita gorselleri yukleniyor');
-      await g.renderManager?.loadSpriteAssets?.();
-
-      const ok = g.saveManager.applySavePayload(payload, { slot: 'autosave' });
-      if (!ok) {
-        this.startScreen?.setInfoMessage?.('Kayit yuklenemedi.');
-        return false;
-      }
-      this.startScreen?.setLoadingProgress?.(100, 'Harita hazir');
-
-      if (!g.started && g.gameLoop?.start) {
-        g.started = true;
-        g.gameLoop.start();
-      }
-
-      g.mode = 'playing';
-      if (this.state?.mode !== 'map') this.switchMode('map');
-      g.saveManager.startAutosaveLoop();
-      g.hudManager?.setPaused?.(false);
-      g.hudManager?.setMenuVisible?.(false);
-      g.hudManager?.setSettingsVisible?.(false);
-      utils.safeClass(g.dom.startModal, 'add', 'hidden');
-      utils.safeClass(g.dom.mainMenuOverlay, 'add', 'hidden');
-      g.worldManager.clampCameraToWorld();
-      g.worldManager.updateTransientUIState();
-      console.info('[GameFlow] Save loaded after asset map load');
-      return true;
-    };
-
-    return loadAndApply().catch((error) => {
-      console.error('[GameFlow] Failed to continue game', error);
-      this.startScreen?.setInfoMessage?.('Kayit yuklenemedi.');
-      return false;
-    }).finally(() => {
-      this.startScreen?.setLoading?.(false);
-    });
+    return continueGame.call(this);
   }
 
   setMapLoadingProgress(percent, message = 'Harita yukleniyor') {
-    this.startScreen?.setLoadingProgress?.(percent, message);
+    return setMapLoadingProgress.call(this, percent, message);
   }
 
   setPaused(isPaused) {
@@ -200,30 +82,7 @@ export class GameFlowManager {
   }
 
   applyDailyEventEffects(day, activeEvents) {
-    const g = this.game;
-    if (!g.playerParty || !Array.isArray(activeEvents) || !activeEvents.length) return;
-    const eventsCfg = g.tuningManager.getEffectiveTuning().EVENTS || CONST.EVENTS;
-    const warTaxActive = activeEvents.some((event) => event?.type === EVENT_TYPES.WAR_TAX);
-    if (warTaxActive) {
-      g.playerParty.gold = Math.max(0, Math.floor(Number(g.playerParty.gold ?? 0) / Number(eventsCfg.WAR_TAX_GOLD_MULT ?? 1.15)));
-    }
-
-    const refugeeEvents = activeEvents.filter((event) => event?.type === EVENT_TYPES.REFUGEE_INFLUX);
-    if (refugeeEvents.length > 0) {
-      g.playerParty.renown = Math.max(0, Math.floor(Number(g.playerParty.renown ?? 0) + (Number(eventsCfg.REFUGEE_RENOWN_BONUS ?? 5) * refugeeEvents.length)));
-      refugeeEvents.forEach((event) => {
-        const sourceFaction = Array.isArray(event?.factionsInvolved)
-          ? event.factionsInvolved.find((id) => id && id !== 'player')
-          : null;
-        if (!sourceFaction) return;
-        const rel = getRelation(this.state.factions, 'player', sourceFaction, CONST.DIPLOMACY_RELATIONS);
-        setRelation(this.state.factions, 'player', sourceFaction, rel + 2, CONST.DIPLOMACY_RELATIONS);
-      });
-    }
-
-    if (warTaxActive || refugeeEvents.length > 0) {
-      g.gameFlowManager.setLastEventLog(`Day ${day}: ${warTaxActive ? 'War tax applied. ' : ''}${refugeeEvents.length > 0 ? 'Refugees supported.' : ''}`.trim());
-    }
+    return applyDailyEventEffects.call(this, day, activeEvents);
   }
 
   // ─── Phase 11A: Game loop & flow methods ─────────────────────────────────────
@@ -273,202 +132,77 @@ export class GameFlowManager {
   }
 
   enterStart() {
-    const g = this.game;
-    g.mode = 'menu';
-    g.hudManager?.setMenuVisible?.(false);
-    g.hudManager?.setSettingsVisible?.(false);
-
-    if (this.state?.mode !== 'start') {
-      this.switchMode('start');
-    } else {
-      g.uiManager.onModeChanged('menu', 'start');
-    }
-
-    if (typeof document !== 'undefined') {
-      document.getElementById('mainMenuOverlay')?.classList.add('hidden');
-    }
+    return enterStart.call(this);
   }
 
   enterMenu() {
-    const g = this.game;
-    if (g.started) this.stop();
-    g.saveManager?.stopAutosaveLoop?.();
-    g.mode = 'menu';
-    utils.safeClass(g.dom?.startModal, 'add', 'hidden');
-
-    g.hudManager?.setPaused?.(false);
-    g.hudManager?.setMenuVisible?.(true);
-    g.hudManager?.setSettingsVisible?.(false);
-
-    const canContinue = Boolean(g.saveManager.saveSystem?.hasSave?.());
-    g.hudManager?.setContinueEnabled?.(canContinue);
-    return true;
+    return enterMenu.call(this);
   }
 
   startNewGame() {
-    const g = this.game;
-    // Determine a valid position before entering the running map.
-    const factionId = this.state?.selectedFaction?.id;
-    const map = g.worldManager?.state?.map;
-    const mapData = map?.mapData || map?.__mapData || g.worldManager?.state?.mapData;
-    const tileSize = Number(CONST.WORLD?.TILE_SIZE) || 32;
-    const startTile = findFactionStartTile(mapData, factionId)
-      || chooseSettlementStart(mapData, factionId, (tx, ty) => !g.worldManager.getMovementContextAt?.((tx + 0.5) * tileSize, (ty + 0.5) * tileSize)?.blocked);
-    if (!startTile || !g.playerParty) return false;
-    if (startTile && g.playerParty) {
-      const startX = (startTile.tx + 0.5) * tileSize;
-      const startY = (startTile.ty + 0.5) * tileSize;
-      g.playerParty.x = startX;
-      g.playerParty.y = startY;
-      g.playerParty.destX = null;
-      g.playerParty.destY = null;
-      g.playerParty.hasDestination = false;
-      g.playerParty.vx = 0;
-      g.playerParty.vy = 0;
-      g.playerParty.moveState = 'idle';
-      if (this.state.player) Object.assign(this.state.player, { x: startX, y: startY, tx: startX, ty: startY });
-      const cam = this.state?.camera;
-      if (cam) {
-        cam.x = startX - CONST.GAME.VIEW_WIDTH / 2;
-        cam.y = startY - CONST.GAME.VIEW_HEIGHT / 2;
-      }
-      g.worldManager?.updateFogFromPlayer?.();
-    }
-    if (!this.start()) return false;
-    g.followParty = true;
-    if (g.playerParty) g.playerParty.selected = true;
-
-    g.mode = 'playing';
-    g.saveManager.startAutosaveLoop();
-    g.hudManager?.setMenuVisible?.(false);
-    g.hudManager?.setSettingsVisible?.(false);
-    g.hudManager?.setPaused?.(false);
-    return true;
+    return startNewGame.call(this);
   }
 
   getDeviceAudio() {
-    const g = this.game;
-    return { master: g.audioSystem?.masterVolume ?? DEFAULT_AUDIO.master,
-      music: g.audioSystem?.musicVolume ?? DEFAULT_AUDIO.music,
-      sfx: g.audioSystem?.sfxVolume ?? DEFAULT_AUDIO.sfx };
+    return getDeviceAudio.call(this);
   }
 
   persistDevicePreferences() {
-    const g = this.game;
-    g.devicePreferences = normalizeDevicePreferences({ ...this.getDeviceAudio(), ...g.settings });
-    g.devicePreferencesSaved = writeDevicePreferences(g.devicePreferences);
-    return g.devicePreferencesSaved;
+    return persistDevicePreferences.call(this);
   }
 
   applyDeviceAudio(patch = {}) {
-    const audio = this.game.audioSystem;
-    if (Object.hasOwn(patch, 'master')) audio?.setMasterVolume(patch.master);
-    if (Object.hasOwn(patch, 'music')) audio?.setMusicVolume(patch.music);
-    if (Object.hasOwn(patch, 'sfx')) audio?.setSfxVolume(patch.sfx);
-    this.persistDevicePreferences();
+    return applyDeviceAudio.call(this, patch);
   }
 
   applyMasterVolume(value) {
-    const numeric = Number(value);
-    if (!Number.isFinite(numeric)) return false;
-    this.applyDeviceAudio({ master: numeric > 1 ? numeric / 100 : numeric });
-    return true;
+    return applyMasterVolume.call(this, value);
   }
 
   resetGameSettings() {
-    this.applyGameSettingsPatch(createDefaultSettings(CONST.SETTINGS));
-    this.applyDeviceAudio(DEFAULT_AUDIO);
+    return resetGameSettings.call(this);
   }
 
   // ─── Phase 12B: Campaign, settings, and event methods ────────────────────────
 
   getCurrentEvents(day = Number(this.state?.day ?? 1)) {
-    this.state.events = this.state.events && typeof this.state.events === 'object' ? this.state.events : createInitialEventState();
-    return getActiveEvents(this.state.events, day);
+    return getCurrentEvents.call(this, day);
   }
 
   refreshCurrentEventsSummary(day = Number(this.state?.day ?? 1)) {
-    const activeEvents = this.getCurrentEvents(day);
-    const summary = activeEvents.slice(0, 3).map((event) => {
-      const suffix = event?.cityId || event?.regionId || 'Active';
-      return `${getEventTypeLabel(event?.type)} (${suffix})`;
-    }).join(', ');
-    this.state.currentEventsSummary = summary ? `Events: ${summary}` : 'Events: None';
-    return activeEvents;
+    return refreshCurrentEventsSummary.call(this, day);
   }
 
   evaluateCampaignOutcome() {
-    const g = this.game;
-    if (!g.playerParty || this.state?.campaignEnded) return null;
-    if ((g.playerParty.renown ?? 0) >= CONST.CAMPAIGN_OBJECTIVES.WIN_RENOWN) return 'win';
-    if ((g.playerParty.gold ?? 0) >= CONST.CAMPAIGN_OBJECTIVES.WIN_GOLD) return 'win';
-
-    const livingUnits = (g.playerParty.roster || []).filter((unit) => (unit?.hp ?? 0) > 0);
-    if (livingUnits.length === 0) return 'lose';
-    if ((g.playerParty.gold ?? 0) <= CONST.CAMPAIGN_OBJECTIVES.LOSE_GOLD
-      && (g.playerParty.starveDays ?? 0) >= CONST.CAMPAIGN_OBJECTIVES.LOSE_STARVE_DAYS) return 'lose';
-    return null;
+    return evaluateCampaignOutcome.call(this);
   }
 
   restartRun() {
-    if (typeof window !== 'undefined' && typeof window.location?.reload === 'function') {
-      window.location.reload();
-      return true;
-    }
-    return false;
+    return restartRun.call(this);
   }
 
   showCampaignWin() {
-    const g = this.game;
-    if (this.state?.campaignEnded) return;
-    if (this.state) this.state.campaignEnded = 'win';
-    g.gameFlowManager.setPaused(true);
-    showWinScreen({
-      party: g.playerParty,
-      day: this.state?.day ?? 1,
-      onNewRun: () => this.restartRun(),
-    });
+    return showCampaignWin.call(this);
   }
 
   showCampaignLose() {
-    const g = this.game;
-    if (this.state?.campaignEnded) return;
-    if (this.state) this.state.campaignEnded = 'lose';
-    g.gameFlowManager.setPaused(true);
-    showLoseScreen({
-      party: g.playerParty,
-      day: this.state?.day ?? 1,
-      onNewRun: () => this.restartRun(),
-    });
+    return showCampaignLose.call(this);
   }
 
   openSettings() {
-    const g = this.game;
-    g.input?.reset?.();
-    g.uiManager.settingsUI?.show?.();
-    g.hudManager?.setSettingsVisible?.(true);
-    return true;
+    return openSettings.call(this);
   }
 
   closeSettings() {
-    const g = this.game;
-    g.uiManager.settingsUI?.hide?.();
-    g.hudManager?.setSettingsVisible?.(false);
-    return true;
+    return closeSettings.call(this);
   }
 
   applyGameSettingsPatch(patch = {}) {
-    const g = this.game;
-    g.settings = applySettingsPatch(g.settings, patch, CONST.SETTINGS);
-    this.state.settings = serializeSettings(g.settings);
-    this.persistDevicePreferences();
-    if (g.uiManager.settingsUI?.visible) g.uiManager.settingsUI.syncFromState();
+    return applyGameSettingsPatch.call(this, patch);
   }
 
   setLastEventLog(message, durationMs = 3000) {
-    if (!this.state) return;
-    this.state.lastEventLog = typeof message === 'string' ? message : '';
-    this.state.lastEventLogUntil = Date.now() + durationMs;
+    return setLastEventLog.call(this, message, durationMs);
   }
 
   togglePaused() {

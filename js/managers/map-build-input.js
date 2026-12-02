@@ -1,12 +1,6 @@
-import { getBuildingDef } from '../data/building-defs.js';
+import { getBuildingDef, MAP_BUILD_DEF_LABEL } from '../data/building-defs.js';
 
 const MAP_BUILD_DEF_ORDER = Object.freeze(['wall', 'gatehouse', 'keep', 'granary']);
-const MAP_BUILD_DEF_LABEL = Object.freeze({
-  wall: 'Duvar',
-  gatehouse: 'Kapi',
-  keep: 'Keep',
-  granary: 'Ambar',
-});
 
 export function ensureMapBuildModeState() {
     const g = this.game;

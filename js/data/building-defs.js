@@ -83,3 +83,10 @@ export function getBuildingDef(defId) {
 export function listBuildingDefs() {
   return Object.values(BUILDING_DEFS);
 }
+
+export const MAP_BUILD_DEF_LABEL = Object.freeze({
+  wall: 'Duvar',
+  gatehouse: 'Kapi',
+  keep: 'Keep',
+  granary: 'Ambar',
+});

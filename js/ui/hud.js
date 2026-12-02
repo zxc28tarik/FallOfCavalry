@@ -8,14 +8,11 @@ import { TUTORIAL_HINTS, FACTIONS, GAME, WORLD } from '../constants.js';
 import { getWorldHudModel } from './world-hud-model.js';
 import { getBattleHudModel } from './battle-hud-model.js';
 import { getActiveRegionModifiers } from '../systems/region-state.js';
-import { getBuildingDef } from '../data/building-defs.js';
+import { getBuildingDef, MAP_BUILD_DEF_LABEL } from '../data/building-defs.js';
 
 function mapBuildLabel(defId) {
   const key = String(defId || '').toLowerCase();
-  if (key === 'wall') return 'Duvar';
-  if (key === 'gatehouse') return 'Kapi';
-  if (key === 'keep') return 'Keep';
-  if (key === 'granary') return 'Ambar';
+  if (Object.hasOwn(MAP_BUILD_DEF_LABEL, key)) return MAP_BUILD_DEF_LABEL[key];
   const def = getBuildingDef(key);
   if (!def) return 'Yapi';
   return String(def.id || 'Yapi');
