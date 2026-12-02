@@ -1,35 +1,16 @@
+import { hashStr, mulberry32, clamp } from '../shared/math-random.js';
 import * as CONST from '../constants.js';
 import { getTradeGoodDefinition } from '../constants/trade-goods.js';
 import { getStance } from './factions.js';
 import { getWarTradeTariffMultiplier } from './events.js';
 
 function hashSeed(input) {
-  const str = String(input || 'seed');
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i += 1) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-function mulberry32(seed) {
-  let t = seed >>> 0;
-  return () => {
-    t += 0x6D2B79F5;
-    let x = Math.imul(t ^ (t >>> 15), 1 | t);
-    x ^= x + Math.imul(x ^ (x >>> 7), 61 | x);
-    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-  };
+  return hashStr(String(input || 'seed'));
 }
 
 function ensureInventory(party) {
   if (!party.inventory || typeof party.inventory !== 'object') party.inventory = { items: [], capacity: null };
   if (!Array.isArray(party.inventory.items)) party.inventory.items = [];
-}
-
-function clamp(value, min, max) {
-  return Math.max(min, Math.min(max, value));
 }
 
 function normalizeMarket(market) {

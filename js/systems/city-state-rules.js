@@ -1,3 +1,4 @@
+import { hashStr } from '../shared/math-random.js';
 import * as CONST from '../constants.js';
 import { CITY_SERVICE, getCityBuildingDef, listInfrastructureBuildingIds } from '../data/city-building-catalog.js';
 import { getRecordedSettlementOwner } from './settlement-ownership.js';
@@ -106,13 +107,7 @@ export function getCurrentOwnerFactionId(settlement) {
 }
 
 function hashString(input) {
-  const text = String(input || '');
-  let hash = 2166136261;
-  for (let i = 0; i < text.length; i += 1) {
-    hash ^= text.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
+  return hashStr(String(input || ''));
 }
 
 function rotateList(items, offset = 0) {

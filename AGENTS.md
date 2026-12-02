@@ -16,14 +16,16 @@
 | World and map | `js/managers/WorldGenManager.js` (generation flow, map queries), `js/managers/WorldManager.js` + `world-camera-coordinates.js`, `world-building-manager.js`, `world-quest-effects.js`, `WorldSimManager.js` + `world-sim-*` siblings, `js/world/world-generator.js` (terrain, nature, settlements, territory, identity, transport sibling modules), `js/world/map-data.js` (typed storage), `legacy-map-view.js`, `world-map-asset-loader.js` + visual/IO siblings |
 | Drawing | `js/managers/RenderManager.js` + `render-*-flow.js`, `render-assets.js`, `render-screen-ui.js`; `js/rendering/world-render-helpers.js` (primitives and glyphs), `js/rendering/dimetric/` (terrain cache, palette, painter, base pass); legacy world fallback remains active |
 | Encounters | `js/managers/EncounterManager.js`, `encounter-options.js`, `encounter-battle-handoff.js` |
-| Battle | `js/managers/BattleManager.js`, `battle-combat.js` → damage/morale, command control, simulation loop; `battle-outcome.js`, `js/battle/` |
-| City and economy | `js/managers/CityManager.js`, `js/managers/EconomyManager.js` + `economy-*` siblings, `js/ui/city-services.js`, `js/ui/city-service-panels.js` → building/economic panels, `js/systems/contracts.js` + generation, `js/systems/city-state.js` + rules/parcels, `js/data/city-building-catalog.js` + grouped building definitions, `js/systems/`, `js/data/` |
+| Battle | `js/managers/BattleManager.js`, roster/deployment modules, `battle-combat.js` → damage/morale, command control, simulation loop; `battle-outcome.js`, `js/battle/` |
+| City and economy | `js/managers/CityManager.js`, `js/managers/EconomyManager.js` + `economy-*` siblings, `js/ui/city-services.js` + actions/scene presentation, `js/ui/city-service-panels.js` → building/economic panels, `js/systems/contracts.js` + generation, `js/systems/city-state.js` + rules/parcels, `js/data/city-building-catalog.js` + grouped building definitions, `js/systems/`, `js/data/` |
 | UI and input | `js/ui/` (`hud.js` + `hud-live-panels.js`), `js/managers/UIManager.js` + `ui-dom.js`, `ui-components.js`, `css/styles.css` (ordered CSS imports), `js/managers/InputManager.js`, `map-build-input.js`, `keyboard-input.js` |
-| Save and settings | `js/managers/SaveManager.js`, `js/managers/save-payload.js` → write/restore, `js/systems/save-system.js`, `js/core/state.js` + observer/serialization, `js/managers/TuningManager.js` + defaults |
+| Save and settings | `js/managers/SaveManager.js`, `js/systems/save-normalization.js`, `js/managers/save-payload.js` → write/restore, `js/systems/save-system.js`, `js/core/state.js` + observer/serialization, `js/managers/TuningManager.js` + defaults |
 | Local development | `package.json` (npm ci, npm run dev), Vite; existing tests under `tests/` and `js/battle/` |
 | Standalone 3D experiment | `FOC-Visual-Sandbox/` — separate from main entry |
 
 ## Context budget
+
+- Shared helpers: `js/shared/math-random.js`, `dom-canvas.js`, `collections-grid.js`; `js/utils.js` is the compatibility facade. World AI: `js/systems/world-ai.js` → geometry/spawn/motion; POI: `poi-system.js` → `poi-outcomes.js`.
 
 - Search exact symbols/paths with `rg` first; open only relevant functions and immediate callers. Facade files point to implementations. Avoid full-repository dumps, binary assets, generated output and the standalone sandbox unless in scope.
 - Do not load all historical plans, reports or CORE decisions for routine implementation. Use the index to locate the specific approved decision; preserve its content.
