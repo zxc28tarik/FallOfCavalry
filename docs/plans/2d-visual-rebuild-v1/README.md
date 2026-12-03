@@ -1,5 +1,7 @@
 # Fall of Cavalry WEB — 2D Görsel Yeniden Kurulum V1
 
+**Güncel kullanım (V2 sonrası):** 215 özgün görev/kapı, CSV/JSON, sanat teslimi ve G14 son faz kuralı geçerlidir; [V2 karar ve uyum defteri](../web-rebuild-v2/03_KARAR_RISK_VE_UYUM.md) eski dünya assetlerinin silinmesini ve **pilot bölgesiz tam dünya veri üretimini** kesinleştirir. 1648 mevcut asset varsayımı, eski dünya verisini koruma veya geri getirme ve küçük coğrafi pilot önerileri geçersizdir. Görsel pilot/örnekleme ayrı, izinli G02/G03 çalışmasıdır; D00/D01 tam dünya kapsamını küçültmez. Aşağıdaki ilk oturum durumları tarihsel, takip dosyaları özgün kayıt niteliğindedir.
+
 **Hazırlanma:** 17 Kasım 2026. **Yalnızca plan tamamlandı; üretim ve GitHub değişikliği yapılmadı.**
 
 ## Kesin kararlar

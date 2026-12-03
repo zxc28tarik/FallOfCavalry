@@ -1,5 +1,7 @@
 # FOC Web Plan Paketi — 17 Kasım 2026
 
+**Güncel kullanım (V2 sonrası):** Bu paket tarihsel V1 planı ile geçerli ayrıntılı 72 görev/bağımlılığı birlikte taşır. [V2 karar ve uyum defteri](../web-rebuild-v2/03_KARAR_RISK_VE_UYUM.md) ve [V2 yürütme merkezi](../web-rebuild-v2/README.md) önceliklidir. Aşağıdaki GitHub'a push yapılmadı, sanat donduruldu ve salt planlama ifadeleri 17 Kasım başlangıç bağlamıdır; güncel geliştirme yetkisi veya durum değildir. Yeni dünya/art üretimi V2 onay kapılarına bağlıdır.
+
 **Web repo:** https://github.com/zxc28tarik/FallOfCavalry  
 **Unity repo:** https://github.com/zxc28tarik/FallOfCavalry-Unity (değiştirilmeyecek)
 

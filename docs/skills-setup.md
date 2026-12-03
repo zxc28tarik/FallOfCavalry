@@ -1,5 +1,7 @@
 # FallOfCavalry Skill Setup
 
+**İsteğe bağlı Claude Code notu:** Yerel Claude skill'leri Codex için önkoşul değildir. Codex başlangıç belgesi [AGENTS.md](../AGENTS.md), güncel belge yönlendirmesi [plans/README.md](plans/README.md). Aşağıdaki komutlar yalnız ilgili araç ve açık izin varsa uygulanır.
+
 Project-specific Claude Code skills are kept local under `.claude/skills/`.
 That directory is intentionally ignored by git, so these skills must be
 recreated when moving to a new machine or fresh checkout.

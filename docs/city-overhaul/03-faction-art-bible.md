@@ -1,5 +1,7 @@
 # Faction Art Bible
 
+**Güncel sanat sınırı:** HoMM3 esintisi biçimsel referanstır; oyun görsellerini kopyalama, eski asset/paletleri geri getirme veya onaysız nihai sanat üretme yetkisi değildir. [V2 K-02–K-05 ve G02/G14](../plans/web-rebuild-v2/03_KARAR_RISK_VE_UYUM.md) geçerlidir. Alan, doluluk, base/overlay ve hotspot tasarımı korunur.
+
 ## Genel Sanat Dili
 - 2D strateji oyunu asset mantigi.
 - HOMM3 esintili, okunakli ve oyun ici tekrar kullanima uygun siluet.

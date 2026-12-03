@@ -1,5 +1,7 @@
 # Regression Checklist (Manual)
 
+**Kapsam:** Tarihsel manuel kontrol senaryoları; gerçek oyun akışı ve kısayollar mevcut kaynakla yeniden eşleştirilmeden güncel kabul protokolü sayılmaz. [V2 QA kapıları](plans/web-rebuild-v2/04_KABUL_QA_KAPILARI.md), ilgili CORE kayıtları ve görevde izin verilen doğrulama yöntemi önceliklidir. Bu liste test çalıştırma emri veya PASS kanıtı değildir.
+
 ## Map
 - Start new game, verify map renders and HUD values update.
 - Toggle pause/resume with `Esc` from map.

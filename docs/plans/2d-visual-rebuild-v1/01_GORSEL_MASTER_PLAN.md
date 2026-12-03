@@ -1,5 +1,7 @@
 # FOC WEB — SIFIRDAN 2D GÖRSEL YENİDEN KURULUM MASTER PLANI
 
+**Güncel karar farkı:** V1'in 17 Kasım varsayımları tarihsel; [V2 K-05/K-09](../web-rebuild-v2/03_KARAR_RISK_VE_UYUM.md) ile eski dünya veri/artı silindi, yeni dünya veri üretimi D00/D01 tam kapsamlı ve pilot bölgesiz. Küçük coğrafi pilot, mevcut eski atlası koruma ve eski sınır/veri varsayımları güncel hüküm değildir. 2D özgün üretim, G14, sanat onayı ve teknik görsel entegrasyon şartları korunur.
+
 **Belge:** V1 · **Tarih:** 17.11.2026 · **Yetkili depo:** https://github.com/zxc28tarik/FallOfCavalry · **İncelenen main HEAD:** `f377c72f0c094f274a72239fa477f996a21af114` (08.06.2026).
 
 ## 1. Ne yapıyoruz, ne yapmıyoruz?

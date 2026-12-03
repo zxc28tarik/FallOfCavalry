@@ -1,5 +1,7 @@
 # FALL OF CAVALRY — WEB BAĞIMSIZ GELİŞTİRME MASTER PLANI (V1)
 
+**Okuma statüsü:** 17 Kasım tarihli kaynak envanteri, hasar gözlemleri ve başlangıç kararları tarihsel kanıttır. 72 iş kaydı ve henüz geçerli gereksinimler korunur; güncel karar ve uygulama için [V2 uyum defteri](../web-rebuild-v2/03_KARAR_RISK_VE_UYUM.md), [CORE](../ai-thinking-136/README.md) ve gerçek kaynak esas. Eski dünya varlıkları artık mevcut kabul edilmez; ayrı WebGL RTS ve Unity otomatik birleştirilmez.
+
 **Tarih:** 17 Kasım 2026  
 **Kapsam:** Sadece `zxc28tarik/FallOfCavalry` web oyunu; Unity projesi bu planın kapsamı dışındadır.  
 **Durum:** Denetim ve planlama belgesi; kod değişikliği yapılmadı.  

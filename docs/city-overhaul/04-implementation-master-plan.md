@@ -1,5 +1,7 @@
 # Implementation Master Plan
 
+**Durum notu:** Bu belge şehir alt sisteminin tasarım ve tarihsel faz kayıtlarını tutar. Eski test kutuları yalnız kendi tarihsel kapsamına aittir. Güncel kabul için [CORE 17–25](../plans/ai-thinking-136/README.md) ve [V2 karar kapıları](../plans/web-rebuild-v2/03_KARAR_RISK_VE_UYUM.md) ile gerçek kaynak/kanıt esas alınır; bekleyen askerî/liman ve final sanat kararları korunur.
+
 ## Belgenin Amaci
 Bu belge sehir sahnesi sisteminin yasayan uygulama planidir. Kod, dokuman, sanat teslimi ve test ilerlemesi burada tutulur.
 

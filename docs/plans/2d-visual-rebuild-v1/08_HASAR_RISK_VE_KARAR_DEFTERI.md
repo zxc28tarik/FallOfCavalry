@@ -1,5 +1,7 @@
 # FOC WEB — GÖRSEL HASAR TESPİTİ, RİSKLER VE KARAR DEFTERİ
 
+**Okuma statüsü:** 17 Kasım envanteri tarihsel kanıt. Eski dünya/zemin/ağaç/palet varlıklarının mevcut olduğu varsayımlar [18 Kasım silme kararı](../2026-11-18-requested-legacy-world-art-deletion.md) ile geçersizdir. Güncel karar ve risk kapıları [V2 defterinde](../web-rebuild-v2/03_KARAR_RISK_VE_UYUM.md); özgün V-H kimlikleri ve diğer kararların gerekçeleri korunur.
+
 ## 1. Kanıt seviyesi ve durum
 
 - **D/GitHub:** 17.11.2026 incelemesinde mevcut web/main kodundan doğrudan doğrulandı.

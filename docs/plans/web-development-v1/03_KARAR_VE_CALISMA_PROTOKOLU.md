@@ -1,5 +1,7 @@
 # FOC WEB — KARAR DEFTERİ VE AGENT ÇALIŞMA SÖZLEŞMESİ V1
 
+**Durum sınırı:** Bu tablonun özgün DEC kimlikleri ve tarihsel durumları değiştirilmez. DEC-002/003 ilk planlama bağlamıdır; daha sonraki 18 Kasım V2 kararları yeni özgün 2D ve tam dünya iş akışını belirler. Güncel yetki/karar kapıları: [V2](../web-rebuild-v2/03_KARAR_RISK_VE_UYUM.md) ve [AGENTS.md](../../../AGENTS.md).
+
 **Aktif kaynak:** `zxc28tarik/FallOfCavalry` (`main` başlangıç HEAD: `f377c72`)  
 **Kapsam dışı:** `zxc28tarik/FallOfCavalry-Unity`  
 **Etiket açıklaması:** `USER_DECIDED` kullanıcı açıkça seçti; `PROPOSED` kullanıcı onayı bekleniyor; `PENDING` soru açık; `SUPERSEDED` sonraki kararla geçersiz.

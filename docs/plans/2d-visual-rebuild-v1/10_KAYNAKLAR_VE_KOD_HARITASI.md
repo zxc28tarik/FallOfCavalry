@@ -1,5 +1,7 @@
 # FOC WEB — KAYNAKÇA VE KOD OTORİTESİ
 
+**Tarihsel kaynak haritası:** 17 Kasım bağlantıları o tarihteki kaynak yapısına aittir; güncel kod yolu [AGENTS.md](../../../AGENTS.md) ve gerçek kaynak üzerinden bulunur. Silinmiş world-map/terrain/palette dosyaları için [silme kaydı](../2026-11-18-requested-legacy-world-art-deletion.md) ve başlangıç SHA kullanılır; eski main bağlantısı mevcut varlık iddiası değildir.
+
 ## A. Canlı web GitHub kaynakları (17 Kasım 2026'da incelendi)
 
 - Repo: https://github.com/zxc28tarik/FallOfCavalry
