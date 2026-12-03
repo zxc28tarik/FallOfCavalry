@@ -1,6 +1,6 @@
 # Aşama takibi
 
-Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; engel varsa kaydet, tamamlandı sayma.
+İlk turun kapsam durumu (30 Kasım 2026); teknik DONE yalnız ilgili kanıtlı kapsamdır, ikinci tur kabulü değildir. PLANNED / IN_PROGRESS / BLOCKED / DONE. İkinci tur için [TRACKER.csv](second-pass/TRACKER.csv). Tarihsel kronoloji [arşivde](../../archive/2026-12-02-plan-and-core-history.md).
 
 | No | Alan | Alt başlık | Durum | Kayıt |
 |---|---|---:|---|---|
@@ -140,78 +140,3 @@ Durum: PLANNED / IN_PROGRESS / BLOCKED / DONE (kanıtlı). Hedef 136 sıra; enge
 | 134 | Sistemler arası bütünlük | 20 | BLOCKED | [134](stages/134-cross-system-qa-scope.md) |
 | 135 | Tarihsel içerik | 18 | BLOCKED | [135](stages/135-historical-content-scope.md) |
 | 136 | Paketleme ve yayınlama | 14 | IN_PROGRESS | [136](stages/136-first-pass-release-audit.md) |
-
-## 30 Kasım — önceki kararların devri
-[Hat uzlaştırma kaydı](BRANCH-RECONCILIATION-2026-11-30.md) ve [136 alan dizini](PRIOR-STAGE-INDEX.md). 01–05 DONE yalnız kök web kapsamı; 06C kök web testleri PASS, ancak 3D hattı kabul edilmedi ve önceki kullanıcı KISS kısıtlarıyla çelişen Canvas HUD port edilmeyecek. 06 BLOCKED: IMP-15D doğal savaş testi FAIL. 07 ve sonraki aşamalar PLANNED; önceki 247 karar yeniden icat edilmez. MASTER değişmedi.
-
-- 30 Kasım devam: IMP-15D 13/26 unfinished; 3D entegre dalda geçici geri dönüş eb61a0fcdc3ac7c95817503a55978919d37c87f7. IMP-15D aday ve geçmiş korunur. 06 BLOCKED, yeniden doğrulama beklenir. Ayrıntı: [hat uzlaştırma kaydı](BRANCH-RECONCILIATION-2026-11-30.md).
-
-- 30 Kasım: [07 şehir ön incelemesi](stages/07-city-ui-preaudit.md) kaynakları ve 22 alt başlık korunarak hazırlandı. 07 PLANNED; 06 kabulü tamamlanmadan kod değişikliği yok.
-
-- 30 Kasım devam: 06 doğru 3D IMP-15C geri yükleme exact SHA eb61a0fcdc3ac7c95817503a55978919d37c87f7 beş test PASS; DONE yalnız HUD değerlendirmesi, ertelenen ve IMP-15D ayrı açık. Eski Canvas HUD port edilmez; root UI çelişkisi açık. 07 IN_PROGRESS, gerçek kaynak eksikleri üzerine küçük kod değişikliği ve test.
-
-- 30 Kasım: kullanıcı isteğiyle 09+10 ve sonraki işler ikişerli paket; her sıra ve ayrı test kabulü korunur. 08 FAIL, 08C düzeltildi ama yeni test bekleniyor. 09/10 IN_PROGRESS, DONE değil.
-
-- 30 Kasım: 08/09/10 exact f0036dac54fc95168f165e93e542d7219d78e6eb Web validation + Chromium PASS; mevcut teknik kapsam DONE. 11/12 IN_PROGRESS, nihai D00/G02/G03 kararları açık; yeni atlas/asset üretilmez.
-
-- 30 Kasım: 11/12 exact 75a1ade5757e577c9fd58ace8cc2ccfbb646f22c Chromium PASS, full test FAIL 937 passed/1 failed/1 skipped (kamera sarsıntısı random assertion). 13+14 aynı pakette, test düzeltmesi dahil; 11–14 IN_PROGRESS. Final dünya/sanat onay kapıları değişmedi.
-
-- 30 Kasım: 11–14 exact 2952b49ee5b6fc8c4e02017ebf10dae315e2089f Web + Chromium PASS; mevcut teknik kapsam DONE. Nihai coğrafya/art ve aktif rota/kalıcı varlık sistemi açık. 15/16 IN_PROGRESS; yeni CI bekleniyor.
-
-- 30 Kasım: 15/16 exact 2b7ed6947b593db216ad0b18c468a726569c35b3 Web validation PASS, Chromium FAIL worldHudPause hidden before overview step. 17/18 code/validation IN_PROGRESS. Yeni browser test failure-runtime diagnostics, assertion korunur. 15–18 exact CI bekleniyor; final atlas/art açık.
-
-- 30 Kasım: 15–18 exact 563a570baa3a8ccedf88570e538cf0d1fff7d083 Web/Chromium PASS, overview hidden 447541 pixels/leaked 0/visible 70. Mevcut teknik kapsam DONE, doğal HUD hatası tekrarlanmadı ama kök neden kesin değil. 19–20 IN_PROGRESS.
-
-- 30 Kasım: 19/20 exact 401b42bddd2cfc46ef5e3bd1659d1725b04c5fb3 Web/Chromium PASS; mevcut teknik kapsam DONE. 21/22 IN_PROGRESS. Final bina çizimi, gerçek hizmet ve altyapı simülasyonu açık.
-
-- 30 Kasım: 21/22 exact fc4201eeac2a28e413bfccd2dd874f4b554336fb Web + Chromium PASS, mevcut teknik kapsam DONE. 23/24 IN_PROGRESS, demografi ve idari organik simülasyon açık.
-
-- 30 Kasım: 23/24 exact 0028bbc11d1225f790df8524bdb53e8e803e74f6 Web/Chromium PASS, mevcut teknik kapsam DONE. 25/26 IN_PROGRESS; gerçek estate ve tam ekonomi simülasyonu açık.
-
-- 30 Kasım: 25/26 exact 0084dbe829e4bb910f8c0ab7cfbba9daab886edb Web + Chromium PASS, mevcut teknik kapsam DONE. 27/28 IN_PROGRESS; gerçek üretim ve bağımsız depolar açık.
-
-- 30 Kasım: 27/28 exact 65448966b03ed0be59bfc43540ae584b6be4e44b Web/Chromium PASS, teknik kapsam DONE. 29/30 IN_PROGRESS, gerçek üretim/talep ve finans defteri açık.
-
-- 30 Kasım: 29/30 exact d064b9b935a6f17ffb16ba93fa91a0b46553e727 Web/Chromium PASS, teknik kapsam DONE. Kullanıcı 31–34 ile dörderli ilerleme istedi. 31–34 IN_PROGRESS; gerçek ticari ağ, kervan ekonomisi ve kişi sicili açık.
-
-- 30 Kasım: 31–34 exact 530eee38b12409debb960ef167ee8ab6fa292fa3 Web/Chromium PASS, mevcut teknik kapsam DONE. 35–38 IN_PROGRESS; 35/38 tasarım kaydı, gerçek sistem bloke; 36/37 mevcut teknik düzeltmeler, exact CI açık. 35/38 sonraki test geçse bile gerçek uygulama kabulü değildir.
-
-- 30 Kasım: exact 48fa08ac868a8427a472b0279caf32924021c638 Web/Chromium PASS; 36/37 teknik kapsam DONE, 35/38 BLOCKED. 39 mevcut party kayıt düzeltmesi IN_PROGRESS. 40/41/42 tasarım önerileri BLOCKED; kalıcı kişi sicili ve bağlantılı görev/ekonomi mimarisi açık. 36 teknik DONE, 1 IN_PROGRESS, 5 BLOCKED, 94 henüz ele alınmadı.
-
-- 30 Kasım: 39–42 exact dc35f203854dbbbd2a5e7ef2186eedb5a56a5722 Web/Chromium PASS; 39 teknik DONE, 40–42 BLOCKED. 43/44 BLOCKED; 45/46 mevcut kayıt ve ödeme kontrolü IN_PROGRESS. 37 teknik DONE, 7 BLOCKED, 2 IN_PROGRESS, 90 henüz ele alınmadı.
-
-- 30 Kasım: 45/46 exact 07d22a0758c989ede14a90380893b8eda1310aab Web/Chromium PASS; teknik DONE. 47/49 BLOCKED; 48/50 mevcut teknik kontrol IN_PROGRESS. 39 teknik DONE, 9 BLOCKED, 2 IN_PROGRESS, 86 henüz ele alınmadı.
-
-- 30 Kasım: 48/50 exact 99166dd1ddd155166a11535ca2dedfc50170ba7e Web/Chromium PASS; teknik DONE. 51 BLOCKED; 52–54 teknik kayıt kontrolleri IN_PROGRESS. 41 teknik DONE, 10 BLOCKED, 3 IN_PROGRESS, 82 henüz ele alınmadı.
-
-- 30 Kasım: 52–54 exact 12b4f12109ef30b67edbd2c1e39c7f485e6dcc37 Web/Chromium PASS; teknik DONE. 55 BLOCKED; 56–58 kayıt/sunum kontrolleri IN_PROGRESS. 44 teknik DONE, 11 BLOCKED, 3 IN_PROGRESS, 78 henüz ele alınmadı.
-
-- 30 Kasım: 56–58 exact a6e54170b37710a8972b91a9e4dc9e1b2fb82f72 Web/Chromium PASS; teknik DONE. 55 BLOCKED. 59/61/62 mevcut kayıt ve rapor kontrolleri IN_PROGRESS; 60 BLOCKED. 47 teknik DONE, 12 BLOCKED, 3 IN_PROGRESS, 74 henüz ele alınmadı.
-
-- 30 Kasım: 59/61/62 exact ff5decec2e38e3238afa66da6c4819e3ddf24a0a Web/Chromium PASS; teknik DONE. 60 BLOCKED. 63 moral raporu IN_PROGRESS; 64–66 BLOCKED, mevcut içerik ve G14 kararı korunur. 50 teknik DONE, 15 BLOCKED, 1 IN_PROGRESS, 70 henüz ele alınmadı.
-
-- 30 Kasım: 63 düzeltme ve regresyon 5881f333d777ec6669ff259c64f4377525ccf3a1; exact CI henüz doğrulanmadı. 67/70 mevcut kayıt/profil kontrolleri IN_PROGRESS; 68/69 BLOCKED. 50 teknik DONE, 17 BLOCKED, 3 IN_PROGRESS, 66 henüz ele alınmadı. G14 ve ayrı 3D kararları korunur.
-
-- 30 Kasım: 71/73 BLOCKED; 72/74 mevcut arayüz ve veri sınırı kontrolleri IN_PROGRESS. 63/67/70 exact CI doğrulanmadı. 50 teknik DONE, 19 BLOCKED, 5 IN_PROGRESS, 62 henüz ele alınmadı.
-
-- 30 Kasım: 75/78 arayüz ve animasyon kayıt bütünlüğü IN_PROGRESS; 76/77 kapsam açık BLOCKED. 50 teknik DONE, 21 BLOCKED, 7 IN_PROGRESS, 58 henüz ele alınmadı. Exact CI doğrulanmadı.
-
-- 30 Kasım: kullanıcı ilk turu 136'ya kadar genel paketlerle sürdürmeyi, ana dal genel kabulünden sonra alt karar düzeyinde ayrıntılı ikinci turu istedi. 79 görsel metadata IN_PROGRESS; 80–82 BLOCKED. 50 teknik DONE, 24 BLOCKED, 8 IN_PROGRESS, 54 henüz ele alınmadı. Exact CI doğrulanmadı; ilk tur kapsam kaydı tam geliştirme değil.
-
-- 30 Kasım: 85 mevcut sonuç ekranı veri bütünlüğü IN_PROGRESS; 83/84/86 BLOCKED. 50 teknik DONE, 27 BLOCKED, 9 IN_PROGRESS, 50 henüz ele alınmadı. Exact CI açık; ilk tur kapsam kaydı tam geliştirme değildir.
-
-- 30 Kasım: 88 mevcut görsel havuz ve metadata kontrolleri IN_PROGRESS; 87/89/90 BLOCKED. 50 teknik DONE, 30 BLOCKED, 10 IN_PROGRESS, 46 henüz ele alınmadı. Exact CI açık; yeni sanat yok.
-
-- 30 Kasım: 92 görünürlük sorgusu ve 93 frame sözleşmesi IN_PROGRESS; 91/94 BLOCKED. 50 teknik DONE, 32 BLOCKED, 12 IN_PROGRESS, 42 henüz ele alınmadı. Exact CI açık; yeni sanat veya dünya verisi yok.
-
-- 30 Kasım: 95 animasyon havuzu yaşam döngüsü IN_PROGRESS; 96–98 BLOCKED. 50 teknik DONE, 35 BLOCKED, 13 IN_PROGRESS, 38 henüz ele alınmadı. Exact CI açık; yeni klip veya sanat yok.
-
-- 30 Kasım: 102 kampanya simülasyonu yapılandırma bütünlüğü IN_PROGRESS; 99–101 BLOCKED. 50 teknik DONE, 38 BLOCKED, 14 IN_PROGRESS, 34 henüz ele alınmadı. Exact CI açık; yeni AI karar davranışı yok.
-
-- 30 Kasım: 104/106 ortak ticaret paneli yaşam döngüsü IN_PROGRESS; 103/105 BLOCKED. 50 teknik DONE, 40 BLOCKED, 16 IN_PROGRESS, 30 henüz ele alınmadı. Exact CI açık; yeni AI karar davranışı yok.
-
-- 30 Kasım: 107 görev kaydı ve 108 şablon aktarımı IN_PROGRESS; 109/110 BLOCKED. 50 teknik DONE, 42 BLOCKED, 18 IN_PROGRESS, 26 henüz ele alınmadı. Exact CI açık; yeni görev türü veya diyalog içeriği yok.
-
-- 30 Kasım: 111 olay kaydı IN_PROGRESS; 112–114 BLOCKED. 50 teknik DONE, 45 BLOCKED, 19 IN_PROGRESS, 22 henüz ele alınmadı. Exact CI açık; yeni kampanya veya sanat içeriği yok.
-
-- 30 Kasım: 115–136 genel ilk tur kaydı işlendi. 50 teknik DONE, 32 IN_PROGRESS, 54 BLOCKED, 0 PLANNED. Toplam 2314 alt karar. [İlk tur kapanış denetimi ve ikinci tur yöntemi](FIRST-PASS-CLOSURE.md). Exact CI/browser açık; oyun tamamlanmadı veya yayınlanmadı.

@@ -12,3 +12,14 @@
 /FOC-Visual-Sandbox/
 /docs/archive/
 /docs/progress-archive-*.md
+
+# Historical root log; explicit path still works.
+/progress.md
+# Active bulk inventories: use exact IDs and explicit paths, not broad search.
+/docs/plans/ai-thinking-136/MASTER.md
+/docs/plans/ai-thinking-136/second-pass/TRACKER.csv
+/docs/plans/ai-thinking-136/PRIOR-247-CROSSWALK.md
+/docs/plans/2d-visual-rebuild-v1/02_GOREV_VERITABANI.json
+/docs/plans/2d-visual-rebuild-v1/02_GOREV_TAKIP.csv
+/docs/plans/2d-visual-rebuild-v1/03_DETAYLI_GOREV_AGACI.md
+/docs/plans/web-rebuild-v2/02_GOREV_TAKIP_V2.csv

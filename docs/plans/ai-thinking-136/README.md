@@ -1,22 +1,31 @@
-# AI THINKING CORE — 136 aşamalı çalışma
+# AI THINKING CORE — 136 alan / 2.314 alt karar
 
-2026-11-29: Kullanıcı 136 seferde bitirmeyi ve her ilerlemeyi kaydetmeyi istedi. [MASTER](MASTER.md) sabit 136/2314 envanteri, [PROGRESS](PROGRESS.md) canlı durum tablosudur. Her aşama için stages/NN-*.md dosyası açılır. Mevcut plan ve yetki sınırları korunur; web/Unity karıştırılmaz.
+Güncel kullanım: ilk tur kapsam kayıtları tamamlandı; ayrıntılı ikinci tur başladı. 136/2314 kapsamı özellik onayı veya tamamlanmış oyun değildir. Web, ayrı WebGL RTS ve Unity kapsamlarını ayır.
 
-## Her aşama kayıt sözleşmesi
-- Başlangıç SHA, kapsam, mevcut gerçek davranış ve kanıtlar.
-- Birinci geçiş: 01–16 felsefe sırasıyla, her ilgili sorunun projeye özgü sonucu ve karar etkisi; ekle/değiştir/koru/çıkar/ertele önerileri ve gerekçeler. Gereksiz tekrara gerek yok; önemli öneriler atlanmaz. İlgisiz maddeler nedenleriyle işaretlenir.
-- Uygulama: değişiklik kimliği, dosya, önce/sonra, nasıl, neden, etkiler, korunan değer, geri alma; öneri ile uygulanan ayrılır.
-- İkinci geçiş: Reflection-in-Action, gerçek sonuç ve yeni bilgi, ardından 01–16 yeniden tarama; ek düzeltmeler ve korunan değerler. Test yoksa başarı varsayılmaz.
-- Test ve kanıt: SHA, komut, sonuç, görsel gözlem, açık riskler. DONE sadece uygulama+kanıt; engelli ise BLOCKED, devam eden ise IN_PROGRESS. Aşama dışında keşfedilen değerli fikirler kaydedilir, izinsiz uygulanmaz.
-- Her ilerleme commit edilir; ana dala erişilebilirliği ve commit URL doğrulanır. Aynı dosya güncellenirken önceki kayıtlar silinmez. Tamamlanmamış aşamayı tamamlandı sayma; 136 sıra korunur.
+## İlgili karara doğrudan git
+Bu dizine geç: `cd docs/plans/ai-thinking-136` (repo kökünden).
+- Konu veya ana ID: aşağıdaki aralıklar ya da `rg -n '^## 06 —' MASTER.md` (06 örnek).
+- Kesin alt ID: `rg -n '^- 06\.11 —' MASTER.md`; kabul ve paket: `rg -n '^"06\.11",' second-pass/TRACKER.csv`. Dosyaları topluca okuma; gerekli satır/aralık ve kaydı aç.
+- İlk tur: `rg -n '^\| 06 \|' PROGRESS.md`; çıkan [stages/](stages/) kaydını oku. İlk tur teknik DONE, ikinci tur kabulü değildir.
+- Önceki 247 karar: `rg -n '^\| 06 \|' PRIOR-STAGE-INDEX.md` ile aday IMP gruplarını bul; [çapraz dizin](PRIOR-247-CROSSWALK.md) ve [hat uzlaştırma](BRANCH-RECONCILIATION-2026-11-30.md) üzerinden kaynak satır/branch/SHA'yı aç. IMP ID ve CORE ID ayrı ad alanıdır.
+- İkinci tur: [yürütme merkezi](second-pass/README.md), [ana çalışma protokolü](SECOND-PASS-PROMPT.md). TRACKER satırındaki record ve blocker alanlarını oku.
 
-İlk aşama: [01 Ana başlangıç menüsü](stages/01-main-menu.md).
+| Alan | CORE aralığı |
+|---|---|
+| Menü, arayüz, HUD, kontrol, kamera | 01–10 |
+| Dünya, ulaşım, zaman, keşif | 11–16 |
+| Yerleşim, şehir, bina, yönetim, mülkiyet | 17–25 |
+| Mal, üretim, ekonomi ve ticaret | 26–33 |
+| Karakter, aile, organizasyon | 34–44 |
+| Devlet, politika, diplomasi, rapor | 45–53 |
+| Ordu, personel, lojistik ve ekipman | 54–71 |
+| Savaş, konuşlandırma, mekanik ve sonuç | 72–85 |
+| Modeller, çevre, animasyon | 86–98 |
+| AI, görev, olay, kampanya | 99–113 |
+| Sanat, ışık, atmosfer ve ses | 114–122 |
+| Motor, optimizasyon, kayıt, QA ve yayın | 123–136 |
 
-## 30 Kasım — zorunlu önceki karar ve çalışma hattı kapısı
-[Hat uzlaştırma](BRANCH-RECONCILIATION-2026-11-30.md), [136 alan dizini](PRIOR-STAGE-INDEX.md), [247 karar çapraz dizini](PRIOR-247-CROSSWALK.md). Her aşamadan önce ilgili önceki kararları ve doğru giriş noktası/branch/SHA'yı incele. 3D savaş için gerçek oynanabilir HTML ve IMP dalı, kök web kampanya için main; Unity ayrı. KISS kullanıcı retleri korunur. Aynı kararı tekrar uygulama; önceki gerçek kanıtı kabul et, eksikleri ayrı tut. Aday eşlemeler DONE değildir. Şu an 06 BLOCKED; doğal 3D test hatası giderilmeden 06 kabul edilmez. 
+## Yetkili kayıtlar
+[MASTER](MASTER.md) sabit 136/2314 envanter; [PROGRESS](PROGRESS.md) ilk tur 136 durum ve kayıt yolu; [ilk tur kapanışı](FIRST-PASS-CLOSURE.md) teknik kapsam ve açık kabul; [TRACKER](second-pass/TRACKER.csv) ikinci turun 2314 ayrı kabul kaydı. [Tarihsel kronoloji ve önceki indeks](../../archive/2026-12-02-plan-and-core-history.md) yalnız geçmiş kanıt.
 
-## Kullanıcı çalışma temposu — 30 Kasım
-09+10 ile başlayarak iki ardışık alan aynı çalışma paketinde ele alınır; 11+12, 13+14 şeklinde. Ayrı MASTER ID'ler, önceki karar kaynakları, her aşamanın iki geçişi, test/kabul ve kayıtlar korunur. Bir aşama hata verirse bitmiş sayılmaz; aynı paket içinde doğrulanmış düzeltme yapılabilir.
-
-## Çalışma temposu güncellemesi — 30 Kasım
-Kullanıcı 31–34 ile başlayarak dörderli paket istedi. Sonraki 35–38, 39–42 vb. (son paket kalan sayıya göre). Önceki ikili tempo yerine geçer; ayrı MASTER ID, iki geçiş, gerçek uygulama, exact test ve kabul şartları değişmez.
+Her ilgili aşamada başlangıç SHA, gerçek kapsam, önceki karar ve kanıtları koru. Birinci CORE geçişi 01–16, gerçek uygulama, Reflection-in-Action ile ikinci geçiş ve 01–16 yeniden değerlendirme ayrıdır. Öneri, uygulama, kabul ve blokaj ayrı kaydedilir. Test yalnız izin varsa; DONE gerçek kabul kanıtı olmadan verilmez. Yeni karar kimliği icat etme veya mevcut kararın anlamını değiştirme. Dörderli genel paket temposu ilk tur tarihsel talebidir; ikinci turun bağımlılık temelli paketleri geçerlidir. Her ilerleme ilgili takip ve kayıt dosyasında aynı commit ile korunur.

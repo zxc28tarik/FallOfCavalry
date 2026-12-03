@@ -28,10 +28,7 @@
 
 ## Context and knowledge
 
-Search exact symbols with `rg`, inspect relevant implementations and immediate callers; avoid repository dumps, generated output (excluded by `.ignore`), binary assets, old archives and unrelated branches. Preserve historical knowledge and decisions; use indexes rather than loading all documents. New substantive decisions belong in existing plans, not new refactor reports.
-
-- `docs/plans/README.md` — decision index.
-- `docs/plans/ai-thinking-136/second-pass/README.md` — CORE tracker; preserve IDs and acceptance state.
-- `docs/plans/web-rebuild-v2/README.md` — unified roadmap.
-- `docs/city-overhaul/` — city decisions and art.
-- `docs/archive/agent-guides-before-codex-optimization.md`, `progress.md` — historical records, on demand.
+Use exact-symbol `rg`, relevant implementations and callers; never dump the repo, generated output, binary assets or historical reports. [Current document map](docs/plans/README.md) routes decisions, design, systems, plans and archives.
+- CORE: [ID lookup](docs/plans/ai-thinking-136/README.md); first-pass PROGRESS/stages and second-pass TRACKER/records are distinct. Read only the matching ID/range and relevant prior-247 mapping. Bulk MASTER and TRACKER are active sources; explicit file searches bypass default exclusions. Preserve IDs, statuses, evidence and dependencies.
+- [V2 roadmap](docs/plans/web-rebuild-v2/README.md) and [city design](docs/city-overhaul/) remain authoritative within their scope. V1 details apply subject to V2 overrides.
+- Historical records: `docs/archive/`, `progress.md`; open on demand. Add substantive decisions to existing records and commit with the work; no duplicate reports.
